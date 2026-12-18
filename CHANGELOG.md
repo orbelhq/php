@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- Agent skills in `.ai/skills/`: `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-response`,
+  `orbel-versioning` and `orbel-testing`, listed in `AGENTS.md`.
+
 ## [0.2.0] - 2026-12-18
 
 ### Changed
