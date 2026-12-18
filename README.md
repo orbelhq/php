@@ -47,10 +47,13 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | --- | --- |
 | `routes/v1.php` | Version 1 of your API: one line per endpoint |
 | `src/Users/` | An example domain: model, repository, resource and controller |
-| `tests/Feature/` | HTTP tests, run without a server |
+| `tests/Feature/` | HTTP tests, run without a server (`tests/TestCase.php` gives each test an empty storage) |
 | `config/`, `.env.example` | Configuration |
+| `bootstrap/app.php` | Builds the application once per worker: add global middleware or factories here |
+| `public/index.php` | HTTP entry point: loads `bootstrap/app.php` and serves requests |
+| `orbel` | The command line of the project |
 | `storage/data/` | JSON files used to store data |
-| `compose.yaml` | Docker services, written by Capsule: FrankenPHP in worker mode |
+| `compose.yaml`, `.devcontainer/` | Docker services, written by Capsule: FrankenPHP in worker mode |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
 | `.ai/skills/` | Step-by-step recipes for AI coding agents: domain, endpoint, validation, tests... |
 
