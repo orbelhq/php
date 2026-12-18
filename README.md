@@ -1,71 +1,88 @@
 # Orbel API skeleton for PHP
 
 [![CI](https://github.com/orbelhq/php/actions/workflows/ci.yml/badge.svg)](https://github.com/orbelhq/php/actions/workflows/ci.yml)
+[![Latest version](https://img.shields.io/packagist/v/orbel/php)](https://packagist.org/packages/orbel/php)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Ship APIs at the speed of thought.** This is the starting point of an API built with
-[Orbel](https://github.com/orbelhq/php-framework): versioned, validated, documented and ready for AI agents.
+**Ship APIs at the speed of thought.**
 
-## Start
+## About
+
+This is the starting point of a new API built with [Orbel](https://github.com/orbelhq/php-framework).
+It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup, so you
+can run your API and add your own endpoints right away.
+
+## Getting Started
+
+With Docker, nothing else to install:
 
 ```bash
 composer create-project orbel/php my-api
 cd my-api
-./orbel up          # Docker only: the API answers on http://localhost:8000
+./orbel up
 ```
+
+Your API answers on http://localhost:8000. Try it:
 
 ```bash
 curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
      -d '{"email": "ada@example.com", "name": "Ada"}'
+
 curl localhost:8000/v1/users/1
 ```
 
-Without Docker: `composer install`, then `frankenphp run` or `php -S localhost:8000 -t public`.
+Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S localhost:8000 -t public`.
 
-## What is inside
+## Project Structure
 
-| Path | Role |
+| Path | What it holds |
 | --- | --- |
-| `routes/v1.php` | The contract of version 1: one line per endpoint |
-| `src/Users/` | An example domain: model, repository, resource, controller |
-| `tests/Feature/` | HTTP tests, without a server |
-| `Dockerfile`, `compose.yaml`, `Caddyfile` | FrankenPHP in worker mode, `dev` and `prod` targets |
+| `routes/v1.php` | Version 1 of your API: one line per endpoint |
+| `src/Users/` | An example domain: model, repository, resource and controller |
+| `tests/Feature/` | HTTP tests, run without a server |
+| `config/`, `.env.example` | Configuration |
+| `storage/data/` | JSON files used to store data |
+| `Dockerfile`, `compose.yaml`, `Caddyfile` | FrankenPHP in worker mode |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
 
-## Verify
+## Adding an Endpoint
 
-```bash
-./orbel check       # code style, PHPStan at level max, tests
-```
+1. Add a line in `routes/v1.php`, with `->rules()` when it receives data.
+2. Add a typed method to a controller in `src/<Domain>/`, returning a resource.
+3. Add a test in `tests/Feature/`.
+4. Run `./orbel check`.
 
-## Versions and branches
+## Commands
 
-This skeleton moves with `orbel/framework`: same branches, same major version (and same minor during 0.x).
-0.1 of the skeleton requires ^0.1 of the core.
-
-| Branch | Role |
+| Command | What it does |
 | --- | --- |
-| `0.x` (default) | The current version; send fixes and improvements here |
-| `main` | The next major version |
+| `./orbel up` | Start the API with Docker |
+| `./orbel routes` | List the routes |
+| `./orbel check` | Check code style, run static analysis (PHPStan at max level) and tests |
 
-See the [release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
+Add `--json` to any command for machine-readable output.
 
-### Branch protection
+## Versions
 
-`.github/rulesets/` holds the GitHub rulesets of the repository, applied through Settings > Rules >
-Rulesets > New ruleset > Import a ruleset:
-
-- `branches.json` protects the default branch, `main` and every `N.x` branch: no deletion, no force
-  push, changes land through a pull request with resolved threads, and the CI must pass on every
-  PHP version.
-- `tags.json` protects the `v*` release tags: only a repository admin can create, move or delete one.
-
-Repository admins can bypass both rulesets in an emergency.
+The skeleton moves with the core and shares its minor version during 0.x (`orbel/php` 0.1 requires
+`orbel/framework` ^0.1). The default branch
+`0.x` holds the current version and `main` the next major one. See the
+[release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Issues are open on [orbelhq/php-framework](https://github.com/orbelhq/php-framework/issues).
+Thank you for considering contributing! Read [CONTRIBUTING.md](CONTRIBUTING.md). Questions and bugs go
+to the [issues of the core](https://github.com/orbelhq/php-framework/issues).
+
+## Code of Conduct
+
+Please read and respect the [Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## Security Vulnerabilities
+
+Please do not open a public issue for a security problem: follow the
+[security policy](https://github.com/orbelhq/php-framework/security/policy).
 
 ## License
 
-MIT
+Open source software licensed under the [MIT license](LICENSE).
