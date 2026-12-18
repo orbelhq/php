@@ -1,0 +1,12 @@
+{
+  "name": "Orbel API",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "api",
+  "workspaceFolder": "/app",
+  "postCreateCommand": "composer install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["bmewburn.vscode-intelephense-client", "SanderRonde.phpstan-vscode"]
+    }
+  }
+}

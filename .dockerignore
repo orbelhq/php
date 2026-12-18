@@ -1,0 +1,10 @@
+.git
+.github
+.devcontainer
+vendor
+storage/data/*
+storage/logs/*
+.env
+.phpunit.cache
+.php-cs-fixer.cache
+tests

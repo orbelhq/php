@@ -1,0 +1,40 @@
+{
+    "name": "orbel/php",
+    "description": "Start an Orbel API project in PHP: versioned, validated and AI-friendly from the first minute.",
+    "type": "project",
+    "license": "MIT",
+    "keywords": ["api", "orbel", "skeleton", "frankenphp", "ai"],
+    "homepage": "https://github.com/orbelhq/php",
+    "support": {
+        "issues": "https://github.com/orbelhq/php/issues",
+        "source": "https://github.com/orbelhq/php"
+    },
+    "require": {
+        "php": ">=8.2",
+        "orbel/framework": "^0.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^11.4"
+    },
+    "autoload": {
+        "psr-4": { "App\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Tests\\": "tests/" }
+    },
+    "scripts": {
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "check": "@php orbel check"
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
