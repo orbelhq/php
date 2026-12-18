@@ -16,7 +16,7 @@ A task is finished only when `./orbel check` passes. Use `--json` to read result
 
 - Write in `src/` (namespace `App\`), never in `vendor/`.
 - One folder per business domain: `src/Users/` holds the controller, repository, resource and model of users.
-- `src/Shared/` only holds code used by at least two domains; `AppProvider` registers services.
+- Services are autowired by the container: no provider, no factory.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
 - Tests: one HTTP test per endpoint in `tests/Feature/`, using `Orbel\Testing\TestClient`.
@@ -29,6 +29,26 @@ A task is finished only when `./orbel check` passes. Use `--json` to read result
 4. Throw `HttpException(404, '...')` for errors: they render as RFC 9457 problem details.
 5. Add a test in `tests/Feature/`, then run `./orbel check`.
 
+## Models and names
+
+A domain is a plural folder in `src/` and every file in it is named after the singular model:
+
+| Element | Name | Example |
+| --- | --- | --- |
+| Folder | Plural, PascalCase | `src/Users/` |
+| Model | Singular | `User` |
+| Repository | Model + `Repository` | `UserRepository` |
+| Resource | Model + `Resource` | `UserResource` |
+| Controller | Model + `Controller` | `UserController` |
+| Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
+| Route | Plural, kebab-case | `/v1/users/{id}` |
+
+- A model is a `final readonly` class with promoted public properties, and no logic about storage or JSON.
+- A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
+  The container injects it; `find`, `create` (with `$input->all()`) and `delete` return models.
+- Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
+  the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
+
 ## Rules
 
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
@@ -36,3 +56,4 @@ A task is finished only when `./orbel check` passes. Use `--json` to read result
 - PHPStan level max with strict rules, no baseline, no `@phpstan-ignore`.
 - Functions ≤ 30 lines, files ≤ 300 lines, ≤ 4 parameters, nesting ≤ 3.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
+- A pull request holds exactly one commit, following Conventional Commits: squash before pushing for review.

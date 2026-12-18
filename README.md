@@ -27,8 +27,7 @@ Without Docker: `composer install`, then `frankenphp run` or `php -S localhost:8
 | Path | Role |
 | --- | --- |
 | `routes/v1.php` | The contract of version 1: one line per endpoint |
-| `src/Users/` | An example domain: controller, repository, resource |
-| `src/Shared/AppProvider.php` | Service registration |
+| `src/Users/` | An example domain: model, repository, resource, controller |
 | `tests/Feature/` | HTTP tests, without a server |
 | `Dockerfile`, `compose.yaml`, `Caddyfile` | FrankenPHP in worker mode, `dev` and `prod` targets |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
