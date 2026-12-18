@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Users\UserRepository;
 use Orbel\Testing\TestClient;
 use Tests\TestCase;
 
@@ -42,9 +41,6 @@ final class UsersTest extends TestCase
 
     private function client(): TestClient
     {
-        $file = $this->temporaryFile();
-        $this->app()->container()->set(UserRepository::class, static fn(): UserRepository => new UserRepository($file));
-
         return new TestClient($this->app());
     }
 }

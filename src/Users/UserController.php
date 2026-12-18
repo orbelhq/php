@@ -22,9 +22,7 @@ final readonly class UserController
 
     public function store(Input $input): ResponseInterface
     {
-        $user = $this->users->create($input->string('email'), $input->string('name'));
-
-        return Json::created(new UserResource($user));
+        return Json::created(new UserResource($this->users->create($input->all())));
     }
 
     public function destroy(int $id): null
