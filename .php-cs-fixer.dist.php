@@ -12,6 +12,10 @@ return (new PhpCsFixer\Config())
     ->setRules([
         '@PER-CS2.0' => true,
         'declare_strict_types' => true,
+        // A blank line before each block and each exit, so instructions do not run together.
+        'blank_line_before_statement' => ['statements' => [
+            'break', 'continue', 'do', 'for', 'foreach', 'if', 'return', 'switch', 'throw', 'try', 'while', 'yield',
+        ]],
         'no_unused_imports' => true,
         'ordered_imports' => ['sort_algorithm' => 'alpha'],
         'global_namespace_import' => ['import_classes' => true, 'import_functions' => false, 'import_constants' => false],
