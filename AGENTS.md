@@ -52,6 +52,7 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 ## Rules
 
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
+- A blank line before every `if`, loop, `try`, `return` and `throw` that follows another instruction (PHP-CS-Fixer fixes it).
 - No static mutable state, no `$GLOBALS`: the API runs in FrankenPHP worker mode and serves many requests per process.
 - PHPStan level max with strict rules, no baseline, no `@phpstan-ignore`.
 - Functions ≤ 30 lines, files ≤ 300 lines, ≤ 4 parameters, nesting ≤ 3.

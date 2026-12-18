@@ -36,6 +36,7 @@ abstract class TestCase extends BaseTestCase
         }
 
         $files = glob($this->storage . '/data/*.json');
+
         foreach ($files === false ? [] : $files as $file) {
             unlink($file);
         }
