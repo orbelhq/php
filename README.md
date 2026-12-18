@@ -51,6 +51,18 @@ This skeleton moves with `orbel/framework`: same branches, same major version (a
 
 See the [release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
 
+### Branch protection
+
+`.github/rulesets/` holds the GitHub rulesets of the repository, applied through Settings > Rules >
+Rulesets > New ruleset > Import a ruleset:
+
+- `branches.json` protects the default branch, `main` and every `N.x` branch: no deletion, no force
+  push, changes land through a pull request with resolved threads, and the CI must pass on every
+  PHP version.
+- `tags.json` protects the `v*` release tags: only a repository admin can create, move or delete one.
+
+Repository admins can bypass both rulesets in an emergency.
+
 ## License
 
 MIT
