@@ -39,10 +39,17 @@ Without Docker: `composer install`, then `frankenphp run` or `php -S localhost:8
 ./orbel check       # code style, PHPStan at level max, tests
 ```
 
-## Versions
+## Versions and branches
 
-This skeleton follows the version of `orbel/framework`: 0.1 of the skeleton requires ^0.1 of the core.
-See the [release policy](https://github.com/orbelhq/php-framework/blob/main/RELEASES.md).
+This skeleton moves with `orbel/framework`: same branches, same major version (and same minor during 0.x).
+0.1 of the skeleton requires ^0.1 of the core.
+
+| Branch | Role |
+| --- | --- |
+| `0.x` (default) | The current version; send fixes and improvements here |
+| `main` | The next major version |
+
+See the [release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
 
 ## License
 
