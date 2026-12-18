@@ -50,6 +50,21 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 - Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
   the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
 
+## Skills
+
+Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that matches the task before writing code:
+
+| Skill | When |
+| --- | --- |
+| `orbel-domain` | Create a business domain: model, repository, resource, controller |
+| `orbel-endpoint` | Add or change an endpoint |
+| `orbel-validation` | Define what an endpoint accepts, 422 errors |
+| `orbel-response` | Shape what an endpoint returns: resource, status codes, errors |
+| `orbel-versioning` | Release a new API version or deprecate one |
+| `orbel-testing` | Write or fix HTTP tests |
+
+This file stays the source of the rules: a skill shows how to apply them.
+
 ## Rules
 
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.

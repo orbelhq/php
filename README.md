@@ -52,6 +52,7 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | `storage/data/` | JSON files used to store data |
 | `compose.yaml` | Docker services, written by Capsule: FrankenPHP in worker mode |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
+| `.ai/skills/` | Step-by-step recipes for AI coding agents: domain, endpoint, validation, tests... |
 
 ## Adding an Endpoint
 
