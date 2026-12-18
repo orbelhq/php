@@ -62,6 +62,10 @@ Rulesets > New ruleset > Import a ruleset:
 
 Repository admins can bypass both rulesets in an emergency.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Issues are open on [orbelhq/php-framework](https://github.com/orbelhq/php-framework/issues).
+
 ## License
 
 MIT
