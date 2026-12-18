@@ -5,13 +5,13 @@
   </picture>
 </p>
 
-# Orbel API skeleton for PHP
+<p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
 
-[![CI](https://github.com/orbelhq/php/actions/workflows/ci.yml/badge.svg)](https://github.com/orbelhq/php/actions/workflows/ci.yml)
-[![Latest version](https://img.shields.io/packagist/v/orbel/php)](https://packagist.org/packages/orbel/php)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-
-**Ship APIs at the speed of thought.**
+<p align="center">
+  <a href="https://github.com/orbelhq/php/actions/workflows/ci.yml"><img src="https://github.com/orbelhq/php/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://packagist.org/packages/orbel/php"><img src="https://img.shields.io/packagist/v/orbel/php" alt="Latest version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+</p>
 
 ## About
 
