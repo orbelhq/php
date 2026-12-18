@@ -2,9 +2,12 @@ services:
   api:
     build:
       context: .
+      dockerfile: vendor/orbel/capsule/runtime/Dockerfile
       target: dev
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.4}
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8000}:8000"
     volumes:
       - .:/app
     env_file:

@@ -9,6 +9,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Start the API on http://localhost:8000 | `./orbel up` |
 | List the routes | `./orbel routes` (add `--json` for machines) |
 | Verify the work | `./orbel check` (style, PHPStan max, tests) |
+| Add a database or Redis, change PHP | `./orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
 
 A task is finished only when `./orbel check` passes. Use `--json` to read results.
 
