@@ -9,7 +9,8 @@
 ## About
 
 This is the starting point of a new API built with [Orbel](https://github.com/orbelhq/php-framework).
-It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup, so you
+It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup
+([Capsule](https://github.com/orbelhq/capsule)), so you
 can run your API and add your own endpoints right away.
 
 ## Getting Started
@@ -42,7 +43,7 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | `tests/Feature/` | HTTP tests, run without a server |
 | `config/`, `.env.example` | Configuration |
 | `storage/data/` | JSON files used to store data |
-| `Dockerfile`, `compose.yaml`, `Caddyfile` | FrankenPHP in worker mode |
+| `compose.yaml` | Docker services, written by Capsule: FrankenPHP in worker mode |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
 
 ## Adding an Endpoint
@@ -57,6 +58,7 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | Command | What it does |
 | --- | --- |
 | `./orbel up` | Start the API with Docker |
+| `./orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.3` |
 | `./orbel routes` | List the routes |
 | `./orbel check` | Check code style, run static analysis (PHPStan at max level) and tests |
 
@@ -64,8 +66,8 @@ Add `--json` to any command for machine-readable output.
 
 ## Versions
 
-The skeleton moves with the core and shares its minor version during 0.x (`orbel/php` 0.1 requires
-`orbel/framework` ^0.1). The default branch
+The skeleton moves with the core and shares its minor version during 0.x (`orbel/php` 0.2 requires
+`orbel/framework` ^0.2). The default branch
 `0.x` holds the current version and `main` the next major one. See the
 [release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
 
