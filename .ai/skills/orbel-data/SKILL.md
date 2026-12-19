@@ -16,8 +16,8 @@ $router->resource('products', [
 ]);
 ```
 
-It serves list (paginated), show, create, partial update and delete, validated by the rules. A third
-argument keeps some actions: `['index', 'show']`.
+It serves list (paginated, filtered by any field, sorted: `?price=35&sort=-id`), show, create, partial update
+and delete, validated by the rules. A third argument keeps some actions: `['index', 'show']`.
 
 When it needs business logic, turn it into code, then replace the `resource()` line with the routes printed:
 
@@ -25,7 +25,14 @@ When it needs business logic, turn it into code, then replace the `resource()` l
 orbel make:resource Product --eject
 ```
 
-For a new domain written as code from the start: `orbel make:resource Product name:string price:int`.
+For a new domain written as code from the start: `orbel make:resource Product name:string price:int`. To
+build every domain of an OpenAPI contract written first: `orbel make:api openapi.json`.
+
+## Related models
+
+No relation to declare: a post holds `user_id`. The posts of a user: `$this->posts->paginate($page,
+['user_id' => $user_id])`; its author: `$this->users->get($post->user_id)`; the authors of a whole page in one
+read: `$this->users->findMany($ids)`, keyed by id. Never call a repository inside a loop over rows.
 
 ## Where rows live
 

@@ -20,8 +20,11 @@ $router->post('/users', [UserController::class, 'store'])
 | `nullable` | With `required`: the field may be `null` |
 | `string`, `integer`, `numeric`, `boolean`, `array` | The JSON value has this type (`"5"` is not an integer) |
 | `email` | A valid email address |
-| `min:N`, `max:N` | Length of a string, count of an array, or value of a number |
+| `url`, `date`, `uuid` | An http(s) URL, a date such as `2026-12-31`, a UUID |
+| `min:N`, `max:N` | Length of a string, count of an array, value of a number, or KB of a file |
 | `in:a,b,c` | One of the listed values |
+| `unique:users` | No other row of the `users` table has this value (the item being updated keeps its own) |
+| `file`, `image` | An uploaded file of a `multipart/form-data` body; `image`: JPEG, PNG, GIF or WebP |
 
 Use only these rules: any other name throws an error when the route is called. A field without `required`
 is optional, and its other rules apply only when it is sent.
