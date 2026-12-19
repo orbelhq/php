@@ -5,6 +5,13 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- Skills `orbel-data` (resource in one line, JSON or SQL, migrations, seeds), `orbel-sessions` (login, protected
+  routes, cookie with CSRF) and `orbel-middleware` (CORS, rate limiting, cache, custom middleware).
+- `AGENTS.md` lists `serve`, `make:resource` (and `--eject`), the migration commands, `openapi`, `cache:clear` and
+  `$router->resource()`.
+
 ### Changed
 
 - `public/index.php` only loads the application and runs it: the worker reads `MAX_REQUESTS` itself
