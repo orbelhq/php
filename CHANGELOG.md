@@ -5,6 +5,18 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- `GET /v1/users` filters by name and sorts (`?name=Ada&sort=-id`); an email is used only once
+  (`unique:users`).
+- `storage/uploads` for uploaded files, ignored by git and Docker.
+- `AGENTS.md` and the skills cover filters and sorting, related models, the new rules (`url`, `date`, `uuid`,
+  `unique`, `file`, `image`), uploads, the `/docs` page and `orbel make:api`.
+
+### Changed
+
+- Requires `orbel/framework` and `orbel/capsule` `^0.7`.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added

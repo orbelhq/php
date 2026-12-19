@@ -14,6 +14,8 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Write and apply SQL migrations | `orbel make:migration create_orders`, `orbel migrate`, `orbel migrate:status` |
 | Fill the tables with fake rows | `orbel db:seed` (runs `database/seeds/*.php`) |
 | Print the OpenAPI document | `orbel openapi` (`--output=openapi.json` to write it) |
+| Read and try the API in a browser | http://localhost:8000/docs (development only) |
+| Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
 | Empty the cache | `orbel cache:clear` |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
 | Verify the work | `orbel check` (style, PHPStan max, tests) |
@@ -68,8 +70,13 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 
 - A model is a `final readonly` class with promoted public properties, and no logic about storage or JSON.
 - A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
-  The container injects it and gives `paginate`, `get`, `find`, `create`, `update` and `delete`; `get`, `update`
-  and `delete` answer 404 when the id does not exist, `find` returns `null`.
+  The container injects it and gives `paginate`, `get`, `find`, `first`, `findMany`, `create`, `update` and
+  `delete`; `get`, `update` and `delete` answer 404 when the id does not exist, `find` returns `null`.
+- A list filters and sorts with the rules of its route (`'name' => 'string', 'sort' => 'in:id,-id'`) and
+  `$this->users->paginate($page, $input)`.
+- Related models have no relation to declare: `paginate($page, ['user_id' => $user_id])` for the posts of a user,
+  `get($post->user_id)` for its author, `findMany($ids)` for the authors of a page in one read, never a query per row.
+- Files: `'photo' => 'required|image|max:2048'` (KB), then `$storage->upload($input->file('photo'), 'avatars')`.
 - Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
   the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
 

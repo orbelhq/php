@@ -6,6 +6,7 @@
 vendor
 storage/data/*
 storage/cache/*
+storage/uploads/*
 .env
 .phpunit.cache
 .php-cs-fixer.cache

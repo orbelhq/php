@@ -16,13 +16,13 @@ final readonly class UserController
     public function __construct(private UserRepository $users) {}
 
     /**
-     * GET /v1/users: the users, 20 per page (?page=2).
+     * GET /v1/users: the users, 20 per page (?page=2), filtered and sorted (?name=Ada&sort=-id).
      *
      * @return Paginated<UserResource>
      */
-    public function index(Page $page): Paginated
+    public function index(Page $page, Input $input): Paginated
     {
-        return UserResource::collection($this->users->paginate($page));
+        return UserResource::collection($this->users->paginate($page, $input));
     }
 
     /**
