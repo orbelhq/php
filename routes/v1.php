@@ -6,17 +6,24 @@ use App\Users\UserController;
 use Orbel\Routing\Router;
 
 /**
- * The contract of version 1 of the API. Every route is served under /v1.
+ * Version 1 of the API: every route is served under /v1. One line per route: method, path, controller method.
  *
  * @var Router $router
  */
 
-$router->get('/users/{id:int}', [UserController::class, 'show'])
+$router->get('/users', [UserController::class, 'index'])
+    ->summary('List the users');
+
+$router->get('/users/{id}', [UserController::class, 'show'])
     ->summary('Show a user');
 
 $router->post('/users', [UserController::class, 'store'])
     ->summary('Create a user')
     ->rules(['email' => 'required|email', 'name' => 'required|string|max:80']);
 
-$router->delete('/users/{id:int}', [UserController::class, 'destroy'])
+$router->patch('/users/{id}', [UserController::class, 'update'])
+    ->summary('Change a user')
+    ->rules(['email' => 'email', 'name' => 'string|max:80']);
+
+$router->delete('/users/{id}', [UserController::class, 'destroy'])
     ->summary('Delete a user');

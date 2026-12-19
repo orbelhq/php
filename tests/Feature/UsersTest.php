@@ -8,12 +8,15 @@ use Tests\TestCase;
 
 final class UsersTest extends TestCase
 {
-    public function testAUserIsCreatedThenShownThenDeleted(): void
+    public function testAUserIsCreatedListedChangedThenDeleted(): void
     {
-        $user = ['data' => ['id' => 1, 'email' => 'ada@example.com', 'name' => 'Ada']];
+        $ada = ['id' => 1, 'email' => 'ada@example.com', 'name' => 'Ada'];
 
-        $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada'])->assertCreated()->assertJson($user);
-        $this->get('/v1/users/1')->assertOk()->assertJson($user);
+        $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada'])
+            ->assertCreated()
+            ->assertHeader('Location', '/v1/users/1');
+        $this->get('/v1/users')->assertOk()->assertJsonPath('data', [$ada]);
+        $this->patch('/v1/users/1', ['name' => 'Ada L.'])->assertOk()->assertJsonPath('data.name', 'Ada L.');
         $this->delete('/v1/users/1')->assertNoContent();
         $this->get('/v1/users/1')->assertNotFound();
     }

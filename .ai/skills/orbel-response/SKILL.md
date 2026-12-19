@@ -9,10 +9,9 @@ description: Shape what an Orbel endpoint returns (JSON resource, status codes, 
 
 | Controller returns | Response |
 | --- | --- |
-| A resource, such as `UserResource::make($user)` | 200, `{"data": {...}}` |
+| A resource, such as `UserResource::make($user)` | 200, `{"data": {...}}`; 201 with `Location` for a `POST` |
 | `UserResource::collection($this->users->paginate($page))` | 200, `{"data": [...], "meta": {...}}` |
-| `Json::created(UserResource::make($user))` | 201, `{"data": {...}}` |
-| `null` (return type `null`) | 204, empty body |
+| Nothing (return type `void`) | 204, empty body |
 
 A controller never returns a model: the resource is the public contract, so the model can change without
 breaking clients.
@@ -43,11 +42,12 @@ final class UserResource extends Resource
 
 ## Errors
 
-Throw `Orbel\Http\HttpException` with a status and a sentence that says what is wrong. It is rendered as
-`application/problem+json` (RFC 9457):
+A missing record needs no code: `$this->users->get($id)`, `update()` and `delete()` answer 404 with
+`User 7 does not exist.`. For any other error, throw `Orbel\Http\HttpException` with a status and a sentence
+that says what is wrong. It is rendered as `application/problem+json` (RFC 9457):
 
 ```php
-$user = $this->users->find($id) ?? throw new HttpException(404, sprintf('User %d does not exist.', $id));
+throw new HttpException(409, 'This email is already used.');
 ```
 
 Use 404 for a missing record, 409 for a conflict, 403 for a forbidden action. Validation errors (422) come

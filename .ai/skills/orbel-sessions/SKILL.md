@@ -13,12 +13,12 @@ stored, in the cache, for `SESSION_LIFETIME` seconds (7200 by default).
 Check the credentials, start a session, return its token once through a resource:
 
 ```php
-public function login(Input $input, Sessions $sessions): ResponseInterface
+public function login(Input $input, Sessions $sessions): TokenResource
 {
     $user = $this->users->authenticate($input->string('email'), $input->string('password'))
         ?? throw new HttpException(401, 'Wrong email or password.');
 
-    return Json::created(TokenResource::make($sessions->start(['user_id' => $user->id])));
+    return TokenResource::make($sessions->start(['user_id' => $user->id])); // POST: 201
 }
 ```
 
@@ -36,7 +36,7 @@ Without a valid token the answer is `401`. Behind it, the controller asks for th
 
 ## Log out
 
-`$sessions->end($session)` in a controller behind `RequireSession`, returning `null` (204).
+`$sessions->end($session)` in a `void` controller action behind `RequireSession`: the answer is 204.
 
 ## Browsers
 

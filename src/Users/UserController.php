@@ -4,33 +4,56 @@ declare(strict_types=1);
 
 namespace App\Users;
 
-use Orbel\Http\HttpException;
 use Orbel\Http\Input;
-use Orbel\Http\Json;
-use Psr\Http\Message\ResponseInterface;
+use Orbel\Http\Page;
+use Orbel\Http\Paginated;
 
+/**
+ * One method per route of routes/v1.php. An unknown id answers 404 by itself.
+ */
 final readonly class UserController
 {
     public function __construct(private UserRepository $users) {}
 
+    /**
+     * GET /v1/users: the users, 20 per page (?page=2).
+     *
+     * @return Paginated<UserResource>
+     */
+    public function index(Page $page): Paginated
+    {
+        return UserResource::collection($this->users->paginate($page));
+    }
+
+    /**
+     * GET /v1/users/1: one user.
+     */
     public function show(int $id): UserResource
     {
-        $user = $this->users->find($id) ?? throw new HttpException(404, sprintf('User %d does not exist.', $id));
-
-        return UserResource::make($user);
+        return UserResource::make($this->users->get($id));
     }
 
-    public function store(Input $input): ResponseInterface
+    /**
+     * POST /v1/users: creates a user from the validated body, answers 201 with its Location.
+     */
+    public function store(Input $input): UserResource
     {
-        return Json::created(UserResource::make($this->users->create($input->all())));
+        return UserResource::make($this->users->create($input));
     }
 
-    public function destroy(int $id): null
+    /**
+     * PATCH /v1/users/1: changes the fields sent.
+     */
+    public function update(int $id, Input $input): UserResource
     {
-        if (!$this->users->delete($id)) {
-            throw new HttpException(404, sprintf('User %d does not exist.', $id));
-        }
+        return UserResource::make($this->users->update($id, $input));
+    }
 
-        return null;
+    /**
+     * DELETE /v1/users/1: deletes the user, answers 204.
+     */
+    public function destroy(int $id): void
+    {
+        $this->users->delete($id);
     }
 }

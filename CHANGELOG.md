@@ -14,6 +14,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- The `Users` example is a full CRUD (list, show, create, change, delete) and each controller action is one line,
+  with a comment naming its route: the repository answers 404 by itself, `store()` returns the resource (201
+  with `Location`) and routes write `{id}`.
+- `.env.example` sets `LOG_LEVEL`; AGENTS.md says how to log and names the controller actions.
+- Requires `orbel/framework` and `orbel/capsule` `^0.6`.
 - `public/index.php` only loads the application and runs it: the worker reads `MAX_REQUESTS` itself
   (needs the next `orbel/framework`).
 
