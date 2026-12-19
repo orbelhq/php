@@ -5,6 +5,15 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- `public/index.php` only loads the application and runs it: the worker reads `MAX_REQUESTS` itself
+  (needs the next `orbel/framework`).
+
+### Removed
+
+- `storage/logs`: nothing writes there; in development the request log goes to the standard error.
+
 ## [0.5.1] - 2026-12-19
 
 ### Security

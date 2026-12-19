@@ -5,7 +5,6 @@
 .devcontainer
 vendor
 storage/data/*
-storage/logs/*
 storage/cache/*
 .env
 .phpunit.cache
