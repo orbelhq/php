@@ -5,6 +5,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
 ### Added
 
 - Skills `orbel-data` (resource in one line, JSON or SQL, migrations, seeds), `orbel-sessions` (login, protected
@@ -107,7 +109,8 @@ All notable changes to `orbel/php` are documented here, following
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/orbelhq/php/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/orbelhq/php/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/orbelhq/php/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/orbelhq/php/compare/v0.4.0...v0.4.1
