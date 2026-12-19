@@ -5,6 +5,13 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-19
+
+### Fixed
+
+- The changes listed under 0.4.0 below: the 0.4.0 tag was made before them and still requires
+  `orbel/framework` ^0.3.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added
@@ -53,7 +60,8 @@ All notable changes to `orbel/php` are documented here, following
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/orbelhq/php/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/orbelhq/php/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/orbelhq/php/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/orbelhq/php/compare/v0.1.0...v0.2.0
