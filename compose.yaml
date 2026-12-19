@@ -7,10 +7,15 @@ services:
       args:
         PHP_VERSION: ${PHP_VERSION:-8.4}
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
     volumes:
       - .:/app
     env_file:
       - path: .env
         required: false
     tty: true
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:8000/health') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

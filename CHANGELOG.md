@@ -5,6 +5,12 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Security
+
+- `storage/cache` (cache entries and sessions) is ignored by git and left out of the Docker image, like
+  `storage/data`.
+- `compose.yaml` publishes the API on `127.0.0.1` only, and checks `GET /health`.
+
 ## [0.5.0] - 2026-12-19
 
 ### Changed
