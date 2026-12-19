@@ -7,8 +7,15 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Added
 
+- `.mcp.json` declares the development MCP server `./orbel mcp` to AI coding agents.
+- Agent skill `orbel-mcp`: expose endpoints as MCP tools on `/mcp`.
+
 - Agent skills in `.ai/skills/`: `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-response`,
   `orbel-versioning` and `orbel-testing`, listed in `AGENTS.md`.
+
+### Changed
+
+- Requires `orbel/framework` ^0.3 and `orbel/capsule` ^0.3.
 
 ## [0.2.0] - 2026-12-18
 

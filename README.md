@@ -56,6 +56,7 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | `compose.yaml`, `.devcontainer/` | Docker services, written by Capsule: FrankenPHP in worker mode |
 | `AGENTS.md` | Conventions for AI coding agents (`CLAUDE.md` points to it) |
 | `.ai/skills/` | Step-by-step recipes for AI coding agents: domain, endpoint, validation, tests... |
+| `.mcp.json` | Declares the development MCP server `./orbel mcp` to AI coding agents |
 
 ## Adding an Endpoint
 
@@ -72,6 +73,8 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 | `./orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.3` |
 | `./orbel routes` | List the routes |
 | `./orbel check` | Check code style, run static analysis (PHPStan at max level) and tests |
+| `./orbel make:controller Order` | Create a controller in `src/Orders/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
+| `./orbel mcp` | Start the development MCP server for AI coding agents |
 
 Add `--json` to any command for machine-readable output.
 

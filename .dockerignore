@@ -1,6 +1,7 @@
 .git
 .github
 .ai
+.mcp.json
 .devcontainer
 vendor
 storage/data/*
