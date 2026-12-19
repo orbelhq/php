@@ -7,7 +7,10 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Task | Command |
 | --- | --- |
 | Start the API on http://localhost:8000 | `orbel up` |
+| Stop the API, read its logs | `orbel down`, `orbel logs -f api` |
 | List the routes | `orbel routes` (add `--json` for machines) |
+| Fill the tables with fake rows | `orbel db:seed` (runs `database/seeds/*.php`) |
+| Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
 | Verify the work | `orbel check` (style, PHPStan max, tests) |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
 | Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
@@ -25,13 +28,13 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Services are autowired by the container: no provider, no factory.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
-- Tests: one HTTP test per endpoint in `tests/Feature/`, using `Orbel\Testing\TestClient`.
+- Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
 ## How to add an endpoint
 
 1. Add one line in `routes/vN.php` with `->summary()` and `->rules()` for any input.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
-3. Return a `JsonResource`, an array, `Json::created(...)`, or `null` for 204.
+3. Return a resource (`UserResource::make($user)`, `::collection($page)`), `Json::created(...)`, or `null` for 204.
 4. Throw `HttpException(404, '...')` for errors: they render as RFC 9457 problem details.
 5. Add a test in `tests/Feature/`, then run `orbel check`.
 

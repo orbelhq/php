@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Users;
 
-use Orbel\Http\JsonResource;
+use Orbel\Http\Resource;
 
 /**
- * The JSON shape of a user.
+ * The JSON shape of a user: `$this->email` reads the field of the user.
+ *
+ * @extends Resource<User>
  */
-final readonly class UserResource implements JsonResource
+final class UserResource extends Resource
 {
-    public function __construct(private User $user) {}
-
     public function toArray(): array
     {
         return [
-            'id' => $this->user->id,
-            'email' => $this->user->email,
-            'name' => $this->user->name,
+            'id' => $this->id,
+            'email' => $this->email,
+            'name' => $this->name,
         ];
     }
 }

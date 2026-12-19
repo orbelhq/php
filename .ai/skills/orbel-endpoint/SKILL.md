@@ -29,7 +29,7 @@ An endpoint is one line there, one controller method and one test.
    ```php
    public function store(Input $input): ResponseInterface
    {
-       return Json::created(new ProductResource($this->products->create($input->all())));
+       return Json::created(ProductResource::make($this->products->create($input->all())));
    }
    ```
 

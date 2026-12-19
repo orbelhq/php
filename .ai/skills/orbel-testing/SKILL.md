@@ -15,28 +15,25 @@ final class ProductsTest extends TestCase
 {
     public function testAProductIsCreated(): void
     {
-        $response = $this->client()->post('/v1/products', ['name' => 'Lamp', 'price' => 30]);
-
-        self::assertSame(201, $response->status());
-        self::assertSame(['data' => ['id' => 1, 'name' => 'Lamp', 'price' => 30]], $response->json());
+        $this->post('/v1/products', ['name' => 'Lamp', 'price' => 30])
+            ->assertCreated()
+            ->assertJson(['data' => ['id' => 1, 'name' => 'Lamp', 'price' => 30]]);
     }
 
     public function testAMissingProductGives404(): void
     {
-        self::assertSame(404, $this->client()->get('/v1/products/42')->status());
-    }
-
-    private function client(): TestClient
-    {
-        return new TestClient($this->app());
+        $this->get('/v1/products/42')->assertNotFound();
     }
 }
 ```
 
-- `TestClient` sends `get`, `post`, `patch`, `delete`, or any method with `request()`. Headers are the
-  last argument: `get('/v1/users/1', ['Accept-Version' => '1'])`.
-- `TestResponse` gives `status()`, `header('Content-Type')` and `json()`.
-- Extend `Tests\TestCase`: it builds the application and isolates the storage.
+- Extend `Tests\TestCase`: it builds the application and isolates the storage of each test.
+- `$this->get()`, `post()`, `patch()` and `delete()` send the request. Headers are the last argument:
+  `get('/v1/users/1', ['Accept-Version' => '1'])`.
+- The assertions chain: `assertOk()`, `assertCreated()`, `assertNoContent()`, `assertNotFound()`,
+  `assertUnprocessable()`, `assertStatus(409)`, `assertJson([...])` (the whole body),
+  `assertJsonPath('data.email', 'ada@example.com')` and `assertHeader('Content-Type', '...')`.
+- `status()`, `header()` and `json()` read the response for any other check.
 
 ## What to cover
 

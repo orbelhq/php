@@ -17,12 +17,12 @@ final readonly class UserController
     {
         $user = $this->users->find($id) ?? throw new HttpException(404, sprintf('User %d does not exist.', $id));
 
-        return new UserResource($user);
+        return UserResource::make($user);
     }
 
     public function store(Input $input): ResponseInterface
     {
-        return Json::created(new UserResource($this->users->create($input->all())));
+        return Json::created(UserResource::make($this->users->create($input->all())));
     }
 
     public function destroy(int $id): null
