@@ -6,14 +6,16 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 
 | Task | Command |
 | --- | --- |
-| Start the API on http://localhost:8000 | `./orbel up` |
-| List the routes | `./orbel routes` (add `--json` for machines) |
-| Verify the work | `./orbel check` (style, PHPStan max, tests) |
-| Create a controller, middleware, command or test | `./orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
-| Read the routes, OpenAPI and checks from an agent | `./orbel mcp`, declared in `.mcp.json` |
-| Add a database or Redis, change PHP | `./orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
+| Start the API on http://localhost:8000 | `orbel up` |
+| List the routes | `orbel routes` (add `--json` for machines) |
+| Verify the work | `orbel check` (style, PHPStan max, tests) |
+| Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
+| Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
+| Add a database or Redis, change PHP | `orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
 
-A task is finished only when `./orbel check` passes. Use `--json` to read results.
+`orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
+
+A task is finished only when `orbel check` passes. Use `--json` to read results.
 
 ## Where code goes
 
@@ -30,7 +32,7 @@ A task is finished only when `./orbel check` passes. Use `--json` to read result
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
 3. Return a `JsonResource`, an array, `Json::created(...)`, or `null` for 204.
 4. Throw `HttpException(404, '...')` for errors: they render as RFC 9457 problem details.
-5. Add a test in `tests/Feature/`, then run `./orbel check`.
+5. Add a test in `tests/Feature/`, then run `orbel check`.
 
 ## Models and names
 

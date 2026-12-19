@@ -35,4 +35,4 @@ Test that a v1 response has the `Deprecation` header. Write what changes for cli
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.

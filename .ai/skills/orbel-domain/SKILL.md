@@ -57,4 +57,4 @@ For a `Product` model with a name and a price:
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.
