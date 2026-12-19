@@ -39,8 +39,8 @@ Any route can also be a tool of the MCP endpoint `POST /mcp`. Nothing is exposed
    self::assertFalse($response->json()['result']['isError']);
    ```
 
-5. **Check** the exposed routes with `./orbel routes --json` (`"mcp": true`).
+5. **Check** the exposed routes with `orbel routes --json` (`"mcp": true`).
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.

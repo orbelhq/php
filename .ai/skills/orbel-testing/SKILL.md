@@ -46,9 +46,9 @@ final class ProductsTest extends TestCase
 
 ## Fix a failing test
 
-Run `./orbel check --json` and read the first failure. Fix the code, not the test, unless the test
+Run `orbel check --json` and read the first failure. Fix the code, not the test, unless the test
 contradicts what was asked.
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.

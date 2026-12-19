@@ -54,4 +54,4 @@ For each rule, test one value that passes and one that fails: a missing field, a
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.

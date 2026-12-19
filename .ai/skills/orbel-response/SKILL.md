@@ -53,4 +53,4 @@ from the route rules: never build them by hand. An uncaught exception gives 500,
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.

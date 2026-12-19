@@ -38,8 +38,8 @@ An endpoint is one line there, one controller method and one test.
 
 4. **Test** in `tests/Feature/` for the success case and each error case (see the `orbel-testing` skill).
 
-5. **Check** the route is listed by `./orbel routes`.
+5. **Check** the route is listed by `orbel routes`.
 
 ## Done when
 
-`./orbel check` passes.
+`orbel check` passes.
