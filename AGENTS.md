@@ -11,6 +11,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Verify the work | `orbel check` (style, PHPStan max, tests) |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
 | Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
+| Copy the skills to `.claude/skills` and `.agents/skills` | `orbel ai:install` |
 | Add a database or Redis, change PHP | `orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
 
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
@@ -67,6 +68,9 @@ Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that mat
 | `orbel-versioning` | Release a new API version or deprecate one |
 | `orbel-testing` | Write or fix HTTP tests |
 | `orbel-mcp` | Expose endpoints as MCP tools on `/mcp` for AI agents |
+
+`orbel ai:install` copies them to `.claude/skills` and `.agents/skills`, where AI coding agents look for
+skills. Run it again after you change a skill in `.ai/skills`: it replaces the copies.
 
 This file stays the source of the rules: a skill shows how to apply them.
 
