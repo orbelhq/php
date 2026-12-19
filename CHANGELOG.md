@@ -5,6 +5,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-19
+
 ### Added
 
 - `GET /v1/users` filters by name and sorts (`?name=Ada&sort=-id`); an email is used only once
@@ -121,7 +123,8 @@ All notable changes to `orbel/php` are documented here, following
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/orbelhq/php/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/php/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/orbelhq/php/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/orbelhq/php/compare/v0.4.1...v0.5.0
