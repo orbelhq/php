@@ -81,10 +81,9 @@ Add `--json` to any command for machine-readable output. `orbel` is the global c
 
 ## Versions
 
-The skeleton moves with the core and shares its minor version during 0.x (`orbel/php` 0.2 requires
-`orbel/framework` ^0.2). The default branch
-`0.x` holds the current version and `main` the next major one. See the
-[release policy](https://github.com/orbelhq/php-framework/blob/0.x/RELEASES.md).
+The skeleton moves with the core and shares its major version: `orbel/php` 1.x requires `orbel/framework`
+^1.0. The default branch `1.x` holds the current version and `main` the next major one. See the
+[release policy](https://github.com/orbelhq/php-framework/blob/1.x/RELEASES.md).
 
 ## Contributing
 
