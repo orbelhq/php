@@ -9,6 +9,8 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Start the API on http://localhost:8000 | `./orbel up` |
 | List the routes | `./orbel routes` (add `--json` for machines) |
 | Verify the work | `./orbel check` (style, PHPStan max, tests) |
+| Create a controller, middleware, command or test | `./orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
+| Read the routes, OpenAPI and checks from an agent | `./orbel mcp`, declared in `.mcp.json` |
 | Add a database or Redis, change PHP | `./orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
 
 A task is finished only when `./orbel check` passes. Use `--json` to read results.
@@ -62,6 +64,7 @@ Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that mat
 | `orbel-response` | Shape what an endpoint returns: resource, status codes, errors |
 | `orbel-versioning` | Release a new API version or deprecate one |
 | `orbel-testing` | Write or fix HTTP tests |
+| `orbel-mcp` | Expose endpoints as MCP tools on `/mcp` for AI agents |
 
 This file stays the source of the rules: a skill shows how to apply them.
 

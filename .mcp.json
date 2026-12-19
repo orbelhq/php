@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "orbel": {
+            "command": "php",
+            "args": ["orbel", "mcp"]
+        }
+    }
+}
