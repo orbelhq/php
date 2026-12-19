@@ -43,7 +43,7 @@ An invalid body is rejected before the controller runs, as a problem document (R
   "type": "about:blank",
   "title": "Unprocessable Content",
   "status": 422,
-  "detail": "The request body is invalid.",
+  "detail": "The request is invalid.",
   "errors": {"email": ["The email field must be a valid email address."]}
 }
 ```
