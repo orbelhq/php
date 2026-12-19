@@ -31,11 +31,13 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Write in `src/` (namespace `App\`), never in `vendor/`.
 - One folder per business domain: `src/Users/` holds the controller, repository, resource and model of users.
 - Services are autowired by the container: no provider, no factory.
+- A service every action uses (the repository) goes in the constructor; one used by a single action (the logger,
+  the cache) is a parameter of that action.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
 - To prototype, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
   domain once it needs logic.
-- Log with `LoggerInterface $logger` in a constructor: `$logger->info('User {id} created', ['id' => $user->id])`.
+- Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
   Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself.
 - Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
