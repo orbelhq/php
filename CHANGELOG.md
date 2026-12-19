@@ -5,6 +5,17 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- `AGENTS.md` tells agents to run `orbel ai:install`, which copies the skills of `.ai/skills` to
+  `.claude/skills` and `.agents/skills`. A new project runs it once, after `composer create-project`.
+
+### Changed
+
+- Requires `orbel/framework` ^0.4 and `orbel/capsule` ^0.4.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
@@ -42,7 +53,8 @@ All notable changes to `orbel/php` are documented here, following
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/orbelhq/php/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/orbelhq/php/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/orbelhq/php/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/orbelhq/php/releases/tag/v0.1.0
