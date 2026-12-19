@@ -5,6 +5,24 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-19
+
+### Changed
+
+- Requires `orbel/framework` and `orbel/capsule` ^0.5.
+- `UserResource` extends `Orbel\Http\Resource`: no constructor, `$this->email` reads the user, and the
+  controller builds it with `UserResource::make($user)`.
+- `tests/TestCase.php` extends `Orbel\Testing\TestCase`; the tests read
+  `$this->get('/v1/users/1')->assertOk()`.
+- The skills describe `Resource`, the chained test assertions and seeds.
+
+### Added
+
+- `database/seeds/users.php`: ten fake users, loaded by `orbel db:seed`.
+- A test of `GET /health`.
+- `.env.example` documents `SESSION_COOKIE`.
+- AGENTS.md lists `orbel down`, `logs`, `db:seed`, `version:new` and `version:deprecate`.
+
 ## [0.4.1] - 2026-12-19
 
 ### Fixed
@@ -60,7 +78,8 @@ All notable changes to `orbel/php` are documented here, following
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/orbelhq/php/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/orbelhq/php/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/orbelhq/php/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/orbelhq/php/compare/v0.2.0...v0.3.0

@@ -4,43 +4,38 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Orbel\Testing\TestClient;
 use Tests\TestCase;
 
 final class UsersTest extends TestCase
 {
     public function testAUserIsCreatedThenShownThenDeleted(): void
     {
-        $client = $this->client();
+        $user = ['data' => ['id' => 1, 'email' => 'ada@example.com', 'name' => 'Ada']];
 
-        $created = $client->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada']);
-        self::assertSame(201, $created->status());
-        self::assertSame(['data' => ['id' => 1, 'email' => 'ada@example.com', 'name' => 'Ada']], $created->json());
-
-        self::assertSame(['data' => ['id' => 1, 'email' => 'ada@example.com', 'name' => 'Ada']], $client->get('/v1/users/1')->json());
-        self::assertSame(204, $client->delete('/v1/users/1')->status());
-        self::assertSame(404, $client->get('/v1/users/1')->status());
+        $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada'])->assertCreated()->assertJson($user);
+        $this->get('/v1/users/1')->assertOk()->assertJson($user);
+        $this->delete('/v1/users/1')->assertNoContent();
+        $this->get('/v1/users/1')->assertNotFound();
     }
 
     public function testAnInvalidUserIsRejectedWith422(): void
     {
-        $response = $this->client()->post('/v1/users', ['email' => 'not-an-email']);
-
-        self::assertSame(422, $response->status());
-        self::assertSame('application/problem+json', $response->header('Content-Type'));
-        self::assertSame(
-            ['email' => ['The email field must be a valid email address.'], 'name' => ['The name field is required.']],
-            $response->json()['errors'] ?? null,
-        );
+        $this->post('/v1/users', ['email' => 'not-an-email'])
+            ->assertUnprocessable()
+            ->assertHeader('Content-Type', 'application/problem+json')
+            ->assertJsonPath('errors', [
+                'email' => ['The email field must be a valid email address.'],
+                'name' => ['The name field is required.'],
+            ]);
     }
 
     public function testTheAcceptVersionHeaderSelectsTheVersion(): void
     {
-        self::assertSame(404, $this->client()->get('/users/42', ['Accept-Version' => '1'])->status());
+        $this->get('/users/42', ['Accept-Version' => '1'])->assertNotFound();
     }
 
-    private function client(): TestClient
+    public function testHealthAnswersOk(): void
     {
-        return new TestClient($this->app());
+        $this->get('/health')->assertOk()->assertJsonPath('data.status', 'ok');
     }
 }

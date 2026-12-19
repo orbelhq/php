@@ -38,11 +38,15 @@ For a `Product` model with a name and a price:
    }
    ```
 
-3. **Resource** `src/Products/ProductResource.php`: the public JSON of a product, keys in `snake_case`
+3. **Resource** `src/Products/ProductResource.php`: extends `Orbel\Http\Resource` with
+   `@extends Resource<Product>`, and returns the public JSON of a product, keys in `snake_case`
    (see the `orbel-response` skill).
 
 4. **Controller** `src/Products/ProductController.php`: receives the repository through its constructor and
    returns resources (see the `orbel-endpoint` skill).
+
+5. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`:
+   `$seed->table('products', 20, fn(Fake $fake): array => ['name' => $fake->word(), 'price' => $fake->number(1, 500)]);`
 
 5. **Routes** in `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id:int}`.
 

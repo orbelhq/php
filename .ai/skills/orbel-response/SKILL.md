@@ -9,9 +9,9 @@ description: Shape what an Orbel endpoint returns (JSON resource, status codes, 
 
 | Controller returns | Response |
 | --- | --- |
-| A resource, such as `new UserResource($user)` | 200, `{"data": {...}}` |
-| An array of resources | 200, `{"data": [...]}` |
-| `Json::created(new UserResource($user))` | 201, `{"data": {...}}` |
+| A resource, such as `UserResource::make($user)` | 200, `{"data": {...}}` |
+| `UserResource::collection($this->users->paginate($page))` | 200, `{"data": [...], "meta": {...}}` |
+| `Json::created(UserResource::make($user))` | 201, `{"data": {...}}` |
 | `null` (return type `null`) | 204, empty body |
 
 A controller never returns a model: the resource is the public contract, so the model can change without
@@ -23,20 +23,23 @@ One resource per model, named after it. It picks the public fields, in `snake_ca
 adds computed ones.
 
 ```php
-final readonly class UserResource implements JsonResource
+/**
+ * @extends Resource<User>
+ */
+final class UserResource extends Resource
 {
-    public function __construct(private User $user) {}
-
     public function toArray(): array
     {
         return [
-            'id' => $this->user->id,
-            'email' => $this->user->email,
-            'display_name' => $this->user->name,
+            'id' => $this->id,
+            'email' => $this->email,
+            'display_name' => $this->name,
         ];
     }
 }
 ```
+
+`$this->email` reads the field of the model; `$this->model` is the model itself. No constructor to write.
 
 ## Errors
 

@@ -6,6 +6,7 @@ parameters:
     paths:
         - bootstrap
         - config
+        - database
         - public
         - routes
         - src
