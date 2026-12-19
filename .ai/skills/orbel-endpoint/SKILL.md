@@ -24,7 +24,7 @@ An endpoint is one line there, one controller method and one test.
 2. **Controller method**, typed. The invoker passes, by name or by type:
    - path parameters by name: `{id}` gives `int $id`;
    - `Input $input`: the validated body, holding only the fields declared in `->rules()`;
-   - any service by its class, such as a repository.
+   - any service by its class, such as `LoggerInterface $log`: no constructor needed.
 
    ```php
    public function store(Input $input): ProductResource
