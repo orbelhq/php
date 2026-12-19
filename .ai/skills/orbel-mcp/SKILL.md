@@ -15,7 +15,7 @@ Any route can also be a tool of the MCP endpoint `POST /mcp`. Nothing is exposed
 2. **Add `->mcp()`** in `routes/vN.php`:
 
    ```php
-   $router->get('/products/{id:int}', [ProductController::class, 'show'])
+   $router->get('/products/{id}', [ProductController::class, 'show'])
        ->summary('Show a product')
        ->description('Returns the product with its price in cents.')
        ->mcp();

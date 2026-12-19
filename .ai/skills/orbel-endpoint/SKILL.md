@@ -18,23 +18,23 @@ An endpoint is one line there, one controller method and one test.
        ->rules(['name' => 'required|string|max:80', 'price' => 'required|integer|min:0']);
    ```
 
-   Methods: `get`, `post`, `put`, `patch`, `delete`. Path parameters are typed: `{id:int}`, `{slug:slug}`,
-   `{id:uuid}`, `{name:string}`.
+   Methods: `get`, `post`, `put`, `patch`, `delete`; `HEAD` and `OPTIONS` are answered for you. `{id}` and
+   `{..._id}` are integers; any other parameter is a string unless typed: `{slug:slug}`, `{key:uuid}`.
 
 2. **Controller method**, typed. The invoker passes, by name or by type:
-   - path parameters by name: `{id:int}` gives `int $id`;
+   - path parameters by name: `{id}` gives `int $id`;
    - `Input $input`: the validated body, holding only the fields declared in `->rules()`;
    - any service by its class, such as a repository.
 
    ```php
-   public function store(Input $input): ResponseInterface
+   public function store(Input $input): ProductResource
    {
-       return Json::created(ProductResource::make($this->products->create($input->all())));
+       return ProductResource::make($this->products->create($input));
    }
    ```
 
-3. **Return** a resource, `Json::created(...)` for 201, or `null` for 204. Throw `HttpException` for errors
-   (see the `orbel-response` skill).
+3. **Return** a resource (`201` with `Location` for a `POST`, `200` otherwise), or nothing (`void`) for 204. An unknown id answers 404
+   by itself; throw `HttpException` for other errors (see the `orbel-response` skill).
 
 4. **Test** in `tests/Feature/` for the success case and each error case (see the `orbel-testing` skill).
 

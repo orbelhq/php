@@ -32,7 +32,7 @@ For a new domain written as code from the start: `orbel make:resource Product na
 | Setting | Storage |
 | --- | --- |
 | Default | One JSON file per table: `storage/data/products.json` |
-| `ORBEL_STORAGE=database` in `.env` | The SQL table `products` of the `DB_*` connection |
+| `STORAGE_DRIVER=database` in `.env` | The SQL table `products` of the `DB_*` connection |
 
 Repositories and resources work the same with both. Switch to SQL when the prototype needs real queries.
 

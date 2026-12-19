@@ -35,14 +35,18 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
 - To prototype, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
   domain once it needs logic.
+- Log with `LoggerInterface $logger` in a constructor: `$logger->info('User {id} created', ['id' => $user->id])`.
+  Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself.
 - Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
 ## How to add an endpoint
 
 1. Add one line in `routes/vN.php` with `->summary()` and `->rules()` for any input.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
-3. Return a resource (`UserResource::make($user)`, `::collection($page)`), `Json::created(...)`, or `null` for 204.
-4. Throw `HttpException(404, '...')` for errors: they render as RFC 9457 problem details.
+3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
+   `200` otherwise. Return nothing (`void`) for 204.
+4. An unknown id answers 404 by itself (`get`, `update`, `delete`). Throw `HttpException(409, '...')` for other
+   errors: they render as RFC 9457 problem details.
 5. Add a test in `tests/Feature/`, then run `orbel check`.
 
 ## Models and names
@@ -56,12 +60,14 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 | Repository | Model + `Repository` | `UserRepository` |
 | Resource | Model + `Resource` | `UserResource` |
 | Controller | Model + `Controller` | `UserController` |
+| Controller actions | `index`, `show`, `store`, `update`, `destroy` | `UserController::show` |
 | Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
 
 - A model is a `final readonly` class with promoted public properties, and no logic about storage or JSON.
 - A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
-  The container injects it; `find`, `create` (with `$input->all()`) and `delete` return models.
+  The container injects it and gives `paginate`, `get`, `find`, `create`, `update` and `delete`; `get`, `update`
+  and `delete` answer 404 when the id does not exist, `find` returns `null`.
 - Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
   the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
 

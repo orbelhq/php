@@ -26,7 +26,8 @@ For a `Product` model with a name and a price:
    ```
 
 2. **Repository** `src/Products/ProductRepository.php`: it only names its model. Rows are stored in
-   `storage/data/products.json`. It offers `find($id)`, `create($values)` and `delete($id)`.
+   `storage/data/products.json`. It offers `paginate($page)`, `get($id)`, `create($values)`, `update($id, $values)`
+   and `delete($id)`; an unknown id answers 404 by itself (`find($id)` returns `null` instead).
 
    ```php
    /**
@@ -48,7 +49,7 @@ For a `Product` model with a name and a price:
 5. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`:
    `$seed->table('products', 20, fn(Fake $fake): array => ['name' => $fake->word(), 'price' => $fake->number(1, 500)]);`
 
-5. **Routes** in `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id:int}`.
+5. **Routes** in `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
 
 6. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
 
