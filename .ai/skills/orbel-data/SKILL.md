@@ -1,0 +1,74 @@
+---
+name: orbel-data
+description: Store the data of an Orbel API (resource in one line, JSON files or SQL, migrations, seeds). Use when adding a resource, moving to a database, writing a migration or filling tables with fake rows.
+---
+
+# Store data
+
+## A resource in one line
+
+To prototype, declare the whole resource in `routes/vN.php`:
+
+```php
+$router->resource('products', [
+    'name' => 'required|string|max:120',
+    'price' => 'required|integer|min:0',
+]);
+```
+
+It serves list (paginated), show, create, partial update and delete, validated by the rules. A third
+argument keeps some actions: `['index', 'show']`.
+
+When it needs business logic, turn it into code, then replace the `resource()` line with the routes printed:
+
+```bash
+orbel make:resource Product --eject
+```
+
+For a new domain written as code from the start: `orbel make:resource Product name:string price:int`.
+
+## Where rows live
+
+| Setting | Storage |
+| --- | --- |
+| Default | One JSON file per table: `storage/data/products.json` |
+| `ORBEL_STORAGE=database` in `.env` | The SQL table `products` of the `DB_*` connection |
+
+Repositories and resources work the same with both. Switch to SQL when the prototype needs real queries.
+
+## Migrations
+
+```bash
+orbel make:migration create_products   # database/migrations/0001_create_products.sql
+orbel migrate                          # applies the new files, each in a transaction
+orbel migrate:status                   # applied or pending
+```
+
+A table used by a repository or `resource()` has an integer `id` primary key. Write plain SQL; a migration
+already applied is never edited: add a new one.
+
+## Queries
+
+Ask for `Orbel\Database\Database` in a repository constructor. Values always go through parameters:
+`$this->db->select('SELECT * FROM products WHERE price <= ?', [$max], Product::class)`. Paginate lists
+(`paginate($sql, $params, $page, Product::class)`), never load a whole table, never query in a loop.
+
+## Fake rows
+
+A file of `database/seeds/` fills tables, then `orbel db:seed` runs every file:
+
+```php
+// database/seeds/products.php
+use Orbel\Data\Fake;
+
+$seed->table('products', 20, fn (Fake $fake, int $n): array => [
+    'name' => ucfirst($fake->word()),
+    'price' => $fake->number(1, 500),
+]);
+```
+
+The same seed gives the same rows, so a demo looks the same every time.
+
+## Done when
+
+`orbel check` passes, and `orbel db:seed` fills the new tables.

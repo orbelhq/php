@@ -8,8 +8,13 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | --- | --- |
 | Start the API on http://localhost:8000 | `orbel up` |
 | Stop the API, read its logs | `orbel down`, `orbel logs -f api` |
+| Serve the API without Docker | `orbel serve` |
 | List the routes | `orbel routes` (add `--json` for machines) |
+| Create a domain, or turn a `resource()` into code | `orbel make:resource Product name:string price:int`, `orbel make:resource Product --eject` |
+| Write and apply SQL migrations | `orbel make:migration create_orders`, `orbel migrate`, `orbel migrate:status` |
 | Fill the tables with fake rows | `orbel db:seed` (runs `database/seeds/*.php`) |
+| Print the OpenAPI document | `orbel openapi` (`--output=openapi.json` to write it) |
+| Empty the cache | `orbel cache:clear` |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
 | Verify the work | `orbel check` (style, PHPStan max, tests) |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
@@ -28,6 +33,8 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Services are autowired by the container: no provider, no factory.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
+- To prototype, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
+  domain once it needs logic.
 - Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
 ## How to add an endpoint
@@ -70,6 +77,9 @@ Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that mat
 | `orbel-response` | Shape what an endpoint returns: resource, status codes, errors |
 | `orbel-versioning` | Release a new API version or deprecate one |
 | `orbel-testing` | Write or fix HTTP tests |
+| `orbel-data` | Declare a resource, store rows in JSON or SQL, write migrations and seeds |
+| `orbel-sessions` | Log users in and protect endpoints |
+| `orbel-middleware` | CORS, rate limiting, cache, or a custom middleware |
 | `orbel-mcp` | Expose endpoints as MCP tools on `/mcp` for AI agents |
 
 `orbel ai:install` copies them to `.claude/skills` and `.agents/skills`, where AI coding agents look for
