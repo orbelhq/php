@@ -14,7 +14,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Write and apply SQL migrations | `orbel make:migration create_orders`, `orbel migrate`, `orbel migrate:status` |
 | Fill the tables with fake rows | `orbel db:seed` (runs `database/seeds/*.php`) |
 | Print the OpenAPI document | `orbel openapi` (`--output=openapi.json` to write it) |
-| Read and try the API in a browser | http://localhost:8000/docs (development only) |
+| Read and try the API in a browser | http://localhost:8000/docs (with `APP_DEBUG=true` in `.env`, never in production) |
 | Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
 | Empty the cache | `orbel cache:clear` |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
@@ -52,6 +52,13 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 4. An unknown id answers 404 by itself (`get`, `update`, `delete`). Throw `HttpException(409, '...')` for other
    errors: they render as RFC 9457 problem details.
 5. Add a test in `tests/Feature/`, then run `orbel check`.
+
+## Protecting routes
+
+The users routes are an example open to anyone. A route that changes data in an API put online takes
+`->middleware(RequireSession::class)` (`Orbel\Session\RequireSession`): it answers 401 without a valid session
+token. Its test then signs in first, with `Sessions::start()`. `bootstrap/app.php` limits each client to
+`THROTTLE_REQUESTS` requests a minute.
 
 ## Models and names
 

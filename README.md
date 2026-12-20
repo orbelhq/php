@@ -65,6 +65,25 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 3. Add a test in `tests/Feature/`.
 4. Run `orbel check`.
 
+## Before Going Online
+
+The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with a
+session, or remove them:
+
+```php
+use Orbel\Session\RequireSession;
+
+$router->post('/users', [UserController::class, 'store'])
+    ->summary('Create a user')
+    ->rules(['email' => 'required|email|unique:users', 'name' => 'required|string|max:80'])
+    ->middleware(RequireSession::class);
+```
+
+A request then needs `Authorization: Bearer <token>`, the token of `Sessions::start()`. Keep `APP_DEBUG=false` on a
+server: `.env.example` turns it off (turn it on locally for `/docs`). Each client may send 60 requests a minute
+(`THROTTLE_REQUESTS`), as set in `bootstrap/app.php`. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every
+client shares the limit of the proxy address.
+
 ## Commands
 
 | Command | What it does |
