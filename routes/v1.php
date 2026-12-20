@@ -8,6 +8,9 @@ use Orbel\Routing\Router;
 /**
  * Version 1 of the API: every route is served under /v1. One line per route: method, path, controller method.
  *
+ * The users routes are an example, open to anyone: before you put the API online, protect the routes that change
+ * data with ->middleware(RequireSession::class), as README.md shows, or remove them.
+ *
  * @var Router $router
  */
 

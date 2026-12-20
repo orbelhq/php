@@ -5,6 +5,18 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Security
+
+- `bootstrap/app.php` limits each client to 60 requests a minute with `Throttle` (`THROTTLE_REQUESTS` in `.env`).
+- `.env.example` sets `APP_DEBUG=false`: a copy put on a server no longer shows errors and traces. Its comment
+  tells how to turn it on for your own machine.
+- `routes/v1.php`, `README.md` and `AGENTS.md` say that the users routes are an open example, and show how to
+  protect a route with `RequireSession` before putting the API online.
+
+### Changed
+
+- Requires `orbel/framework` `^1.1`, whose `Throttle` honours `TRUSTED_PROXIES`.
+
 ## [1.0.0] - 2026-12-20
 
 The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
