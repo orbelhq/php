@@ -59,8 +59,9 @@ a migration already applied is never edited: add a new one.
 ## Queries
 
 Ask for `Orbel\Database\Database` in a repository constructor. Values always go through parameters:
-`$this->db->select('SELECT * FROM products WHERE price <= ?', [$max], Product::class)`. Paginate lists
-(`paginate($sql, $params, $page, Product::class)`), never load a whole table, never query in a loop.
+`$this->db->select('SELECT * FROM products WHERE price <= ?', [$max])` returns rows; turn each into a model
+with `Model::make(Product::class, $row)`. Paginate lists (`$this->db->paginate($sql, $params, $page)->map(...)`),
+never load a whole table, never query in a loop.
 
 ## Fake rows
 

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Users;
 
+use Orbel\Data\Model;
+
 /**
  * A user. Its JSON shape is UserResource, the public contract of the API.
  */
+#[Model]
 final readonly class User
 {
-    public function __construct(
-        public int $id,
-        public string $email,
-        public string $name,
-    ) {}
+    public int $id;
+
+    public string $email;
+
+    public string $name;
 }

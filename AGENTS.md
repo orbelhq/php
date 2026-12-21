@@ -27,8 +27,8 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
 
 A task is finished only when `orbel check` passes. Use `--json` to read results. `composer install` enables the
-pre-commit hook of `.githooks`, which runs it before each commit; the CI runs the same command, refuses a pull
-request that grows the legacy debt (`Legacy`) and one that holds more than one commit.
+pre-commit hook of `.githooks`, which runs it before each commit; the CI runs the same command and refuses a pull
+request that holds more than one commit.
 
 ## Where code goes
 
@@ -151,9 +151,7 @@ PHPStan checks them on every analysed file, tests included, with the rules of `o
 - Complexity: 1, plus 1 for each `if`, `elseif`, loop, `case` and `match` arm other than the default, `catch`,
   ternary, `&&`, `||`, `and`, `or`, `??` and `??=`. Nesting: `if`, loops, `switch`, `try` and a closure each open a
   level. A closure counts in its function and is also checked alone.
-- `orbel.legacy` in `phpstan.neon.dist` lists the functions that wait for their refactoring (`Class::method`).
-  They keep the legacy ceilings until then. The list only shrinks: PHPStan refuses an entry that meets the limits
-  or no longer exists, the CI refuses a pull request that adds one. New code never joins it.
+- No function is exempt: there is no list of functions that keep higher ceilings.
 
 ## Never
 

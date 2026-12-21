@@ -14,10 +14,6 @@ parameters:
         - src
         - tests
     orbel:
-        # The functions that wait for their refactoring, held to the legacy ceilings. This list only shrinks
-        # (CI, Legacy job). A model keeps its fields as constructor parameters until models get their own design.
-        legacy:
-            - 'App\Users\User::__construct'
         # The modules of src/, one per business domain, with the modules each one may use.
         modules:
             App\Users: []
