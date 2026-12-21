@@ -34,7 +34,9 @@ An endpoint is one line there, one controller method and one test.
    ```
 
 3. **Return** a resource (`201` with `Location` for a `POST`, `200` otherwise), or nothing (`void`) for 204. An unknown id answers 404
-   by itself; throw `HttpException` for other errors (see the `orbel-response` skill).
+   by itself; throw `HttpException` for other errors (see the `orbel-response` skill). `orbel openapi` reads
+   the response schema from the resource returned; a closure route that cannot tell it declares it:
+   `->responseSchema(['type' => 'object', 'properties' => ['status' => ['type' => 'string']]])`.
 
 4. **Test** in `tests/Feature/` for the success case and each error case (see the `orbel-testing` skill).
 

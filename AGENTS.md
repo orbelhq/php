@@ -37,7 +37,7 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
   the cache) is a parameter of that action.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
-- To prototype, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
+- To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
   domain once it needs logic.
 - Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
   Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself.

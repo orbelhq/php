@@ -25,6 +25,9 @@ public function login(Input $input, Sessions $sessions): TokenResource
 Store passwords with `password_hash()` and check them with `password_verify()`. Put `Throttle` on the login
 route.
 
+After a change of password or of rights, `$sessions->rotate($session)` gives the session a new token and ends
+the old one: return the new token (or cookie) to the client.
+
 ## Protect a route
 
 ```php
@@ -40,9 +43,13 @@ Without a valid token the answer is `401`. Behind it, the controller asks for th
 
 ## Browsers
 
-With `SESSION_COOKIE=true`, `RequireSession` also accepts the `orbel_session` cookie. Send it with
-`->withHeader('Set-Cookie', $sessions->cookie($session))`, and return `$session->csrf()`: every request that
-changes something then sends it in `X-CSRF-Token`, otherwise `403`. Keep the bearer token for other clients.
+With `SESSION_COOKIE=true`, `RequireSession` also accepts the `__Host-orbel_session` cookie (`HttpOnly`,
+`Secure`, `SameSite=Lax`). Send it with `->withHeader('Set-Cookie', $sessions->cookie($session))`, and return
+`$session->csrf()`: every request that changes something then sends it in `X-CSRF-Token`, otherwise `403`. On
+logout, `$sessions->cookie(null)` removes the cookie. Keep the bearer token for other clients.
+
+A browser app on another origin also needs `new Cors(['https://app.example.com'], credentials: true)`: list its
+origins, because the cookie never goes with `*`.
 
 ## Done when
 
