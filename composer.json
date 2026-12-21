@@ -11,7 +11,7 @@
     },
     "require": {
         "php": ">=8.4",
-        "orbel/framework": "^1.2"
+        "orbel/framework": "1.x-dev as 1.3.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.64",
@@ -33,6 +33,9 @@
         "post-create-project-cmd": [
             "@php orbel ai:install"
         ],
+        "post-install-cmd": "@hooks",
+        "post-update-cmd": "@hooks",
+        "hooks": "@php -r \"file_exists('.git') && passthru('git config core.hooksPath .githooks');\"",
         "check": "@php orbel check"
     },
     "config": {

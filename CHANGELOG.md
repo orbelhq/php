@@ -5,6 +5,15 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- The strict Orbel limits and guardrails of `orbel/framework` 1.x: `phpstan.neon.dist` includes its
+  `extension.neon` (complexity 3, 8 statements, 20 lines, nesting 1, 2 constructor parameters, no vague names,
+  domains as modules), `orbel check` refuses every bypass, `composer install` enables a pre-commit hook that runs
+  it, and the CI runs the same command and refuses a pull request that grows the legacy debt. `AGENTS.md` holds
+  the rules; `CLAUDE.md`, `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` point to it. Requires
+  `orbel/framework` `1.x-dev` until its next release.
+
 ### Security
 
 - `bootstrap/app.php` limits each client to 60 requests a minute with `Throttle` (`THROTTLE_REQUESTS` in `.env`).
