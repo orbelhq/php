@@ -63,16 +63,19 @@ Ask for `Orbel\Database\Database` in a repository constructor. Values always go 
 
 ## Fake rows
 
-A file of `database/seeds/` fills tables, then `orbel db:seed` runs every file:
+A file of `database/seeds/` returns a function that fills tables, then `orbel db:seed` runs every file:
 
 ```php
 // database/seeds/products.php
 use Orbel\Data\Fake;
+use Orbel\Data\Seeder;
 
-$seed->table('products', 20, fn (Fake $fake, int $n): array => [
-    'name' => ucfirst($fake->word()),
-    'price' => $fake->number(1, 500),
-]);
+return static function (Seeder $seed): void {
+    $seed->table('products', 20, static fn(Fake $fake, int $n): array => [
+        'name' => ucfirst($fake->word()),
+        'price' => $fake->number(1, 500),
+    ]);
+};
 ```
 
 The same seed gives the same rows, so a demo looks the same every time.

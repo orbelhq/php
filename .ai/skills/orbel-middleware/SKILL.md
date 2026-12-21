@@ -23,17 +23,23 @@ in with the session cookie, add `credentials: true` and list its origins: `*` ne
 ## Rate limiting
 
 `Orbel\Throttle\Throttle` allows 60 requests per minute per IP by default, then answers `429` with
-`Retry-After`. Other limits: `new Throttle($app->container()->make(Cache::class), requests: 120, seconds: 60)`.
+`Retry-After`. Other limits, with `Orbel\Cache\Counter`: `new Throttle($app->container->make(Counter::class), requests: 120, seconds: 60)`.
 
 ## Cache
 
 Ask for `Orbel\Cache\Cache` in a constructor and keep an expensive result for some seconds:
 
 ```php
-return $this->cache->remember('stats.totals', 300, fn (): array => $this->db->select('SELECT ...'));
+$totals = $this->cache->remember('stats.totals', 300, fn (): array => $this->db->select('SELECT ...'));
+
+return is_array($totals) ? $totals : [];
 ```
 
-`orbel cache:clear` empties it. Sessions and rate limits live there too.
+The cache returns `mixed`: check the type before using it.
+
+`orbel cache:clear` empties it. Sessions and rate limits live there too. Expired entries leave the disk on their
+own: the FrankenPHP worker prunes them every 15 minutes, and under another server `orbel cache:prune` does it from
+cron.
 
 ## Write a middleware
 
