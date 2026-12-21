@@ -18,7 +18,8 @@
 This is the starting point of a new API built with [Orbel](https://github.com/orbelhq/php-framework).
 It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup
 ([Capsule](https://github.com/orbelhq/capsule)), so you
-can run your API and add your own endpoints right away.
+can run your API and add your own endpoints right away. The guide is on
+[orbelhq.com](https://orbelhq.com/php/1.x/installation).
 
 ## Getting Started
 
