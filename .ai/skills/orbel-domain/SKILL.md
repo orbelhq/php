@@ -1,12 +1,13 @@
 ---
 name: orbel-domain
-description: Create a business domain in an Orbel API (model, repository, resource, controller, routes and tests). Use when the user asks for a new kind of data, such as "add products" or "manage orders".
+description: Create a business domain in an Orbel API (model, façade, repository, resource, controller, routes and tests). Use when the user asks for a new kind of data, such as "add products" or "manage orders".
 ---
 
 # Create a domain
 
-A domain is a plural folder in `src/`. Every file in it is named after the singular model. `src/Users/` is the
-reference: read it first and copy its shape.
+A domain is a plural folder in `src/`, a module in three layers: the model and the façade at its root,
+`Interface/` for HTTP (controller, resource), `Application/` for storage (repository). `src/Users/` is the
+reference: read it first and copy its shape. `orbel make:resource Product name:string price:int` writes it all.
 
 ## Steps
 
@@ -25,7 +26,7 @@ For a `Product` model with a name and a price:
    }
    ```
 
-2. **Repository** `src/Products/ProductRepository.php`: it only names its model. Rows are stored in
+2. **Repository** `src/Products/Application/ProductRepository.php`: it only names its model. Rows are stored in
    `storage/data/products.json`. It offers `paginate($page)`, `get($id)`, `create($values)`, `update($id, $values)`
    and `delete($id)`; an unknown id answers 404 by itself (`find($id)` returns `null` instead).
 
@@ -39,27 +40,32 @@ For a `Product` model with a name and a price:
    }
    ```
 
-3. **Resource** `src/Products/ProductResource.php`: extends `Orbel\Http\Resource` with
+3. **Façade** `src/Products/Products.php`: a `final readonly` class that receives the repository and offers one
+   method per use case: `list($page, $query)`, `find($id)`, `create($input)`, `change($id, $input)`,
+   `delete($id)`, then the domain's own. It is the only class that uses the repository.
+
+4. **Resource** `src/Products/Interface/ProductResource.php`: extends `Orbel\Http\Resource` with
    `@extends Resource<Product>`, and returns the public JSON of a product, keys in `snake_case`
    (see the `orbel-response` skill).
 
-4. **Controller** `src/Products/ProductController.php`: receives the repository through its constructor and
-   returns resources (see the `orbel-endpoint` skill).
+5. **Controller** `src/Products/Interface/ProductController.php`: receives the façade through its constructor,
+   calls one of its methods per action and returns resources (see the `orbel-endpoint` skill).
 
-5. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`. Its function
+6. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`. Its function
    runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
    `orbel-data` skill).
 
-6. **Routes** in the function of `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
+7. **Routes** in the function of `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
 
-7. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
+8. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
 
 ## Rules
 
-- No provider, no factory, no registration: the container autowires the repository and the controller.
-- A domain never imports another domain. When `Orders` needs products, its controller receives
-  `ProductRepository` through its constructor.
-- Name everything after the model: `Product`, `ProductRepository`, `ProductResource`, `ProductController`.
+- No provider, no factory, no registration: the container autowires the repository, the façade and the controller.
+- A domain uses another only through its façade and its model. When `Orders` needs products, its façade receives
+  `Products` through its constructor, never `ProductRepository`.
+- Name everything after the model: `Product`, `Products`, `ProductRepository`, `ProductResource`,
+  `ProductController`.
 
 ## Done when
 

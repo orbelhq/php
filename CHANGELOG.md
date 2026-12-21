@@ -24,6 +24,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- Each domain is a module in three layers. `src/Users/` holds the model `User` and the new façade `Users`, which
+  names the use cases (`list`, `find`, `create`, `change`, `delete`). `src/Users/Interface/` holds the
+  controller and the resource, and the controller calls the façade. `src/Users/Application/` holds the
+  repository, which only the façade uses. Another module goes through the façade and the model only. `AGENTS.md`
+  and the `orbel-domain`, `orbel-data` and `orbel-response` skills teach this layout.
 - Requires PHP 8.4 or later and `orbel/framework` `^1.2`, whose `Throttle` honours `TRUSTED_PROXIES` and counts
   with `Orbel\Cache\Counter`. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
   overriding methods with `#[\Override]`.

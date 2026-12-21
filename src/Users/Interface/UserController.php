@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Users;
+namespace App\Users\Interface;
 
+use App\Users\Users;
 use Orbel\Http\Input;
 use Orbel\Http\Page;
 use Orbel\Http\Paginated;
 
 /**
- * One method per route of routes/v1.php. An unknown id answers 404 by itself.
+ * One method per route of routes/v1.php, each through the Users façade. An unknown id answers 404 by itself.
  */
 final readonly class UserController
 {
-    public function __construct(private UserRepository $users) {}
+    public function __construct(private Users $users) {}
 
     /**
      * GET /v1/users: the users, 20 per page (?page=2), filtered and sorted (?name=Ada&sort=-id).
@@ -22,7 +23,7 @@ final readonly class UserController
      */
     public function index(Page $page, Input $input): Paginated
     {
-        return UserResource::collection($this->users->paginate($page, $input));
+        return UserResource::collection($this->users->list($page, $input));
     }
 
     /**
@@ -30,7 +31,7 @@ final readonly class UserController
      */
     public function show(int $id): UserResource
     {
-        return UserResource::make($this->users->get($id));
+        return UserResource::make($this->users->find($id));
     }
 
     /**
@@ -46,7 +47,7 @@ final readonly class UserController
      */
     public function update(int $id, Input $input): UserResource
     {
-        return UserResource::make($this->users->update($id, $input));
+        return UserResource::make($this->users->change($id, $input));
     }
 
     /**

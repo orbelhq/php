@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Users\UserController;
+use App\Users\Interface\UserController;
 use Orbel\Routing\Router;
 
 /**

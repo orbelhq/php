@@ -33,12 +33,14 @@ request that grows the legacy debt (`Legacy`) and one that holds more than one c
 ## Where code goes
 
 - Write in `src/` (namespace `App\`), never in `vendor/`.
-- One folder per business domain: `src/Users/` holds the controller, repository, resource and model of users.
+- One folder per business domain, a module in three layers. `src/Users/` holds the model `User` and the façade
+  `Users`; `src/Users/Interface/` the controller and the resource (HTTP); `src/Users/Application/` the repository.
+  The controller calls the façade, the façade calls the repository: each method of the façade is one use case.
 - Services are autowired by the container: no provider, no factory.
 - A service every action uses (the repository) goes in the constructor; one used by a single action (the logger,
   the cache) is a parameter of that action.
-- A domain never imports another domain directly; it receives a service through its constructor. Each domain is a
-  module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use; PHPStan refuses any other
+- A domain uses another only through its façade and its model, received through its constructor, never through
+  its `Interface/` or `Application/`. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use; PHPStan refuses any other
   use, and code under `App\` outside a listed module.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
   Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
@@ -53,6 +55,7 @@ request that grows the legacy debt (`Legacy`) and one that holds more than one c
 
 1. Add one line in the function of `routes/vN.php` with `->summary()` and `->rules()` for any input.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
+   It calls one method of the façade (`Users`), which holds the use case.
 3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
    `200` otherwise. Return nothing (`void`) for 204.
 4. An unknown id answers 404 by itself (`get`, `update`, `delete`). Throw `HttpException(409, '...')` for other
@@ -73,10 +76,11 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 | Element | Name | Example |
 | --- | --- | --- |
 | Folder | Plural, PascalCase | `src/Users/` |
-| Model | Singular | `User` |
-| Repository | Model + `Repository` | `UserRepository` |
-| Resource | Model + `Resource` | `UserResource` |
-| Controller | Model + `Controller` | `UserController` |
+| Model | Singular, at the root | `User` |
+| Façade | Plural, at the root | `Users` |
+| Repository | Model + `Repository`, in `Application/` | `UserRepository` |
+| Resource | Model + `Resource`, in `Interface/` | `UserResource` |
+| Controller | Model + `Controller`, in `Interface/` | `UserController` |
 | Controller actions | `index`, `show`, `store`, `update`, `destroy` | `UserController::show` |
 | Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
@@ -85,8 +89,10 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 - A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
   The container injects it and gives `paginate`, `get`, `find`, `first`, `findMany`, `create`, `update` and
   `delete`; `get`, `update` and `delete` answer 404 when the id does not exist, `find` returns `null`.
+- A façade is a `final readonly` class that receives the repository and names its use cases: `list`, `find`,
+  `create`, `change`, `delete`, then the domain's own (`publish`, `archive`). No other class reaches the repository.
 - A list filters and sorts with the rules of its route (`'name' => 'string', 'sort' => 'in:id,-id'`) and
-  `$this->users->paginate($page, $input)`.
+  `$this->repository->paginate($page, $query)` in the façade.
 - Related models have no relation to declare: `paginate($page, ['user_id' => $user_id])` for the posts of a user,
   `get($post->user_id)` for its author, `findMany($ids)` for the authors of a page in one read, never a query per row.
 - Files: `'photo' => 'required|image|max:2048'` (KB), then `$storage->upload($input->file('photo'), 'avatars')`.
@@ -99,7 +105,7 @@ Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that mat
 
 | Skill | When |
 | --- | --- |
-| `orbel-domain` | Create a business domain: model, repository, resource, controller |
+| `orbel-domain` | Create a business domain: model, façade, repository, resource, controller |
 | `orbel-endpoint` | Add or change an endpoint |
 | `orbel-validation` | Define what an endpoint accepts, 422 errors |
 | `orbel-response` | Shape what an endpoint returns: resource, status codes, errors |
