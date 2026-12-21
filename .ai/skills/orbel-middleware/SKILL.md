@@ -23,7 +23,8 @@ in with the session cookie, add `credentials: true` and list its origins: `*` ne
 ## Rate limiting
 
 `Orbel\Throttle\Throttle` allows 60 requests per minute per IP by default, then answers `429` with
-`Retry-After`. Other limits, with `Orbel\Cache\Counter`: `new Throttle($app->container->make(Counter::class), requests: 120, seconds: 60)`.
+`Retry-After`. Other limits, with `Orbel\Cache\Counter`:
+`new Throttle($app->container->make(Counter::class))->allowing(120, 60)` (120 requests every 60 seconds).
 
 ## Cache
 

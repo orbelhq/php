@@ -13,16 +13,21 @@ reference: read it first and copy its shape. `orbel make:resource Product name:s
 
 For a `Product` model with a name and a price:
 
-1. **Model** `src/Products/Product.php`: data only, no storage, no JSON.
+1. **Model** `src/Products/Product.php`: data only, no storage, no JSON, no constructor. Its public typed
+   properties are its fields, filled by name from a row; a field that allows null may be missing from the row.
+   Build one in code with `Model::make(Product::class, ['id' => 1, 'name' => 'Lamp', 'price' => 30])`.
 
    ```php
+   use Orbel\Data\Model;
+
+   #[Model]
    final readonly class Product
    {
-       public function __construct(
-           public int $id,
-           public string $name,
-           public int $price,
-       ) {}
+       public int $id;
+
+       public string $name;
+
+       public int $price;
    }
    ```
 

@@ -5,6 +5,14 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** requires `orbel/framework` 2.x (`2.x-dev` until 2.0.0) and `orbel/capsule` `^1.3`.
+  `App\Users\User` is a `#[Model]` with public properties and no constructor; `bootstrap/app.php` sets the limit of
+  `Throttle` with `allowing()`; the skills of `.ai/skills` show the 2.0 API (models, `Database` rows with
+  `Model::make()`, `Throttle`). The legacy list and the CI `Legacy` job are gone: no function keeps higher ceilings.
+  `.github/rulesets/main.json` protects `main`.
+
 ### Added
 
 - The strict Orbel limits and guardrails of `orbel/framework` 1.x: `phpstan.neon.dist` includes its
