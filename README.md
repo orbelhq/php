@@ -91,7 +91,7 @@ client shares the limit of the proxy address.
 | `orbel up` | Start the API with Docker |
 | `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.5` |
 | `orbel routes` | List the routes |
-| `orbel check` | Check code style, run static analysis (PHPStan at max level) and tests |
+| `orbel check` | Refuse bypasses, check code style, run static analysis (PHPStan at max level with the Orbel limits) and tests |
 | `orbel make:controller Order` | Create a controller in `src/Orders/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
 | `orbel mcp` | Start the development MCP server for AI coding agents |
 

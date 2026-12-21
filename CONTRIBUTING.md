@@ -41,7 +41,7 @@ git switch -c fix/users-example upstream/1.x
 
 # 2. Run the API and the checks, with Docker or without
 orbel up                                   # http://localhost:8000
-composer install && orbel check            # style, static analysis and tests
+composer install && orbel check            # bypasses, style, static analysis and tests
 
 # 3. One commit, then open the pull request against 1.x
 git commit -s -m "fix(users): return 404 for a deleted user"

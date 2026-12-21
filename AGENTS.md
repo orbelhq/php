@@ -18,7 +18,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
 | Empty the cache, remove its expired entries | `orbel cache:clear`, `orbel cache:prune` (the FrankenPHP worker prunes every 15 minutes; schedule it with cron under another server) |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
-| Verify the work | `orbel check` (style, PHPStan max, tests) |
+| Verify the work | `orbel check` (bypasses, style, PHPStan max with the Orbel rules, tests) |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
 | Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
 | Copy the skills to `.claude/skills` and `.agents/skills` | `orbel ai:install` |
@@ -26,7 +26,9 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
 
-A task is finished only when `orbel check` passes. Use `--json` to read results.
+A task is finished only when `orbel check` passes. Use `--json` to read results. `composer install` enables the
+pre-commit hook of `.githooks`, which runs it before each commit; the CI runs the same command, refuses a pull
+request that grows the legacy debt (`Legacy`) and one that holds more than one commit.
 
 ## Where code goes
 
@@ -35,7 +37,9 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Services are autowired by the container: no provider, no factory.
 - A service every action uses (the repository) goes in the constructor; one used by a single action (the logger,
   the cache) is a parameter of that action.
-- A domain never imports another domain directly; it receives a service through its constructor.
+- A domain never imports another domain directly; it receives a service through its constructor. Each domain is a
+  module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use; PHPStan refuses any other
+  use, and code under `App\` outside a listed module.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
   Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
   `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
@@ -116,7 +120,55 @@ This file stays the source of the rules: a skill shows how to apply them.
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
 - A blank line before every `if`, loop, `try`, `return` and `throw` that follows another instruction (PHP-CS-Fixer fixes it).
 - No static mutable state, no `$GLOBALS`: the API runs in FrankenPHP worker mode and serves many requests per process.
-- PHPStan level max with strict rules, no baseline, no `@phpstan-ignore`.
-- Functions ≤ 30 lines, files ≤ 300 lines, ≤ 4 parameters, nesting ≤ 3.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
+- Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
+  `manager`, `util(s)`, `misc`, `stuff`, `thing`, `foo`, `bar` or `baz` is refused.
+- Comments and PHPDoc say what the code cannot: a reason, a unit, a contract. No comment that repeats the code, no
+  commented-out code, no dead code, no abstraction without a second use.
+- A list endpoint never runs a query per row (`findMany($ids)`); state the time complexity of a loop over rows.
 - A pull request holds exactly one commit, following Conventional Commits: squash before pushing for review.
+
+## Limits
+
+PHPStan checks them on every analysed file, tests included, with the rules of `orbel/framework`
+(`vendor/orbel/framework/extension.neon`):
+
+| Measure | Limit |
+| --- | --- |
+| Cyclomatic complexity of a function | 3 |
+| Statements in a function | 8 |
+| Lines of a function | 20 |
+| Nesting of blocks | 1 |
+| Parameters of a constructor / of another function | 2 / 4 |
+| Lines of a file / characters of a line | 300 / 120 |
+
+- Complexity: 1, plus 1 for each `if`, `elseif`, loop, `case` and `match` arm other than the default, `catch`,
+  ternary, `&&`, `||`, `and`, `or`, `??` and `??=`. Nesting: `if`, loops, `switch`, `try` and a closure each open a
+  level. A closure counts in its function and is also checked alone.
+- `orbel.legacy` in `phpstan.neon.dist` lists the functions that wait for their refactoring (`Class::method`).
+  They keep the legacy ceilings until then. The list only shrinks: PHPStan refuses an entry that meets the limits
+  or no longer exists, the CI refuses a pull request that adds one. New code never joins it.
+
+## Never
+
+`orbel check` refuses these, and no justification makes one acceptable:
+
+- a comment `@phpstan-ignore`, `phpcs:`, `@codeCoverageIgnore`, `@infection-ignore`, `@psalm-suppress`,
+  `@php-cs-fixer-ignore`, `jscpd:ignore`, `@requires`, `@coversNothing` or `@doesNotPerformAssertions`;
+- `markTestSkipped`, `markTestIncomplete`, `expectNotToPerformAssertions`, or the PHPUnit attributes
+  `CodeCoverageIgnore`, `CoversNothing`, `DoesNotPerformAssertions` and `Requires…`;
+- PHPStan settings with a level other than `max`, an ignored error or a baseline, an `excludePaths`, no strict or
+  Orbel rules, or `src/` or `tests/` left out of `paths`;
+- an `<exclude>` in `phpunit.xml(.dist)`, a path left out of PHP-CS-Fixer, an ignored advisory of `composer audit`.
+
+These need a human or AI review, as no tool sees them: never loosen a test or an assertion to make it pass, never
+mock a real behaviour to hide a failure, never raise a limit, never remove a folder from the analysed `paths`,
+never split code into meaningless pieces to pass a limit, never invent a file, class, method, route or command
+result: read the code or run the command.
+
+## Before you hand back
+
+1. Read your own diff: over-engineering, dead code, useless comments, vague names, a limit worked around.
+2. Run `orbel check` and read its whole output.
+3. Fix each failure at its root, without turning a rule off or changing a test to make it pass.
+4. Report what you ran and its result, what failed, and what you could not verify and why.
