@@ -7,4 +7,4 @@ use Orbel\Foundation\WorkerRunner;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-(new WorkerRunner((new AppLoader(dirname(__DIR__)))->load()))->run();
+new WorkerRunner(new AppLoader(dirname(__DIR__))->load())->run();

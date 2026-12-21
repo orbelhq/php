@@ -7,11 +7,10 @@ use Orbel\Data\Seeder;
 
 /**
  * Fake users for demos: `orbel db:seed`. The values are the same on every run.
- *
- * @var Seeder $seed
  */
-
-$seed->table('users', 10, static fn(Fake $fake): array => [
-    'email' => $fake->email(),
-    'name' => $fake->name(),
-]);
+return static function (Seeder $seed): void {
+    $seed->table('users', 10, static fn(Fake $fake): array => [
+        'email' => $fake->email(),
+        'name' => $fake->name(),
+    ]);
+};

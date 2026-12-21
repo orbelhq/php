@@ -39,7 +39,7 @@ curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
 curl localhost:8000/v1/users/1
 ```
 
-Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S localhost:8000 -t public`.
+Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S localhost:8000 -t public`.
 
 ## Project Structure
 
@@ -68,7 +68,7 @@ Without Docker, you need PHP 8.2 or later: run `composer install`, then `php -S 
 ## Before Going Online
 
 The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with a
-session, or remove them:
+session in the function of the file, or remove them:
 
 ```php
 use Orbel\Session\RequireSession;
@@ -89,7 +89,7 @@ client shares the limit of the proxy address.
 | Command | What it does |
 | --- | --- |
 | `orbel up` | Start the API with Docker |
-| `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.3` |
+| `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.5` |
 | `orbel routes` | List the routes |
 | `orbel check` | Check code style, run static analysis (PHPStan at max level) and tests |
 | `orbel make:controller Order` | Create a controller in `src/Orders/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |

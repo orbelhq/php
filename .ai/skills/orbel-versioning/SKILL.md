@@ -26,7 +26,7 @@ with a date of removal, the `Sunset` header (RFC 8594):
 
 ```php
 $app = Application::create(dirname(__DIR__));
-$app->versions()->deprecate(1, new DateTimeImmutable('2027-01-01'), new DateTimeImmutable('2027-07-01'));
+$app->versions->deprecate(1, new DateTimeImmutable('2027-01-01'), new DateTimeImmutable('2027-07-01'));
 
 return $app;
 ```

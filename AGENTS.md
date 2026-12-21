@@ -16,7 +16,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Print the OpenAPI document | `orbel openapi` (`--output=openapi.json` to write it) |
 | Read and try the API in a browser | http://localhost:8000/docs (with `APP_DEBUG=true` in `.env`, never in production) |
 | Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
-| Empty the cache | `orbel cache:clear` |
+| Empty the cache, remove its expired entries | `orbel cache:clear`, `orbel cache:prune` (the FrankenPHP worker prunes every 15 minutes; schedule it with cron under another server) |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
 | Verify the work | `orbel check` (style, PHPStan max, tests) |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
@@ -37,6 +37,8 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
   the cache) is a parameter of that action.
 - A domain never imports another domain directly; it receives a service through its constructor.
 - The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`.
+  Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
+  `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
 - To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
   domain once it needs logic.
 - Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
@@ -45,7 +47,7 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 
 ## How to add an endpoint
 
-1. Add one line in `routes/vN.php` with `->summary()` and `->rules()` for any input.
+1. Add one line in the function of `routes/vN.php` with `->summary()` and `->rules()` for any input.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
 3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
    `200` otherwise. Return nothing (`void`) for 204.
