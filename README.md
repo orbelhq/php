@@ -46,7 +46,7 @@ Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S 
 | Path | What it holds |
 | --- | --- |
 | `routes/v1.php` | Version 1 of your API: one line per endpoint |
-| `src/Users/` | An example domain: model, repository, resource and controller |
+| `src/Users/` | An example domain: the model and the façade `Users`, `Interface/` (controller, resource), `Application/` (repository) |
 | `tests/Feature/` | HTTP tests, run without a server (`tests/TestCase.php` gives each test an empty storage) |
 | `config/`, `.env.example` | Configuration |
 | `bootstrap/app.php` | Builds the application once per worker: add global middleware or factories here |

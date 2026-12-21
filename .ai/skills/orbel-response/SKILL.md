@@ -10,7 +10,7 @@ description: Shape what an Orbel endpoint returns (JSON resource, status codes, 
 | Controller returns | Response |
 | --- | --- |
 | A resource, such as `UserResource::make($user)` | 200, `{"data": {...}}`; 201 with `Location` for a `POST` |
-| `UserResource::collection($this->users->paginate($page))` | 200, `{"data": [...], "meta": {...}}` |
+| `UserResource::collection($this->users->list($page, $input))` | 200, `{"data": [...], "meta": {...}}` |
 | Nothing (return type `void`) | 204, empty body |
 
 A controller never returns a model: the resource is the public contract, so the model can change without
@@ -42,7 +42,8 @@ final class UserResource extends Resource
 
 ## Errors
 
-A missing record needs no code: `$this->users->get($id)`, `update()` and `delete()` answer 404 with
+A missing record needs no code: the repository's `get($id)`, `update()` and `delete()`, behind the façade's
+`find($id)`, `change()` and `delete()`, answer 404 with
 `User 7 does not exist.`. For any other error, throw `Orbel\Http\HttpException` with a status and a sentence
 that says what is wrong. It is rendered as `application/problem+json` (RFC 9457):
 
