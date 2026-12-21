@@ -7,7 +7,7 @@ description: Store the data of an Orbel API (resource in one line, JSON files or
 
 ## A resource in one line
 
-To prototype, declare the whole resource in `routes/vN.php`:
+To start fast, declare the whole resource in `routes/vN.php`:
 
 ```php
 $router->resource('products', [
@@ -41,7 +41,7 @@ read: `$this->users->findMany($ids)`, keyed by id. Never call a repository insid
 | Default | One JSON file per table: `storage/data/products.json` |
 | `STORAGE_DRIVER=database` in `.env` | The SQL table `products` of the `DB_*` connection |
 
-Repositories and resources work the same with both. Switch to SQL when the prototype needs real queries.
+Repositories and resources work the same with both. Use SQL in production and as soon as the data needs real queries.
 
 ## Migrations
 
@@ -51,8 +51,9 @@ orbel migrate                          # applies the new files, each in a transa
 orbel migrate:status                   # applied or pending
 ```
 
-A table used by a repository or `resource()` has an integer `id` primary key. Write plain SQL; a migration
-already applied is never edited: add a new one.
+A table used by a repository or `resource()` has an integer `id` primary key, and its name is the plural of the
+model in snake_case (`OrderItem` is `order_items`). Give each `unique` field a `UNIQUE` index. Write plain SQL;
+a migration already applied is never edited: add a new one.
 
 ## Queries
 

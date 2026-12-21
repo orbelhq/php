@@ -17,7 +17,8 @@ Global middleware run before the route is matched and see every response, errors
 ## CORS
 
 A browser app on another origin needs `Orbel\Cors\Cors`, registered first:
-`$app->middleware(new Cors(['https://app.example.com']));` (no argument for any origin).
+`$app->middleware(new Cors(['https://app.example.com']));` (no argument for any origin). When that app signs
+in with the session cookie, add `credentials: true` and list its origins: `*` never sends the cookie.
 
 ## Rate limiting
 

@@ -21,10 +21,17 @@ $router->post('/users', [UserController::class, 'store'])
 | `string`, `integer`, `numeric`, `boolean`, `array` | The JSON value has this type (`"5"` is not an integer) |
 | `email` | A valid email address |
 | `url`, `date`, `uuid` | An http(s) URL, a date such as `2026-12-31`, a UUID |
+| `datetime` | A date and time with its offset, such as `2026-12-31T20:00:00Z` |
 | `min:N`, `max:N` | Length of a string, count of an array, value of a number, or KB of a file |
 | `in:a,b,c` | One of the listed values |
+| `lowercase` | Never fails: stores, compares and filters a text in lowercase (`Ada@Example.com` is `ada@example.com`) |
 | `unique:users` | No other row of the `users` table has this value (the item being updated keeps its own) |
+| `exists:venues` | The value is the id of a row of the `venues` table; give the field `integer` too |
 | `file`, `image` | An uploaded file of a `multipart/form-data` body; `image`: JPEG, PNG, GIF or WebP |
+
+Give an email `lowercase` next to `unique`: without it, `Ada@Example.com` and `ada@example.com` are two
+users. In SQL, back each `unique` field with a `UNIQUE` index in its migration: two requests at the same moment
+can both pass the rule, and only the index refuses the second one (the answer is then `409`).
 
 Use only these rules: any other name throws an error when the route is called. A field without `required`
 is optional, and its other rules apply only when it is sent.
