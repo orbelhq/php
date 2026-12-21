@@ -17,15 +17,26 @@ With `orbel/framework` 2.0. Read its UPGRADE.md to move a 1.x project.
   `Model::make()`, `Throttle`). The legacy list and the CI `Legacy` job are gone: no function keeps higher ceilings.
   `.github/rulesets/branches.json` protects the default branch, `main` and every `N.x` from `2.x` on without
   `Legacy`; `legacy-branches.json` keeps it on `0.x` and `1.x`.
+- Each domain is a module in three layers. `src/Users/` holds the model `User` and the new façade `Users`, which
+  names the use cases (`list`, `find`, `create`, `change`, `delete`). `src/Users/Interface/` holds the
+  controller and the resource, and the controller calls the façade. `src/Users/Application/` holds the
+  repository, which only the façade uses. Another module goes through the façade and the model only. `AGENTS.md`
+  and the `orbel-domain`, `orbel-data` and `orbel-response` skills teach this layout.
+- Requires PHP 8.4 or later. `Throttle` honours `TRUSTED_PROXIES` and counts with `Orbel\Cache\Counter`. CI runs
+  on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks overriding methods with `#[\Override]`.
+- `bootstrap/app.php` reads `$app->container`, a property of `Application`.
+- `routes/v1.php`, `config/app.php` and `database/seeds/users.php` return a function of the `Router`, the `Env`
+  or the `Seeder`, as `orbel/framework` reads them, instead of using a variable typed by a `@var` docblock.
+- The `orbel/capsule` images run PHP 8.4 or 8.5.
+- `AGENTS.md` and the `orbel-middleware` skill say how expired cache entries leave the disk (`orbel cache:prune`).
 
 ### Added
 
-- The strict Orbel limits and guardrails of `orbel/framework` 1.x: `phpstan.neon.dist` includes its
+- The strict Orbel limits and guardrails of `orbel/framework`: `phpstan.neon.dist` includes its
   `extension.neon` (complexity 3, 8 statements, 20 lines, nesting 1, 2 constructor parameters, no vague names,
   domains as modules), `orbel check` refuses every bypass, `composer install` enables a pre-commit hook that runs
-  it, and the CI runs the same command and refuses a pull request that grows the legacy debt. `AGENTS.md` holds
-  the rules; `CLAUDE.md`, `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` point to it. Requires
-  `orbel/framework` `1.x-dev` until its next release.
+  it, and the CI runs the same command. `AGENTS.md` holds the rules; `CLAUDE.md`, `.github/copilot-instructions.md`
+  and `.cursor/rules/project.mdc` point to it.
 
 ### Security
 
@@ -34,24 +45,6 @@ With `orbel/framework` 2.0. Read its UPGRADE.md to move a 1.x project.
   tells how to turn it on for your own machine.
 - `routes/v1.php`, `README.md` and `AGENTS.md` say that the users routes are an open example, and show how to
   protect a route with `RequireSession` before putting the API online.
-
-### Changed
-
-- Each domain is a module in three layers. `src/Users/` holds the model `User` and the new façade `Users`, which
-  names the use cases (`list`, `find`, `create`, `change`, `delete`). `src/Users/Interface/` holds the
-  controller and the resource, and the controller calls the façade. `src/Users/Application/` holds the
-  repository, which only the façade uses. Another module goes through the façade and the model only. `AGENTS.md`
-  and the `orbel-domain`, `orbel-data` and `orbel-response` skills teach this layout.
-- Requires PHP 8.4 or later and `orbel/framework` `^1.2`, whose `Throttle` honours `TRUSTED_PROXIES` and counts
-  with `Orbel\Cache\Counter`. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
-  overriding methods with `#[\Override]`.
-- `bootstrap/app.php` reads `$app->container`, a property since `orbel/framework` 1.2.
-- `bootstrap/app.php` names the arguments of `Throttle` (`requests:`, `seconds:`, `proxies:`): the window of 60
-  seconds no longer reads as a bare number.
-- `routes/v1.php`, `config/app.php` and `database/seeds/users.php` return a function of the `Router`, the `Env`
-  or the `Seeder`, as `orbel/framework` 1.2 reads them, instead of using a variable typed by a `@var` docblock.
-- Requires `orbel/capsule` `^1.2`, whose images run PHP 8.4 or 8.5.
-- `AGENTS.md` and the `orbel-middleware` skill say how expired cache entries leave the disk (`orbel cache:prune`).
 
 ## [1.0.0] - 2026-12-20
 
