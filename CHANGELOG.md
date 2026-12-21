@@ -19,6 +19,8 @@ All notable changes to `orbel/php` are documented here, following
   with `Orbel\Cache\Counter`. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
   overriding methods with `#[\Override]`.
 - `bootstrap/app.php` reads `$app->container`, a property since `orbel/framework` 1.2.
+- `bootstrap/app.php` names the arguments of `Throttle` (`requests:`, `seconds:`, `proxies:`): the window of 60
+  seconds no longer reads as a bare number.
 - `routes/v1.php`, `config/app.php` and `database/seeds/users.php` return a function of the `Router`, the `Env`
   or the `Seeder`, as `orbel/framework` 1.2 reads them, instead of using a variable typed by a `@var` docblock.
 - Requires `orbel/capsule` `^1.2`, whose images run PHP 8.4 or 8.5.
