@@ -10,12 +10,12 @@
         "source": "https://github.com/orbelhq/php"
     },
     "require": {
-        "php": ">=8.2",
-        "orbel/framework": "^1.1"
+        "php": ">=8.4",
+        "orbel/framework": "^1.2"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.64",
-        "orbel/capsule": "^1.0",
+        "orbel/capsule": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^11.4"

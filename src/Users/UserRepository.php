@@ -7,7 +7,7 @@ namespace App\Users;
 use Orbel\Data\Repository;
 
 /**
- * Stores users in storage/data/users.json: enough to prototype without a database.
+ * Stores users in storage/data/users.json, or in the SQL table users with STORAGE_DRIVER=database.
  *
  * @extends Repository<User>
  */

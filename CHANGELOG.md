@@ -15,7 +15,14 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
-- Requires `orbel/framework` `^1.1`, whose `Throttle` honours `TRUSTED_PROXIES`.
+- Requires PHP 8.4 or later and `orbel/framework` `^1.2`, whose `Throttle` honours `TRUSTED_PROXIES` and counts
+  with `Orbel\Cache\Counter`. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
+  overriding methods with `#[\Override]`.
+- `bootstrap/app.php` reads `$app->container`, a property since `orbel/framework` 1.2.
+- `routes/v1.php`, `config/app.php` and `database/seeds/users.php` return a function of the `Router`, the `Env`
+  or the `Seeder`, as `orbel/framework` 1.2 reads them, instead of using a variable typed by a `@var` docblock.
+- Requires `orbel/capsule` `^1.2`, whose images run PHP 8.4 or 8.5.
+- `AGENTS.md` and the `orbel-middleware` skill say how expired cache entries leave the disk (`orbel cache:prune`).
 
 ## [1.0.0] - 2026-12-20
 

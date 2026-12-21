@@ -46,12 +46,13 @@ For a `Product` model with a name and a price:
 4. **Controller** `src/Products/ProductController.php`: receives the repository through its constructor and
    returns resources (see the `orbel-endpoint` skill).
 
-5. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`:
-   `$seed->table('products', 20, fn(Fake $fake): array => ['name' => $fake->word(), 'price' => $fake->number(1, 500)]);`
+5. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`. Its function
+   runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
+   `orbel-data` skill).
 
-5. **Routes** in `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
+6. **Routes** in the function of `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
 
-6. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
+7. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
 
 ## Rules
 

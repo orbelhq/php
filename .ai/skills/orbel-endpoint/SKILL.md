@@ -10,7 +10,7 @@ An endpoint is one line there, one controller method and one test.
 
 ## Steps
 
-1. **Route** in `routes/vN.php`, with a summary, and rules when it receives a body:
+1. **Route** in the function that `routes/vN.php` returns, with a summary, and rules when it receives a body:
 
    ```php
    $router->post('/products', [ProductController::class, 'store'])
