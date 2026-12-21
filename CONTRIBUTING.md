@@ -1,7 +1,7 @@
 # Contributing to the Orbel PHP skeleton
 
 This repository is the starting point of an Orbel project. The rules, the branch model and the review
-process are those of the core: read [its contributing guide](https://github.com/orbelhq/php-framework/blob/1.x/CONTRIBUTING.md).
+process are those of the core: read [its contributing guide](https://github.com/orbelhq/php-framework/blob/2.x/CONTRIBUTING.md).
 
 ## Issues
 
@@ -11,7 +11,7 @@ Mention that the skeleton is concerned.
 ## What the skeleton holds
 
 The skeleton holds no framework code: every feature lives in the core,
-[`orbel/framework`](https://github.com/orbelhq/php-framework/blob/1.x/ARCHITECTURE.md), and the Docker
+[`orbel/framework`](https://github.com/orbelhq/php-framework/blob/2.x/ARCHITECTURE.md), and the Docker
 setup in [`orbel/capsule`](https://github.com/orbelhq/capsule). The skeleton is the project a user gets
 from `composer create-project`, so every file is an example to copy. The folders are listed in the
 [README](README.md#project-structure).

@@ -13,9 +13,13 @@
     "ref_name": {
       "include": [
         "~DEFAULT_BRANCH",
+        "refs/heads/main",
         "refs/heads/*.x"
       ],
-      "exclude": []
+      "exclude": [
+        "refs/heads/0.x",
+        "refs/heads/1.x"
+      ]
     }
   },
   "rules": [
@@ -53,10 +57,6 @@
           },
           {
             "context": "PHP 8.5",
-            "integration_id": 15368
-          },
-          {
-            "context": "Legacy",
             "integration_id": 15368
           },
           {

@@ -19,7 +19,7 @@ This is the starting point of a new API built with [Orbel](https://github.com/or
 It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup
 ([Capsule](https://github.com/orbelhq/capsule)), so you
 can run your API and add your own endpoints right away. The guide is on
-[orbelhq.com](https://orbelhq.com/php/1.x/installation).
+[orbelhq.com](https://orbelhq.com/php/2.x/installation).
 
 ## Getting Started
 
@@ -101,9 +101,9 @@ Add `--json` to any command for machine-readable output. `orbel` is the global c
 
 ## Versions
 
-The skeleton moves with the core and shares its major version: `orbel/php` 1.x requires `orbel/framework`
-^1.0. The default branch `1.x` holds the current version and `main` the next major one. See the
-[release policy](https://github.com/orbelhq/php-framework/blob/1.x/RELEASES.md).
+The skeleton moves with the core and shares its major version: `orbel/php` 2.x requires `orbel/framework`
+^2.0. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
+the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/2.x/RELEASES.md).
 
 ## Contributing
 

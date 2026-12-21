@@ -5,13 +5,18 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-21
+
+With `orbel/framework` 2.0. Read its UPGRADE.md to move a 1.x project.
+
 ### Changed
 
-- **Breaking:** requires `orbel/framework` 2.x (`2.x-dev` until 2.0.0) and `orbel/capsule` `^1.3`.
+- **Breaking:** requires `orbel/framework` `^2.0` and `orbel/capsule` `^1.3`.
   `App\Users\User` is a `#[Model]` with public properties and no constructor; `bootstrap/app.php` sets the limit of
   `Throttle` with `allowing()`; the skills of `.ai/skills` show the 2.0 API (models, `Database` rows with
   `Model::make()`, `Throttle`). The legacy list and the CI `Legacy` job are gone: no function keeps higher ceilings.
-  `.github/rulesets/main.json` protects `main`.
+  `.github/rulesets/branches.json` protects the default branch, `main` and every `N.x` from `2.x` on without
+  `Legacy`; `legacy-branches.json` keeps it on `0.x` and `1.x`.
 
 ### Added
 
@@ -174,7 +179,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/orbelhq/php/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/orbelhq/php/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/orbelhq/php/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/php/compare/v0.5.1...v0.6.0
