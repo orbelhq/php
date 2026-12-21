@@ -22,8 +22,8 @@ public function login(Input $input, Sessions $sessions): TokenResource
 }
 ```
 
-Store passwords with `password_hash()` and check them with `password_verify()`. Put `Throttle` on the login
-route.
+Store passwords with `password_hash()` and check them with `password_verify()`. The global `Throttle` of
+`bootstrap/app.php` already limits the login route; lower `THROTTLE_REQUESTS` in `.env` for a stricter limit.
 
 After a change of password or of rights, `$sessions->rotate($session)` gives the session a new token and ends
 the old one: return the new token (or cookie) to the client.

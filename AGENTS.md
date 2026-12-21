@@ -126,6 +126,8 @@ This file stays the source of the rules: a skill shows how to apply them.
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
 - A blank line before every `if`, loop, `try`, `return` and `throw` that follows another instruction (PHP-CS-Fixer fixes it).
 - No static mutable state, no `$GLOBALS`: the API runs in FrankenPHP worker mode and serves many requests per process.
+- A method that overrides a parent or implements an interface carries `#[Override]`.
+- No `@` operator: check the result or let the error surface.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
 - Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
   `manager`, `util(s)`, `misc`, `stuff`, `thing`, `foo`, `bar` or `baz` is refused.

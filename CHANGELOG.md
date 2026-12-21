@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
+The skeleton of `orbel/framework` 1.3: `composer create-project orbel/php` installs a project that starts again
+(1.0.0 stopped on the project files of `orbel/framework` 1.2).
+
 ### Added
 
 - The strict Orbel limits and guardrails of `orbel/framework` 1.x: `phpstan.neon.dist` includes its
@@ -12,15 +17,7 @@ All notable changes to `orbel/php` are documented here, following
   domains as modules), `orbel check` refuses every bypass, `composer install` enables a pre-commit hook that runs
   it, and the CI runs the same command and refuses a pull request that grows the legacy debt. `AGENTS.md` holds
   the rules; `CLAUDE.md`, `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` point to it. Requires
-  `orbel/framework` `1.x-dev` until its next release.
-
-### Security
-
-- `bootstrap/app.php` limits each client to 60 requests a minute with `Throttle` (`THROTTLE_REQUESTS` in `.env`).
-- `.env.example` sets `APP_DEBUG=false`: a copy put on a server no longer shows errors and traces. Its comment
-  tells how to turn it on for your own machine.
-- `routes/v1.php`, `README.md` and `AGENTS.md` say that the users routes are an open example, and show how to
-  protect a route with `RequireSession` before putting the API online.
+  `orbel/framework` 1.3.
 
 ### Changed
 
@@ -29,9 +26,9 @@ All notable changes to `orbel/php` are documented here, following
   controller and the resource, and the controller calls the façade. `src/Users/Application/` holds the
   repository, which only the façade uses. Another module goes through the façade and the model only. `AGENTS.md`
   and the `orbel-domain`, `orbel-data` and `orbel-response` skills teach this layout.
-- Requires PHP 8.4 or later and `orbel/framework` `^1.2`, whose `Throttle` honours `TRUSTED_PROXIES` and counts
-  with `Orbel\Cache\Counter`. CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
-  overriding methods with `#[\Override]`.
+- Requires PHP 8.4 or later and `orbel/framework` `^1.3`, whose `Throttle` honours `TRUSTED_PROXIES` and counts
+  with `Orbel\Cache\Counter` (since 1.2). CI runs on PHP 8.4 and 8.5; the code follows PER Coding Style 3.0 and marks
+  overriding methods with `#[Override]`.
 - `bootstrap/app.php` reads `$app->container`, a property since `orbel/framework` 1.2.
 - `bootstrap/app.php` names the arguments of `Throttle` (`requests:`, `seconds:`, `proxies:`): the window of 60
   seconds no longer reads as a bare number.
@@ -39,6 +36,23 @@ All notable changes to `orbel/php` are documented here, following
   or the `Seeder`, as `orbel/framework` 1.2 reads them, instead of using a variable typed by a `@var` docblock.
 - Requires `orbel/capsule` `^1.2`, whose images run PHP 8.4 or 8.5.
 - `AGENTS.md` and the `orbel-middleware` skill say how expired cache entries leave the disk (`orbel cache:prune`).
+
+### Fixed
+
+- The `orbel-middleware` and `orbel-sessions` skills set a rate limit with `THROTTLE_REQUESTS` instead of adding a
+  second `Throttle`, which counted each request twice; the cache example takes the cache as a parameter of its
+  action and fails loudly on a cached value of the wrong type. The `orbel-response` skill marks `toArray()` with `#[Override]`, which PHPStan
+  requires.
+- The healthcheck of `compose.yaml` no longer hides its error with `@`.
+- `friendsofphp/php-cs-fixer` `^3.88`, the first version with the `@PER-CS3x0` and `@PHP8x4Migration` sets.
+
+### Security
+
+- `bootstrap/app.php` limits each client to 60 requests a minute with `Throttle` (`THROTTLE_REQUESTS` in `.env`).
+- `.env.example` sets `APP_DEBUG=false`: a copy put on a server no longer shows errors and traces. Its comment
+  tells how to turn it on for your own machine.
+- `routes/v1.php`, `README.md` and `AGENTS.md` say that the users routes are an open example, and show how to
+  protect a route with `RequireSession` before putting the API online.
 
 ## [1.0.0] - 2026-12-20
 
@@ -166,7 +180,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/orbelhq/php/compare/v1.0.0...v1.3.0
 [1.0.0]: https://github.com/orbelhq/php/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/orbelhq/php/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/php/compare/v0.5.1...v0.6.0
