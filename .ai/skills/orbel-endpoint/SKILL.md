@@ -5,11 +5,12 @@ description: Add or change an endpoint of an Orbel API (route line, typed contro
 
 # Add an endpoint
 
-The API contract lives in the file of each version, `routes/vN.php`, served under `/vN`: one function per domain. An endpoint is one line there, one controller method and one test.
+The API contract lives in the file of each domain in `routes/vN/`, such as `routes/v1/products.php`, served under
+`/vN`. An endpoint is one line there, one controller method and one test.
 
 ## Steps
 
-1. **Route** in the function of its domain in `routes/vN.php`, such as `$products`, with a summary, and rules when it
+1. **Route** in the function that the file of its domain in `routes/vN/` returns, with a summary, and rules when it
    receives a body:
 
    ```php
@@ -18,7 +19,7 @@ The API contract lives in the file of each version, `routes/vN.php`, served unde
        ->rules(ProductController::STORE);
    ```
 
-   The rules are a constant of the controller, so that the function of the domain stays within the limits:
+   The rules are a constant of the controller, so that the function of the file stays within the limits:
 
    ```php
    public const array STORE = ['name' => 'required|string|max:80', 'price' => 'required|integer|min:0'];

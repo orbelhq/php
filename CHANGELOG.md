@@ -12,8 +12,6 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
-- `routes/v1.php` holds the routes of every domain, one function each, listed in `$domainRoutes`:
-  `routes/v1/users.php` is gone.
 - `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
 
 ## [2.1.0] - 2026-12-22
