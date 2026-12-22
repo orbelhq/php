@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
+<p align="center"><strong>Production APIs, domain by domain.</strong></p>
 
 <p align="center">
   <a href="https://github.com/orbelhq/php/actions/workflows/ci.yml"><img src="https://github.com/orbelhq/php/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -13,22 +13,21 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
 
-## About
+## About Orbel
 
-This is the starting point of a new API built with [Orbel](https://github.com/orbelhq/php-framework).
-It comes with a versioned route file, an example `Users` domain, HTTP tests and a Docker setup
-([Capsule](https://github.com/orbelhq/capsule)), so you
-can run your API and add your own endpoints right away. The guide is on
-[orbelhq.com](https://orbelhq.com/php/2.x/installation).
+This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), an open source
+framework for JSON APIs that are built to run in production. Your code is organised by business domain: the example
+domain, `Users`, shows the shape of one, a façade and four layers. HTTP tests and a Docker setup come with it, so you
+can run your API and add your own domains right away.
 
 ## Getting Started
 
-With Docker, nothing else to install:
+You need PHP 8.4 or later, 64-bit, Composer, and Docker for `./orbel up`:
 
 ```bash
 composer create-project orbel/php my-api
 cd my-api
-orbel up
+./orbel up
 ```
 
 Your API answers on http://localhost:8000. Try it:
@@ -40,14 +39,16 @@ curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
 curl localhost:8000/v1/users/1
 ```
 
-Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S localhost:8000 -t public`.
+Without Docker, run `./orbel serve`. With the [global `orbel` command](https://github.com/orbelhq/cli), `orbel new
+my-api` creates the same project, and `orbel` takes the place of `./orbel`, as in the rest of this page.
 
 ## Project Structure
 
 | Path | What it holds |
 | --- | --- |
-| `routes/v1.php` | Version 1 of your API: one line per endpoint |
-| `src/Users/` | An example domain: the model and the façade `Users`, `Interface/` (controller, resource), `Application/` (repository) |
+| `routes/api.php` | The domains that each version of your API serves, one line each, where `make:resource` and `make:api` add theirs |
+| `src/Users/` | An example domain: its façade `Users`, and four layers: `Interface/` (routes, controller, resource), `Application/` (use cases), `Domain/` (model), `Infrastructure/` (repository) |
+| `database/` | The SQL migrations of `orbel migrate`, and the fake rows of `orbel db:seed` |
 | `tests/Feature/` | HTTP tests, run without a server (`tests/TestCase.php` gives each test an empty storage) |
 | `config/`, `.env.example` | Configuration |
 | `bootstrap/app.php` | Builds the application once per worker: add global middleware or factories here |
@@ -61,29 +62,11 @@ Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S 
 
 ## Adding an Endpoint
 
-1. Add a line in `routes/v1.php`, with `->rules()` when it receives data.
-2. Add a typed method to a controller in `src/<Domain>/`, returning a resource.
+1. Declare it in the routes of its domain, `src/<Domain>/Interface/`, with `->summary()`, and `->rules()` when it
+   receives data: the rules are a constant of the controller.
+2. Add a typed method to a controller in `src/<Domain>/Interface/`, returning a resource.
 3. Add a test in `tests/Feature/`.
 4. Run `orbel check`.
-
-## Before Going Online
-
-The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with a
-session in the function of the file, or remove them:
-
-```php
-use Orbel\Session\RequireSession;
-
-$router->post('/users', [UserController::class, 'store'])
-    ->summary('Create a user')
-    ->rules(['email' => 'required|email|unique:users', 'name' => 'required|string|max:80'])
-    ->middleware(RequireSession::class);
-```
-
-A request then needs `Authorization: Bearer <token>`, the token of `Sessions::start()`. Keep `APP_DEBUG=false` on a
-server: `.env.example` turns it off (turn it on locally for `/docs`). Each client may send 60 requests a minute
-(`THROTTLE_REQUESTS`), as set in `bootstrap/app.php`. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every
-client shares the limit of the proxy address.
 
 ## Commands
 
@@ -93,26 +76,50 @@ client shares the limit of the proxy address.
 | `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.5` |
 | `orbel routes` | List the routes |
 | `orbel check` | Refuse bypasses, check code style, run static analysis (PHPStan at max level with the Orbel limits) and tests |
-| `orbel make:controller Order` | Create a controller in `src/Orders/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
+| `orbel make:controller Order` | Create a controller in `src/Orders/Interface/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
 | `orbel mcp` | Start the development MCP server for AI coding agents |
 
-Add `--json` to any command for machine-readable output. `orbel` is the global command
-([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
+Add `--json` to any command for machine-readable output.
+
+## Before Going Online
+
+The routes of `src/Users/Interface/UserRoutes.php` are an example, open to anyone. Protect the routes that change data with
+a session, or remove them:
+
+```php
+use Orbel\Session\RequireSession;
+
+$router->post($path, [$controller, 'store'])
+    ->summary('Create a user')
+    ->rules(UserController::STORE)
+    ->middleware(RequireSession::class);
+```
+
+A request then needs `Authorization: Bearer <token>`, the token of `Sessions::start()`. Keep `APP_DEBUG=false` on a
+server: `.env.example` turns it off (turn it on locally for `/docs`). Each client may send 60 requests a minute
+(`THROTTLE_REQUESTS`), as set in `bootstrap/app.php`. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every
+client shares the limit of the proxy address.
+
+## Documentation
+
+The guide is on [orbelhq.com](https://orbelhq.com/php/2.x/installation): start with [your first
+endpoint](https://orbelhq.com/php/2.x/first-endpoint).
 
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 2.x requires `orbel/framework`
-^2.0. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
+^2.2. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
 the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/2.x/RELEASES.md).
 
 ## Contributing
 
-Thank you for considering contributing! Read [CONTRIBUTING.md](CONTRIBUTING.md). Questions and bugs go
-to the [issues of the core](https://github.com/orbelhq/php-framework/issues).
+Thank you for considering contributing to Orbel! Read the [contribution guide](CONTRIBUTING.md). Questions, bugs and
+ideas go to the [issues of php-framework](https://github.com/orbelhq/php-framework/issues), whatever the language.
 
 ## Code of Conduct
 
-Please read and respect the [Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+To keep the Orbel community welcoming to all, please read and respect the
+[Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
 
 ## Security Vulnerabilities
 
@@ -121,4 +128,4 @@ Please do not open a public issue for a security problem: follow the
 
 ## License
 
-Open source software licensed under the [MIT license](LICENSE).
+Orbel is open source software licensed under the [MIT license](LICENSE).

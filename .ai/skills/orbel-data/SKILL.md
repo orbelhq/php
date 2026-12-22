@@ -7,19 +7,22 @@ description: Store the data of an Orbel API (resource in one line, JSON files or
 
 ## A resource in one line
 
-To start fast, declare the whole resource in `routes/vN.php`:
+To start fast, declare the whole resource in the list of its version, in `routes/api.php`:
 
 ```php
-$router->resource('products', [
-    'name' => 'required|string|max:120',
-    'price' => 'required|integer|min:0',
-]);
+$v1 = [
+    Users::routes(...),
+    static function (Router $router): void {
+        $router->resource('products', ['name' => 'required|string|max:120', 'price' => 'required|integer|min:0']);
+    },
+];
 ```
 
 It serves list (paginated, filtered by any field, sorted: `?price=35&sort=-id`), show, create, partial update
 and delete, validated by the rules. A third argument keeps some actions: `['index', 'show']`.
 
-When it needs business logic, turn it into code, then replace the `resource()` line with the routes printed:
+When it needs business logic, turn it into code: the command writes the domain, its routes and its test, and
+lists it in `routes/api.php`. Then delete the function of the `resource()` line: until it is gone, the application refuses to start:
 
 ```bash
 orbel make:resource Product --eject
@@ -30,7 +33,7 @@ build every domain of an OpenAPI contract written first: `orbel make:api openapi
 
 ## Related models
 
-No relation to declare: a post holds `user_id`. In the façade `Posts`, the posts of a user:
+No relation to declare: a post holds `user_id`. In `PostService`, the posts of a user:
 `$this->repository->paginate($page, ['user_id' => $user_id])`. Its author comes from the façade of the other
 module, `$this->users->find($post->user_id)`, never from its repository; the authors of a whole page in one read
 go through one façade method over `findMany($ids)`, keyed by id. Never call a repository inside a loop over rows.

@@ -4,17 +4,30 @@ declare(strict_types=1);
 
 namespace App\Users\Interface;
 
-use App\Users\Users;
+use App\Users\Application\UserService;
 use Orbel\Http\Input;
 use Orbel\Http\Page;
 use Orbel\Http\Paginated;
 
 /**
- * One method per route of routes/v1.php, each through the Users façade. An unknown id answers 404 by itself.
+ * One method per route of UserRoutes, each calls one use case of UserService. An unknown id answers 404
+ * by itself.
  */
 final readonly class UserController
 {
-    public function __construct(private Users $users) {}
+    /** The filters and the sort of index(). */
+    public const array INDEX = ['name' => 'string', 'sort' => 'in:id,-id,name,-name'];
+
+    /** The fields of store(). */
+    public const array STORE = [
+        'email' => 'required|email|lowercase|unique:users',
+        'name' => 'required|string|max:80',
+    ];
+
+    /** The fields of update(), each optional. */
+    public const array UPDATE = ['email' => 'email|lowercase|unique:users', 'name' => 'string|max:80'];
+
+    public function __construct(private UserService $service) {}
 
     /**
      * GET /v1/users: the users, 20 per page (?page=2), filtered and sorted (?name=Ada&sort=-id).
@@ -23,7 +36,7 @@ final readonly class UserController
      */
     public function index(Page $page, Input $input): Paginated
     {
-        return UserResource::collection($this->users->list($page, $input));
+        return UserResource::collection($this->service->list($page, $input));
     }
 
     /**
@@ -31,7 +44,7 @@ final readonly class UserController
      */
     public function show(int $id): UserResource
     {
-        return UserResource::make($this->users->find($id));
+        return UserResource::make($this->service->find($id));
     }
 
     /**
@@ -39,7 +52,7 @@ final readonly class UserController
      */
     public function store(Input $input): UserResource
     {
-        return UserResource::make($this->users->create($input));
+        return UserResource::make($this->service->create($input));
     }
 
     /**
@@ -47,7 +60,7 @@ final readonly class UserController
      */
     public function update(int $id, Input $input): UserResource
     {
-        return UserResource::make($this->users->change($id, $input));
+        return UserResource::make($this->service->change($id, $input));
     }
 
     /**
@@ -55,6 +68,6 @@ final readonly class UserController
      */
     public function destroy(int $id): void
     {
-        $this->users->delete($id);
+        $this->service->delete($id);
     }
 }

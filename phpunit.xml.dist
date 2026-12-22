@@ -20,7 +20,7 @@
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_DEBUG" value="true" force="true"/>
-        <!-- The tests share the cache of the project: a high limit keeps the rate limit out of their way. -->
+        <!-- Each test has its own cache: a high limit keeps the rate limit away from a test of many requests. -->
         <env name="THROTTLE_REQUESTS" value="1000000" force="true"/>
     </php>
 </phpunit>

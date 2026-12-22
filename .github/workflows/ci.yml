@@ -38,9 +38,9 @@ jobs:
         with:
           dependency-versions: highest
 
-      # The same single command as the pre-commit hook and AGENTS.md: bypasses, style, PHPStan and tests.
-      - name: orbel check
-        run: php orbel check
+      # The same single command as the pre-push hook and AGENTS.md: bypasses, style, PHPStan, tests and audit.
+      - name: composer check
+        run: composer check
 
   single-commit:
     name: Single commit

@@ -12,7 +12,7 @@ Any route can also be a tool of the MCP endpoint `POST /mcp`. Nothing is exposed
 1. **Describe the route**: the summary becomes the title of the tool, `->description()` tells the agent when
    to call it. Write both for a reader who does not know the code.
 
-2. **Add `->mcp()`** in `routes/vN.php`:
+2. **Add `->mcp()`** to the route, in the routes of its domain (`ProductRoutes`), or to a `resource()` line:
 
    ```php
    $router->get('/products/{id}', [ProductController::class, 'show'])
@@ -33,10 +33,10 @@ Any route can also be a tool of the MCP endpoint `POST /mcp`. Nothing is exposed
 4. **Test** the tool in `tests/Feature/` with a JSON-RPC call:
 
    ```php
-   $response = $client->post('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
-       'params' => ['name' => 'get_v1_products_id', 'arguments' => ['id' => 1]]]);
-
-   self::assertFalse($response->json()['result']['isError']);
+   $this->post('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
+       'params' => ['name' => 'get_v1_products_id', 'arguments' => ['id' => 1]]])
+       ->assertOk()
+       ->assertJsonPath('result.isError', false);
    ```
 
 5. **Check** the exposed routes with `orbel routes --json` (`"mcp": true`).

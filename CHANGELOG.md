@@ -5,6 +5,55 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+With `orbel/framework` 2.2. Read its UPGRADE.md to move a 2.1 project.
+
+### Added
+
+- `database/migrations/0001_create_users.sql`: `orbel migrate` creates the table of the users for
+  `STORAGE_DRIVER=database`.
+
+### Changed
+
+- `routes/api.php` lists the domains that each version of the API serves, one line each. The endpoints of the users move
+  to `src/Users/Interface/UserRoutes.php`, which the façade gives as `Users::routes()`: `routes/v1.php` and `routes/v1/`
+  are gone. A project made from an earlier version keeps working as it is.
+- `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
+- `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
+  that you tested.
+- `AGENTS.md`: the rule of the layers checks every domain, listed in `orbel.modules` or not. Every domain stays listed
+  there, with the modules it may use.
+- The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
+
+## [2.1.0] - 2026-12-22
+
+With `orbel/framework` 2.1. Read its UPGRADE.md to move a 2.0 project.
+
+### Added
+
+- `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
+  the project.
+- `AGENTS.md` says how to log an error that you catch.
+- `composer check` runs `orbel check`, then `composer audit`. The CI and a new pre-push hook run it.
+
+### Changed
+
+- Each domain keeps its façade at its root and has four layers, always present: `Interface/`, `Application/`,
+  `Domain/` and `Infrastructure/`. In `src/Users/`, the model moves to `Domain/`, the repository to `Infrastructure/`,
+  and the use cases to `Application/UserService`, which the controller calls. The façade `Users` offers the other
+  modules what they need. A project made from an earlier version keeps working as it is.
+- The routes of a domain live in a file of their own, `routes/v1/users.php`, as `make:resource` and `make:api` write
+  them; `routes/v1.php` keeps the routes of no domain. The rules of each route are constants of its controller, such
+  as `UserController::STORE`.
+- Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
+- Requires `orbel/framework` 2.1 and a 64-bit PHP.
+- `.env.example` explains `APP_HOSTS` (421 for another host), that `APP_DEBUG=true` counts only with `APP_ENV`
+  local, development or testing, and where SQLite keeps its rows; `storage/database.sqlite` is ignored by git and
+  Docker.
+- `AGENTS.md` and the skills say that `make:resource` and `make:api` write a domain in four layers and its routes in
+  `routes/v1/`, that a routes function keeps the function limits, and that a model has public properties without a
+  constructor. `orbel-versioning` starts with `orbel version:new`, `orbel-middleware` builds a `Throttle` with
+  `TrustedProxies`, and the test of `orbel-mcp` runs as written.
+
 ## [2.0.0] - 2026-12-21
 
 With `orbel/framework` 2.0. Read its UPGRADE.md to move a 1.x project.
@@ -172,7 +221,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/orbelhq/php/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/orbelhq/php/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/orbelhq/php/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/orbelhq/php/compare/v0.6.0...v0.7.0
