@@ -9,7 +9,7 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 
 | Scope | Where |
 | --- | --- |
-| One route | `->middleware(Throttle::class)` in `routes/vN.php` |
+| One route | `->middleware(Throttle::class)` in the file of its domain in `routes/vN/` |
 | Every route | `$app->middleware(...)` in `bootstrap/app.php` |
 
 Global middleware run before the route is matched and see every response, errors included.
@@ -24,7 +24,9 @@ in with the session cookie, add `credentials: true` and list its origins: `*` ne
 
 `Orbel\Throttle\Throttle` allows 60 requests per minute per IP by default, then answers `429` with
 `Retry-After`. Other limits, with `Orbel\Cache\Counter`:
-`new Throttle($app->container->make(Counter::class))->allowing(120, 60)` (120 requests every 60 seconds).
+`new Throttle($services->make(Counter::class), $services->make(TrustedProxies::class))->allowing(120, 60)`
+(120 requests every 60 seconds), with `$services = $app->container`. `TrustedProxies` makes it count the client
+behind a proxy of `TRUSTED_PROXIES`, not the proxy.
 
 ## Cache
 

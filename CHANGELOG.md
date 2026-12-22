@@ -5,15 +5,6 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
-### Changed
-
-- Each domain keeps its façade at its root and has four layers, always present: `Interface/`, `Application/`,
-  `Domain/` and `Infrastructure/`. In `src/Users/`, the model moves to `Domain/`, the repository to `Infrastructure/`,
-  and the use cases to `Application/UserService`, which the controller calls. The façade `Users` offers the other
-  modules what they need. A project made from an earlier version keeps working as it is.
-- `routes/v1.php` holds one function per domain, which the returned function calls. The rules of each route are
-  constants of its controller, such as `UserController::STORE`.
-
 ### Added
 
 - `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
@@ -23,7 +14,22 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- Each domain keeps its façade at its root and has four layers, always present: `Interface/`, `Application/`,
+  `Domain/` and `Infrastructure/`. In `src/Users/`, the model moves to `Domain/`, the repository to `Infrastructure/`,
+  and the use cases to `Application/UserService`, which the controller calls. The façade `Users` offers the other
+  modules what they need. A project made from an earlier version keeps working as it is.
+- The routes of a domain live in a file of their own, `routes/v1/users.php`, as `make:resource` and `make:api` write
+  them; `routes/v1.php` keeps the routes of no domain. The rules of each route are constants of its controller, such
+  as `UserController::STORE`.
 - Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
+- Requires `orbel/framework` 2.1 and a 64-bit PHP.
+- `.env.example` explains `APP_HOSTS` (421 for another host), that `APP_DEBUG=true` counts only with `APP_ENV`
+  local, development or testing, and where SQLite keeps its rows; `storage/database.sqlite` is ignored by git and
+  Docker.
+- `AGENTS.md` and the skills say that `make:resource` and `make:api` write a domain in four layers and its routes in
+  `routes/v1/`, that a routes function keeps the function limits, and that a model has public properties without a
+  constructor. `orbel-versioning` starts with `orbel version:new`, `orbel-middleware` builds a `Throttle` with
+  `TrustedProxies`, and the test of `orbel-mcp` runs as written.
 
 ## [2.0.0] - 2026-12-21
 
