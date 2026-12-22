@@ -10,11 +10,10 @@ new version. Adding an optional field or a new endpoint does not.
 
 ## Release a v2
 
-1. Run `orbel version:new`: it copies `routes/v1.php` and the files of `routes/v1/` to `routes/v2.php` and
-   `routes/v2/`, served under `/v2`. Change the routes that change, remove those v2 drops.
+1. Run `orbel version:new`: it copies `routes/v1.php` to `routes/v2.php`, served under `/v2`. Change the routes that change, remove those v2 drops.
 2. When the JSON changes, add a resource for v2 next to the first one: `UserResourceV2`. When the input
    changes, add a controller method or a controller for v2. Models and repositories are shared.
-3. Leave `routes/v1.php` and `routes/v1/` untouched: v1 clients keep working.
+3. Leave `routes/v1.php` untouched: v1 clients keep working.
 4. Add tests for v2 in `tests/Feature/`, and keep those of v1.
 
 Clients choose a version by the path (`/v2/users/1`) or by the `Accept-Version: 2` header on a path without

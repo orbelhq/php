@@ -64,8 +64,8 @@ For a `Product` model with a name and a price:
    runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
    `orbel-data` skill).
 
-8. **Routes** in `routes/v1/products.php`, the file of the domain, shaped like `routes/v1/users.php` and as
-   `orbel make:resource` writes it, with plural kebab-case paths: `/products`, `/products/{id}`.
+8. **Routes** in `routes/v1.php`: the function `$products`, shaped like `$users` and as `orbel make:resource` writes
+   it, and its line in the list `$domainRoutes`, with plural kebab-case paths: `/products`, `/products/{id}`.
 
 9. **Module**: add `App\Products: []` to `orbel.modules` of `phpstan.neon.dist`, with the modules it may use.
 
