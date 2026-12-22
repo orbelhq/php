@@ -19,8 +19,8 @@ $router->resource('products', [
 It serves list (paginated, filtered by any field, sorted: `?price=35&sort=-id`), show, create, partial update
 and delete, validated by the rules. A third argument keeps some actions: `['index', 'show']`.
 
-When it needs business logic, turn it into code: the command writes the domain, its test and its
-routes in `routes/vN/products.php`. Then delete the `resource()` line: until it is gone, the application refuses to start:
+When it needs business logic, turn it into code: the command writes the domain, its test and its routes in
+`routes/vN/products.php`. Then delete the `resource()` line: until it is gone, the application refuses to start:
 
 ```bash
 orbel make:resource Product --eject
