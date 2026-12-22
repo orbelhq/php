@@ -30,7 +30,7 @@ build every domain of an OpenAPI contract written first: `orbel make:api openapi
 
 ## Related models
 
-No relation to declare: a post holds `user_id`. In the façade `Posts`, the posts of a user:
+No relation to declare: a post holds `user_id`. In `PostService`, the posts of a user:
 `$this->repository->paginate($page, ['user_id' => $user_id])`. Its author comes from the façade of the other
 module, `$this->users->find($post->user_id)`, never from its repository; the authors of a whole page in one read
 go through one façade method over `findMany($ids)`, keyed by id. Never call a repository inside a loop over rows.

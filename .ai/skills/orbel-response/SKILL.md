@@ -42,7 +42,7 @@ final class UserResource extends Resource
 
 ## Errors
 
-A missing record needs no code: the repository's `get($id)`, `update()` and `delete()`, behind the façade's
+A missing record needs no code: the repository's `get($id)`, `update()` and `delete()`, behind the service's
 `find($id)`, `change()` and `delete()`, answer 404 with
 `User 7 does not exist.`. For any other error, throw `Orbel\Http\HttpException` with a status and a sentence
 that says what is wrong. It is rendered as `application/problem+json` (RFC 9457):

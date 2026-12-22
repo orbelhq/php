@@ -46,8 +46,8 @@ Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S 
 
 | Path | What it holds |
 | --- | --- |
-| `routes/v1.php` | Version 1 of your API: one line per endpoint |
-| `src/Users/` | An example domain: the model and the façade `Users`, `Interface/` (controller, resource), `Application/` (repository) |
+| `routes/v1.php` | Version 1 of your API: one function per domain, one line per endpoint |
+| `src/Users/` | An example domain: its façade `Users`, and four layers: `Interface/` (controller, resource), `Application/` (use cases), `Domain/` (model), `Infrastructure/` (repository) |
 | `tests/Feature/` | HTTP tests, run without a server (`tests/TestCase.php` gives each test an empty storage) |
 | `config/`, `.env.example` | Configuration |
 | `bootstrap/app.php` | Builds the application once per worker: add global middleware or factories here |
@@ -61,22 +61,23 @@ Without Docker, you need PHP 8.4 or later: run `composer install`, then `php -S 
 
 ## Adding an Endpoint
 
-1. Add a line in `routes/v1.php`, with `->rules()` when it receives data.
-2. Add a typed method to a controller in `src/<Domain>/`, returning a resource.
+1. Add a line in the function of the domain in `routes/v1.php`, with `->rules()` when it receives data:
+   the rules are a constant of the controller.
+2. Add a typed method to a controller in `src/<Domain>/Interface/`, returning a resource.
 3. Add a test in `tests/Feature/`.
 4. Run `orbel check`.
 
 ## Before Going Online
 
 The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with a
-session in the function of the file, or remove them:
+session in the function of the domain, or remove them:
 
 ```php
 use Orbel\Session\RequireSession;
 
-$router->post('/users', [UserController::class, 'store'])
+$router->post('/users', [$controller, 'store'])
     ->summary('Create a user')
-    ->rules(['email' => 'required|email|unique:users', 'name' => 'required|string|max:80'])
+    ->rules(UserController::STORE)
     ->middleware(RequireSession::class);
 ```
 

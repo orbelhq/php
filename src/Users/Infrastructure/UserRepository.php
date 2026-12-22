@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Users\Application;
+namespace App\Users\Infrastructure;
 
-use App\Users\User;
+use App\Users\Domain\User;
 use Orbel\Data\Repository;
 
 /**
- * Stores users in storage/data/users.json, or in the SQL table users with STORAGE_DRIVER=database. Only the
- * Users façade uses it.
+ * Reads and writes storage/data/users.json, or the SQL table users with STORAGE_DRIVER=database. Only Application/
+ * uses it.
  *
  * @extends Repository<User>
  */

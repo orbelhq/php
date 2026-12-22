@@ -10,12 +10,18 @@ An endpoint is one line there, one controller method and one test.
 
 ## Steps
 
-1. **Route** in the function that `routes/vN.php` returns, with a summary, and rules when it receives a body:
+1. **Route** in the function of its domain in `routes/vN.php`, with a summary, and rules when it receives a body:
 
    ```php
-   $router->post('/products', [ProductController::class, 'store'])
+   $router->post('/products', [$controller, 'store'])
        ->summary('Create a product')
-       ->rules(['name' => 'required|string|max:80', 'price' => 'required|integer|min:0']);
+       ->rules(ProductController::STORE);
+   ```
+
+   The rules are a constant of the controller, so that the function of the domain stays within the limits:
+
+   ```php
+   public const array STORE = ['name' => 'required|string|max:80', 'price' => 'required|integer|min:0'];
    ```
 
    Methods: `get`, `post`, `put`, `patch`, `delete`; `HEAD` and `OPTIONS` are answered for you. `{id}` and

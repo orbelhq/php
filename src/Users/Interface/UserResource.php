@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Users\Interface;
 
-use App\Users\User;
+use App\Users\Domain\User;
 use Orbel\Http\Resource;
 use Override;
 
