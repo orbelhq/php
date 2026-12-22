@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Users\Interface;
 
 use App\Users\Application\UserService;
+use Orbel\Domain\Page;
+use Orbel\Domain\Paginated;
 use Orbel\Http\Input;
-use Orbel\Http\Page;
-use Orbel\Http\Paginated;
 
 /**
  * One method per route of UserRoutes, each calls one use case of UserService. An unknown id answers 404
@@ -36,7 +36,7 @@ final readonly class UserController
      */
     public function index(Page $page, Input $input): Paginated
     {
-        return UserResource::collection($this->service->list($page, $input));
+        return UserResource::collection($this->service->list($page, $input->all()));
     }
 
     /**
@@ -52,7 +52,7 @@ final readonly class UserController
      */
     public function store(Input $input): UserResource
     {
-        return UserResource::make($this->service->create($input));
+        return UserResource::make($this->service->create($input->all()));
     }
 
     /**
@@ -60,7 +60,7 @@ final readonly class UserController
      */
     public function update(int $id, Input $input): UserResource
     {
-        return UserResource::make($this->service->change($id, $input));
+        return UserResource::make($this->service->change($id, $input->all()));
     }
 
     /**

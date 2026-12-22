@@ -53,8 +53,10 @@ says where each one keeps each concept.
   `Users` is the façade; `Interface/` holds the controller and the resource (HTTP), `Application/` the use cases
   (`UserService`), `Domain/` the model, `Infrastructure/` the repository (storage).
 - `Interface/` calls `Application/`, which calls `Infrastructure/`; each may use `Domain/`, which uses none of them.
-- Light layers, not pure DDD: one model per table, no interface with a single class, no aggregate, event or mapper
-  before a real need.
+- A business rule lives in the model, in `Domain/`, which refuses with `throw new RefusedException('...')`
+  (`Orbel\Domain`): the client reads a `409`. `Application/`, `Domain/` and the façade never use HTTP, and `orbel check`
+  refuses it there: a use case takes an array or typed values, never `Input`.
+- No ceremony: one model per table, no interface with a single class, no aggregate, event or mapper before a real need.
 - Services are autowired by the container: no provider, no factory.
 - A service every action uses (the repository) goes in the constructor; one used by a single action (the logger,
   the cache) is a parameter of that action.
@@ -81,11 +83,12 @@ says where each one keeps each concept.
 1. Declare it in the routes of its domain (`UserRoutes`) with `->summary()` and, for any input, `->rules()` with a
    constant of the controller.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
-   It calls one method of the service (`UserService`), which holds the use case.
+   It calls one method of the service (`UserService`), which holds the use case, with `$input->all()` or typed values.
 3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
    `200` otherwise. Return nothing (`void`) for 204.
-4. An unknown id answers 404 by itself (`get`, `update`, `delete`). Throw `HttpException(409, '...')` for other
-   errors: they render as RFC 9457 problem details.
+4. An unknown id answers 404 by itself (`get`, `update`, `delete`), a refusal of the domain 409. For another status,
+   the model throws a refusal that it names, `NotTheOwner extends RefusedException`, and the controller catches it to
+   throw `new HttpException(403, $error->getMessage())`. All render as RFC 9457 problem details.
 5. Add a test in `tests/Feature/`, then run `orbel check`.
 
 ## Protecting routes
@@ -114,10 +117,11 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 | Route | Plural, kebab-case | `/v1/users/{id}` |
 
 - A model is a `#[Model] final readonly` class with public properties and no constructor (the hydrator fills them),
-  and no logic about storage or JSON.
+  the rules of the business, and no logic about storage or JSON.
 - A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
   The container injects it and gives `paginate`, `get`, `find`, `first`, `findMany`, `create`, `update` and
-  `delete`; `get`, `update` and `delete` answer 404 when the id does not exist, `find` returns `null`.
+  `delete`; `get`, `update` and `delete` throw a `NotFoundException` when the id does not exist, a 404 for the client,
+  and `find` returns `null`.
 - A service is a `final readonly` class that receives the repository and names its use cases: `list`, `find`,
   `create`, `change`, `delete`, then the domain's own (`publish`, `archive`). No other class reaches the repository.
 - A façade is a `final readonly` class that receives the service and offers what the other modules need, no more, and

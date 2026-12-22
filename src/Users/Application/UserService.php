@@ -6,12 +6,11 @@ namespace App\Users\Application;
 
 use App\Users\Domain\User;
 use App\Users\Infrastructure\UserRepository;
-use Orbel\Http\Input;
-use Orbel\Http\Page;
-use Orbel\Http\Paginated;
+use Orbel\Domain\Page;
+use Orbel\Domain\Paginated;
 
 /**
- * The use cases of the users, one per method. An unknown id answers 404 by itself.
+ * The use cases of the users, one per method. An unknown id throws a NotFoundException.
  */
 final readonly class UserService
 {
@@ -20,9 +19,11 @@ final readonly class UserService
     /**
      * The users of a page, filtered and sorted by the query (`?name=Ada&sort=-id`).
      *
+     * @param array<string, mixed> $query
+     *
      * @return Paginated<User>
      */
-    public function list(Page $page, Input $query): Paginated
+    public function list(Page $page, array $query): Paginated
     {
         return $this->repository->paginate($page, $query);
     }
@@ -32,17 +33,22 @@ final readonly class UserService
         return $this->repository->get($id);
     }
 
-    public function create(Input $input): User
+    /**
+     * @param array<string, mixed> $values
+     */
+    public function create(array $values): User
     {
-        return $this->repository->create($input);
+        return $this->repository->create($values);
     }
 
     /**
      * Changes the fields sent, and keeps the others.
+     *
+     * @param array<string, mixed> $values
      */
-    public function change(int $id, Input $input): User
+    public function change(int $id, array $values): User
     {
-        return $this->repository->update($id, $input);
+        return $this->repository->update($id, $values);
     }
 
     public function delete(int $id): void

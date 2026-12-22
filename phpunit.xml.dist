@@ -8,8 +8,8 @@
          failOnDeprecation="true"
          cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+        <testsuite name="Tests">
+            <directory>tests</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -17,10 +17,4 @@
             <directory>src</directory>
         </include>
     </source>
-    <php>
-        <env name="APP_ENV" value="testing" force="true"/>
-        <env name="APP_DEBUG" value="true" force="true"/>
-        <!-- Each test has its own cache: a high limit keeps the rate limit away from a test of many requests. -->
-        <env name="THROTTLE_REQUESTS" value="1000000" force="true"/>
-    </php>
 </phpunit>
