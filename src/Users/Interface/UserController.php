@@ -10,7 +10,7 @@ use Orbel\Http\Page;
 use Orbel\Http\Paginated;
 
 /**
- * One method per route of routes/v1/users.php, each calls one use case of UserService. An unknown id answers 404
+ * One method per route of UserRoutes, each calls one use case of UserService. An unknown id answers 404
  * by itself.
  */
 final readonly class UserController

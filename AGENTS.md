@@ -62,10 +62,10 @@ says where each one keeps each concept.
   returns. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use;
   PHPStan refuses any other use, and code right in `App\`. A module that the map does not list uses no other module,
   and the layer rule checks listed modules only: list every domain.
-- The API contract lives in `routes/v1/`, `routes/v2/`...: one file per domain (`routes/v1/users.php`), served under
-  `/v{n}`, which is where `make:resource` and `make:api` write. `routes/v1.php` holds only the routes of no domain,
-  such as a `$router->resource()` line. The rules of a route are a constant of its controller, such as
-  `UserController::STORE`, so that the function of the file stays within the limits.
+- `routes/api.php` lists the domains that each version serves, one line each (`Users::routes(...)`), under `/v{n}`. A
+  domain declares its endpoints in its `Interface/` layer (`UserRoutes`), and its façade gives them. `make:resource` and
+  `make:api` write both. The rules of a route are a constant of its controller, such as `UserController::STORE`, so that
+  the function stays within the limits.
   Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
   `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
 - To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
@@ -78,7 +78,7 @@ says where each one keeps each concept.
 
 ## How to add an endpoint
 
-1. Add one line in the file of its domain in `routes/vN/` with `->summary()` and, for any input, `->rules()` with a
+1. Declare it in the routes of its domain (`UserRoutes`) with `->summary()` and, for any input, `->rules()` with a
    constant of the controller.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
    It calls one method of the service (`UserService`), which holds the use case.
@@ -108,6 +108,7 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 | Repository | Model + `Repository`, in `Infrastructure/` | `UserRepository` |
 | Resource | Model + `Resource`, in `Interface/` | `UserResource` |
 | Controller | Model + `Controller`, in `Interface/` | `UserController` |
+| Routes | Model + `Routes`, in `Interface/` | `UserRoutes` |
 | Controller actions | `index`, `show`, `store`, `update`, `destroy` | `UserController::show` |
 | Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
@@ -119,7 +120,8 @@ A domain is a plural folder in `src/` and every file in it is named after the si
   `delete`; `get`, `update` and `delete` answer 404 when the id does not exist, `find` returns `null`.
 - A service is a `final readonly` class that receives the repository and names its use cases: `list`, `find`,
   `create`, `change`, `delete`, then the domain's own (`publish`, `archive`). No other class reaches the repository.
-- A façade is a `final readonly` class that receives the service and offers what the other modules need, no more.
+- A façade is a `final readonly` class that receives the service and offers what the other modules need, no more, and
+  gives the routes of the domain to `routes/api.php`.
 - A list filters and sorts with the rules of its route (`'name' => 'string', 'sort' => 'in:id,-id'`) and
   `$this->repository->paginate($page, $query)` in the service.
 - Related models have no relation to declare: `paginate($page, ['user_id' => $user_id])` for the posts of a user,

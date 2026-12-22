@@ -1,6 +1,6 @@
 ---
 name: orbel-versioning
-description: Release a new version of an Orbel API or deprecate an old one (routes/v2.php, Deprecation and Sunset headers). Use for any change that would break existing clients.
+description: Release a new version of an Orbel API or deprecate an old one (routes/api.php, Deprecation and Sunset headers). Use for any change that would break existing clients.
 ---
 
 # Version the API
@@ -10,11 +10,12 @@ new version. Adding an optional field or a new endpoint does not.
 
 ## Release a v2
 
-1. Run `orbel version:new`: it copies `routes/v1.php` and the files of `routes/v1/` to `routes/v2.php` and
-   `routes/v2/`, served under `/v2`. Change the routes that change, remove those v2 drops.
+1. Run `orbel version:new`: in `routes/api.php`, the list `$v2` starts with the domains of `$v1`, served under `/v2`.
+   Remove the domains that v2 drops. For a domain that changes, write its v2 routes beside the first ones,
+   `src/Users/Interface/UserRoutesV2.php`, give them in the façade, and list `Users::routesV2(...)` in `$v2`.
 2. When the JSON changes, add a resource for v2 next to the first one: `UserResourceV2`. When the input
    changes, add a controller method or a controller for v2. Models and repositories are shared.
-3. Leave `routes/v1.php` and `routes/v1/` untouched: v1 clients keep working.
+3. Leave the lines and the routes of version 1 untouched: v1 clients keep working.
 4. Add tests for v2 in `tests/Feature/`, and keep those of v1.
 
 Clients choose a version by the path (`/v2/users/1`) or by the `Accept-Version: 2` header on a path without
