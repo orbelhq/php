@@ -20,6 +20,8 @@ With `orbel/framework` 2.2. Read its UPGRADE.md to move a 2.1 project.
 - `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
 - `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
   that you tested.
+- `AGENTS.md`: the rule of the layers checks every domain, listed in `orbel.modules` or not. Every domain stays listed
+  there, with the modules it may use.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
 
 ## [2.1.0] - 2026-12-22

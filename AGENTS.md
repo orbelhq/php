@@ -60,8 +60,8 @@ says where each one keeps each concept.
   the cache) is a parameter of that action.
 - A domain uses another only through its façade, received through the constructor of its service, and the model it
   returns. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use;
-  PHPStan refuses any other use, and code right in `App\`. A module that the map does not list uses no other module,
-  and the layer rule checks listed modules only: list every domain.
+  PHPStan refuses any other use, and code right in `App\`. A module that the map does not list may use no other
+  module: list every domain. The rule of the layers checks every domain, listed or not.
 - `routes/api.php` lists the domains that each version serves, one line each (`Users::routes(...)`), under `/v{n}`. A
   domain declares its endpoints in its `Interface/` layer (`UserRoutes`), and its façade gives them. `make:resource` and
   `make:api` write both. The rules of a route are a constant of its controller, such as `UserController::STORE`, so that
