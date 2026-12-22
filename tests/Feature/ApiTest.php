@@ -10,7 +10,7 @@ final class ApiTest extends TestCase
 {
     public function testEveryResponseTellsTheRateLimitOfTheClient(): void
     {
-        // phpunit.xml.dist sets THROTTLE_REQUESTS high, so that the tests never reach it.
+        // TestCase::environment() sets THROTTLE_REQUESTS high, so that the tests never reach it.
         $this->get('/v1/users')->assertOk()->assertHeader('RateLimit-Limit', '1000000');
     }
 

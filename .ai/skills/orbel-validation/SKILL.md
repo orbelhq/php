@@ -41,7 +41,8 @@ is optional, and its other rules apply only when it is sent.
 ## What the controller receives
 
 `Input $input` holds only the declared fields: an undeclared field never reaches the code. Read it with
-`$input->all()`, `string('name')`, `int('price')`, `bool('active')`, `get('tags')` or `has('name')`.
+`$input->all()`, `string('name')`, `int('price')`, `bool('active')`, `get('tags')` or `has('name')`, and give the
+service these values, never the `Input` itself.
 
 ## The 422 response
 

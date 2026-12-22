@@ -8,7 +8,7 @@ use App\Users\Infrastructure\UserRepository;
 use Orbel\Data\Storage;
 use Orbel\Database\Database;
 use Orbel\Database\Migrator;
-use Orbel\Http\HttpException;
+use Orbel\Domain\RefusedException;
 use PDO;
 use Tests\TestCase;
 
@@ -27,7 +27,7 @@ final class DatabaseTest extends TestCase
         $users = $this->migrated();
         $users->create(['email' => 'ada@example.com', 'name' => 'Ada']);
 
-        $this->expectException(HttpException::class);
+        $this->expectException(RefusedException::class);
         $users->create(['email' => 'ada@example.com', 'name' => 'Other']);
     }
 

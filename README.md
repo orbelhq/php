@@ -107,8 +107,8 @@ endpoint](https://orbelhq.com/php/2.x/first-endpoint).
 
 ## Versions
 
-The skeleton moves with the core and shares its major version: `orbel/php` 2.x requires `orbel/framework`
-^2.2. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
+The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
+^3.0. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
 the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/2.x/RELEASES.md).
 
 ## Contributing

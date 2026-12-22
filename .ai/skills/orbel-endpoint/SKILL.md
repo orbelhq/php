@@ -36,12 +36,12 @@ and one test.
    ```php
    public function store(Input $input): ProductResource
    {
-       return ProductResource::make($this->products->create($input));
+       return ProductResource::make($this->service->create($input->all()));
    }
    ```
 
 3. **Return** a resource (`201` with `Location` for a `POST`, `200` otherwise), or nothing (`void`) for 204. An unknown id answers 404
-   by itself; throw `HttpException` for other errors (see the `orbel-response` skill). `orbel openapi` reads
+   by itself, and a refusal of the domain 409 (see the `orbel-response` skill). `orbel openapi` reads
    the response schema from the resource returned; a closure route that cannot tell it declares it:
    `->responseSchema(['type' => 'object', 'properties' => ['status' => ['type' => 'string']]])`.
 

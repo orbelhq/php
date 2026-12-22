@@ -14,8 +14,9 @@ A domain is a plural folder in `src/`, a module: its façade at its root, and fo
 
 For a `Product` model with a name and a price:
 
-1. **Model** `src/Products/Domain/Product.php`: data only, no storage, no JSON, no constructor. Its public typed
-   properties are its fields, filled by name from a row; a field that allows null may be missing from the row.
+1. **Model** `src/Products/Domain/Product.php`: its fields and its rules, no storage, no JSON, no constructor. Its
+   public typed properties are its fields, filled by name from a row; a field that allows null may be missing from the
+   row.
    Build one in code with `Model::make(Product::class, ['id' => 1, 'name' => 'Lamp', 'price' => 30])`.
 
    ```php
@@ -47,8 +48,9 @@ For a `Product` model with a name and a price:
    ```
 
 3. **Service** `src/Products/Application/ProductService.php`: a `final readonly` class that receives the repository
-   and offers one method per use case: `list($page, $query)`, `find($id)`, `create($input)`, `change($id, $input)`,
-   `delete($id)`, then the domain's own. It is the only class that uses the repository.
+   and offers one method per use case: `list($page, $query)`, `find($id)`, `create($values)`, `change($id, $values)`,
+   `delete($id)`, then the domain's own. It takes arrays and typed values, never `Input`, and it is the only class that
+   uses the repository.
 
 4. **Façade** `src/Products/Products.php`: a `final readonly` class that receives the service and offers what the
    other modules need, such as `find($id)`, and no more. Its static `routes()` gives the routes of the domain.
@@ -80,8 +82,10 @@ For a `Product` model with a name and a price:
 - Name everything after the model: `Product`, `Products`, `ProductService`, `ProductRepository`, `ProductResource`,
   `ProductController`,
   `ProductRoutes`.
-- Light layers, not pure DDD: one model per table, no interface with a single class, no aggregate, event or mapper
-  before a real need.
+- A business rule is a method of the model, which refuses with `throw new RefusedException('The order is already
+  shipped.')` (`Orbel\Domain`): the client reads a `409`.
+- `Application/`, `Domain/` and the façade never use HTTP: `orbel check` refuses it.
+- No ceremony: one model per table, no interface with a single class, no aggregate, event or mapper before a real need.
 
 ## Done when
 

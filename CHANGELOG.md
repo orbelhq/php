@@ -5,7 +5,7 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
-With `orbel/framework` 2.2. Read its UPGRADE.md to move a 2.1 project.
+With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project.
 
 ### Added
 
@@ -14,6 +14,12 @@ With `orbel/framework` 2.2. Read its UPGRADE.md to move a 2.1 project.
 
 ### Changed
 
+- **Breaking:** the use cases and the model no longer know HTTP. `UserService` takes arrays, which the controller gives
+  with `$input->all()`, and `Page` and `Paginated` come from `Orbel\Domain`.
+- `AGENTS.md` and the skills: a business rule lives in the model and refuses with an error of `Orbel\Domain`. Only a
+  controller throws an `HttpException`.
+- `phpunit.xml.dist` no longer sets the variables of the tests: `environment()` of `TestCase` does. PHPUnit 11.5.19 is
+  required.
 - `routes/api.php` lists the domains that each version of the API serves, one line each. The endpoints of the users move
   to `src/Users/Interface/UserRoutes.php`, which the façade gives as `Users::routes()`: `routes/v1.php` and `routes/v1/`
   are gone. A project made from an earlier version keeps working as it is.
