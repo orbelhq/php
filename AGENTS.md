@@ -124,7 +124,8 @@ A domain is a plural folder in `src/` and every file in it is named after the si
   `$this->repository->paginate($page, $query)` in the service.
 - Related models have no relation to declare: `paginate($page, ['user_id' => $user_id])` for the posts of a user,
   `get($post->user_id)` for its author, `findMany($ids)` for the authors of a page in one read, never a query per row.
-- Files: `'photo' => 'required|image|max:2048'` (KB), then `$storage->upload($input->file('photo'), 'avatars')`.
+- Files: `'photo' => 'required|image|max:2048'` (KB), then the controller gives `$input->file('photo')` to the
+  service, and a class of `Infrastructure/` keeps it: `$this->storage->upload($photo, 'avatars')`.
 - Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
   the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
 

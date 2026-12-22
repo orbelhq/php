@@ -48,5 +48,7 @@ git commit -s -m "fix(users): return 404 for a deleted user"
 git push -u origin fix/users-example
 ```
 
+Do not commit `composer.lock` here, so that a new project starts with the latest versions: each project commits its own.
+
 A pull request holds exactly one commit, passes `composer check` and the CI, and is merged after the
 approval of the maintainer named in `.github/CODEOWNERS`.

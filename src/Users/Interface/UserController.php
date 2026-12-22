@@ -19,10 +19,13 @@ final readonly class UserController
     public const array INDEX = ['name' => 'string', 'sort' => 'in:id,-id,name,-name'];
 
     /** The fields of store(). */
-    public const array STORE = ['email' => 'required|email|unique:users', 'name' => 'required|string|max:80'];
+    public const array STORE = [
+        'email' => 'required|email|lowercase|unique:users',
+        'name' => 'required|string|max:80',
+    ];
 
     /** The fields of update(), each optional. */
-    public const array UPDATE = ['email' => 'email|unique:users', 'name' => 'string|max:80'];
+    public const array UPDATE = ['email' => 'email|lowercase|unique:users', 'name' => 'string|max:80'];
 
     public function __construct(private UserService $service) {}
 
