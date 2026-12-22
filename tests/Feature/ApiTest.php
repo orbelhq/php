@@ -16,7 +16,8 @@ final class ApiTest extends TestCase
 
     public function testTheAcceptVersionHeaderSelectsTheVersion(): void
     {
-        $this->get('/users/42', ['Accept-Version' => '1'])->assertNotFound();
+        $this->get('/users', ['Accept-Version' => '1'])->assertOk();
+        $this->get('/users')->assertNotFound();
     }
 
     public function testHealthAnswersOk(): void

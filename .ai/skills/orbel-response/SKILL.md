@@ -27,6 +27,7 @@ adds computed ones.
  */
 final class UserResource extends Resource
 {
+    #[Override]
     public function toArray(): array
     {
         return [

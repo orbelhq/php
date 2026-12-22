@@ -13,6 +13,9 @@ All notable changes to `orbel/php` are documented here, following
 ### Changed
 
 - `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
+- `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
+  that you tested.
+- The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
 
 ## [2.1.0] - 2026-12-22
 

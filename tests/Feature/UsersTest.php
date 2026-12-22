@@ -41,13 +41,18 @@ final class UsersTest extends TestCase
         $this->get('/v1/users?sort=email')->assertUnprocessable();
     }
 
-    public function testAnEmailIsUsedOnlyOnce(): void
+    public function testAnEmailIsUsedOnlyOnceWhateverItsCase(): void
     {
-        $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada'])->assertCreated();
+        $taken = ['The email field is already taken.'];
+        $this->post('/v1/users', ['email' => 'Ada@Example.com', 'name' => 'Ada'])
+            ->assertCreated()
+            ->assertJsonPath('data.email', 'ada@example.com');
         $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Other'])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.email', ['The email field is already taken.']);
-        $this->patch('/v1/users/1', ['email' => 'ada@example.com'])->assertOk();
+            ->assertJsonPath('errors.email', $taken);
+        $this->post('/v1/users', ['email' => 'alan@example.com', 'name' => 'Alan'])->assertCreated();
+        $this->patch('/v1/users/2', ['email' => 'ADA@example.com'])->assertUnprocessable();
+        $this->patch('/v1/users/1', ['email' => 'ADA@example.com'])->assertOk();
     }
 
     public function testAnInvalidUserIsRejectedWith422(): void
