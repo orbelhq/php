@@ -6,3 +6,4 @@
 /.phpunit.cache/
 /phpstan.neon
 /phpunit.xml
+/storage/database.sqlite*

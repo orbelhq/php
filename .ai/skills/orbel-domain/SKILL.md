@@ -8,7 +8,7 @@ description: Create a business domain in an Orbel API (façade, controller, reso
 A domain is a plural folder in `src/`, a module: its façade at its root, and four layers, always present:
 `Interface/` (controller, resource), `Application/` (service), `Domain/` (model), `Infrastructure/` (repository).
 `src/Users/` is the reference: read it first and copy its shape.
-`orbel make:resource Product name:string price:int` writes it all.
+`orbel make:resource Product name:string price:int` writes steps 1 to 6 and 8.
 
 ## Steps
 
@@ -64,8 +64,8 @@ For a `Product` model with a name and a price:
    runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
    `orbel-data` skill).
 
-8. **Routes** in `routes/v1.php`, in a function of the domain, `$products`, that the returned function calls:
-   `$products($router);`. Plural kebab-case paths: `/products`, `/products/{id}`.
+8. **Routes** in `routes/v1/products.php`, the file of the domain, shaped like `routes/v1/users.php` and as
+   `orbel make:resource` writes it, with plural kebab-case paths: `/products`, `/products/{id}`.
 
 9. **Module**: add `App\Products: []` to `orbel.modules` of `phpstan.neon.dist`, with the modules it may use.
 

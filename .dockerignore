@@ -8,6 +8,7 @@ storage/data/*
 storage/cache/*
 storage/uploads/*
 **/.env*
+storage/database.sqlite*
 .phpunit.cache
 .php-cs-fixer.cache
 tests

@@ -60,10 +60,12 @@ says where each one keeps each concept.
   the cache) is a parameter of that action.
 - A domain uses another only through its façade, received through the constructor of its service, and the model it
   returns. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use;
-  PHPStan refuses any other use, and code under `App\` outside a listed module.
-- The API contract lives in `routes/v1.php`, `routes/v2.php`...: one file per version, served under `/v{n}`, with one
-  function per domain that the returned function calls: `$users($router);`. The rules of a route are a constant of
-  its controller, such as `UserController::STORE`, so that this function stays within the limits.
+  PHPStan refuses any other use, and code right in `App\`. A module that the map does not list uses no other module,
+  and the layer rule checks listed modules only: list every domain.
+- The API contract lives in `routes/v1/`, `routes/v2/`...: one file per domain (`routes/v1/users.php`), served under
+  `/v{n}`, which is where `make:resource` and `make:api` write. `routes/v1.php` holds only the routes of no domain,
+  such as a `$router->resource()` line. The rules of a route are a constant of its controller, such as
+  `UserController::STORE`, so that the function of the file stays within the limits.
   Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
   `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
 - To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
@@ -75,8 +77,8 @@ says where each one keeps each concept.
 
 ## How to add an endpoint
 
-1. Add one line in the function of the domain in `routes/vN.php` with `->summary()` and, for any input,
-   `->rules()` with a constant of the controller.
+1. Add one line in the file of its domain in `routes/vN/` with `->summary()` and, for any input, `->rules()` with a
+   constant of the controller.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
    It calls one method of the service (`UserService`), which holds the use case.
 3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
@@ -109,7 +111,8 @@ A domain is a plural folder in `src/` and every file in it is named after the si
 | Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
 
-- A model is a `final readonly` class with promoted public properties, and no logic about storage or JSON.
+- A model is a `#[Model] final readonly` class with public properties and no constructor (the hydrator fills them),
+  and no logic about storage or JSON.
 - A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
   The container injects it and gives `paginate`, `get`, `find`, `first`, `findMany`, `create`, `update` and
   `delete`; `get`, `update` and `delete` answer 404 when the id does not exist, `find` returns `null`.
@@ -151,6 +154,7 @@ This file stays the source of the rules: a skill shows how to apply them.
 - `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
 - A blank line before every `if`, loop, `try`, `return` and `throw` that follows another instruction (PHP-CS-Fixer fixes it).
 - No static mutable state, no `$GLOBALS`: the API runs in FrankenPHP worker mode and serves many requests per process.
+  No tool checks this rule nor `final` classes: review them.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
 - Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
   `manager`, `util(s)`, `misc`, `stuff`, `thing`, `foo`, `bar` or `baz` is refused.
