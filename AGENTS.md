@@ -64,7 +64,8 @@ says where each one keeps each concept.
 - To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
   domain once it needs logic.
 - Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
-  Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself.
+  Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself. For an error you catch, give
+  it whole: `$log->warning('Mail not sent', ['exception' => $error])`. Never log a password, a token or a whole input.
 - Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
 ## How to add an endpoint

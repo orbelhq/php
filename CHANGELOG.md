@@ -7,6 +7,7 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Added
 
+- `AGENTS.md` says how to log an error that you catch.
 - `composer check` runs `orbel check`, then `composer audit`. The CI and a new pre-push hook run it.
 
 ## [2.0.0] - 2026-12-21
