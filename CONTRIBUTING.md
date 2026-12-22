@@ -17,7 +17,7 @@ from `composer create-project`, so every file is an example to copy. The folders
 [README](README.md#project-structure).
 
 A request goes through `public/index.php`, which loads `bootstrap/app.php`; that file returns
-`Application::create()`, which reads `.env`, `config/*.php`, and `routes/v*.php`. The
+`Application::create()`, which reads `.env`, `config/*.php`, `routes/v*.php` and the files of `routes/v*/`. The
 tests load the same `bootstrap/app.php` through `tests/TestCase.php`, with a temporary storage folder.
 
 | To change | Edit | Keep in sync |
