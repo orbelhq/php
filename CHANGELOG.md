@@ -5,6 +5,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+With `orbel/framework` 2.2. Read its UPGRADE.md to move a 2.1 project.
+
 ### Added
 
 - `database/migrations/0001_create_users.sql`: `orbel migrate` creates the table of the users for
@@ -12,6 +14,9 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- `routes/api.php` lists the domains that each version of the API serves, one line each. The endpoints of the users move
+  to `src/Users/Interface/UserRoutes.php`, which the façade gives as `Users::routes()`: `routes/v1.php` and `routes/v1/`
+  are gone. A project made from an earlier version keeps working as it is.
 - `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
 - `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
   that you tested.

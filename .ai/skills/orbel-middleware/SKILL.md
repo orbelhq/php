@@ -9,7 +9,7 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 
 | Scope | Where |
 | --- | --- |
-| One route | `->middleware(Throttle::class)` in the file of its domain in `routes/vN/` |
+| One route | `->middleware(Throttle::class)` in the routes of its domain |
 | Every route | `$app->middleware(...)` in `bootstrap/app.php` |
 
 Global middleware run before the route is matched and see every response, errors included.

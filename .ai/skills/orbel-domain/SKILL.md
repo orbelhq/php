@@ -6,7 +6,7 @@ description: Create a business domain in an Orbel API (façade, controller, reso
 # Create a domain
 
 A domain is a plural folder in `src/`, a module: its façade at its root, and four layers, always present:
-`Interface/` (controller, resource), `Application/` (service), `Domain/` (model), `Infrastructure/` (repository).
+`Interface/` (routes, controller, resource), `Application/` (service), `Domain/` (model), `Infrastructure/` (repository).
 `src/Users/` is the reference: read it first and copy its shape.
 `orbel make:resource Product name:string price:int` writes steps 1 to 6 and 8.
 
@@ -51,7 +51,7 @@ For a `Product` model with a name and a price:
    `delete($id)`, then the domain's own. It is the only class that uses the repository.
 
 4. **Façade** `src/Products/Products.php`: a `final readonly` class that receives the service and offers what the
-   other modules need, such as `find($id)`, and no more.
+   other modules need, such as `find($id)`, and no more. Its static `routes()` gives the routes of the domain.
 
 5. **Resource** `src/Products/Interface/ProductResource.php`: extends `Orbel\Http\Resource` with
    `@extends Resource<Product>`, and returns the public JSON of a product, keys in `snake_case`
@@ -64,8 +64,8 @@ For a `Product` model with a name and a price:
    runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
    `orbel-data` skill).
 
-8. **Routes** in `routes/v1/products.php`, the file of the domain, shaped like `routes/v1/users.php` and as
-   `orbel make:resource` writes it, with plural kebab-case paths: `/products`, `/products/{id}`.
+8. **Routes** `src/Products/Interface/ProductRoutes.php`, shaped like `UserRoutes`, with plural kebab-case paths:
+   `/products`, `/products/{id}`. List the domain in its version, in `routes/api.php`: `Products::routes(...),`.
 
 9. **Module**: add `App\Products: []` to `orbel.modules` of `phpstan.neon.dist`, with the modules it may use.
 
@@ -78,7 +78,8 @@ For a `Product` model with a name and a price:
 - A domain uses another only through its façade and the model it returns. When `Orders` needs products,
   `OrderService` receives `Products` through its constructor, never `ProductService` nor `ProductRepository`.
 - Name everything after the model: `Product`, `Products`, `ProductService`, `ProductRepository`, `ProductResource`,
-  `ProductController`.
+  `ProductController`,
+  `ProductRoutes`.
 - Light layers, not pure DDD: one model per table, no interface with a single class, no aggregate, event or mapper
   before a real need.
 
