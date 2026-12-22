@@ -62,10 +62,13 @@ says where each one keeps each concept.
   returns. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use;
   PHPStan refuses any other use, and code right in `App\`. A module that the map does not list uses no other module,
   and the layer rule checks listed modules only: list every domain.
-- The API contract lives in `routes/v1/`, `routes/v2/`...: one file per domain (`routes/v1/users.php`), served under
-  `/v{n}`, which is where `make:resource` and `make:api` write. `routes/v1.php` holds only the routes of no domain,
-  such as a `$router->resource()` line. The rules of a route are a constant of its controller, such as
-  `UserController::STORE`, so that the function of the file stays within the limits.
+- The API contract lives in one file per version, `routes/v1.php`, `routes/v2.php`..., served under `/v{n}`: one
+  function per domain, such as `$users`, listed in `$domainRoutes`, which is where `make:resource` and `make:api`
+  write. The function that the file returns runs the list, and holds the routes of no domain, such as a
+  `$router->resource()` line. The rules of a route are a constant of its controller, such as `UserController::STORE`,
+  so that the function of the domain stays within the limits.
+- A file has 300 lines at most, near 10 domains for `routes/v1.php`: move the routes of a domain to
+  `routes/v1/<domain>.php` then, a file that returns their function and loads by itself.
   Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
   `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
 - To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
@@ -73,11 +76,11 @@ says where each one keeps each concept.
 - Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
   Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself. For an error you catch, give
   it whole: `$log->warning('Mail not sent', ['exception' => $error])`. Never log a password, a token or a whole input.
-- Tests: one HTTP test per endpoint in `tests/Feature/`, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
+- Tests: every test is in `tests/Feature/`, a file per domain (`UsersTest.php`), one HTTP test per endpoint, extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
 
 ## How to add an endpoint
 
-1. Add one line in the file of its domain in `routes/vN/` with `->summary()` and, for any input, `->rules()` with a
+1. Add one line in the function of its domain in `routes/vN.php` with `->summary()` and, for any input, `->rules()` with a
    constant of the controller.
 2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
    It calls one method of the service (`UserService`), which holds the use case.

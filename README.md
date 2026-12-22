@@ -46,8 +46,9 @@ Without Docker, you need PHP 8.4 or later, 64-bit: run `composer install`, then 
 
 | Path | What it holds |
 | --- | --- |
-| `routes/v1/` | Version 1 of your API: a file per domain, one line per endpoint, as `make:resource` and `make:api` write it; `routes/v1.php` holds the routes of no domain |
+| `routes/v1.php` | Version 1 of your API: a function per domain, one line per endpoint, where `make:resource` and `make:api` add theirs |
 | `src/Users/` | An example domain: its façade `Users`, and four layers: `Interface/` (controller, resource), `Application/` (use cases), `Domain/` (model), `Infrastructure/` (repository) |
+| `database/` | The SQL migrations of `orbel migrate`, and the fake rows of `orbel db:seed` |
 | `tests/Feature/` | HTTP tests, run without a server (`tests/TestCase.php` gives each test an empty storage) |
 | `config/`, `.env.example` | Configuration |
 | `bootstrap/app.php` | Builds the application once per worker: add global middleware or factories here |
@@ -61,7 +62,7 @@ Without Docker, you need PHP 8.4 or later, 64-bit: run `composer install`, then 
 
 ## Adding an Endpoint
 
-1. Add a line in the file of its domain in `routes/v1/`, with `->rules()` when it receives data: the rules are a
+1. Add a line in the function of its domain in `routes/v1.php`, with `->rules()` when it receives data: the rules are a
    constant of the controller.
 2. Add a typed method to a controller in `src/<Domain>/Interface/`, returning a resource.
 3. Add a test in `tests/Feature/`.
@@ -69,7 +70,7 @@ Without Docker, you need PHP 8.4 or later, 64-bit: run `composer install`, then 
 
 ## Before Going Online
 
-The users routes of `routes/v1/users.php` are an example, open to anyone. Protect the routes that change data with
+The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with
 a session, or remove them:
 
 ```php

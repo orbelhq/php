@@ -12,8 +12,7 @@ Any route can also be a tool of the MCP endpoint `POST /mcp`. Nothing is exposed
 1. **Describe the route**: the summary becomes the title of the tool, `->description()` tells the agent when
    to call it. Write both for a reader who does not know the code.
 
-2. **Add `->mcp()`** to the route, in the file of its domain in `routes/vN/`, or to a `resource()` line of
-   `routes/vN.php`:
+2. **Add `->mcp()`** to the route, in the function of its domain in `routes/vN.php`, or to a `resource()` line:
 
    ```php
    $router->get('/products/{id}', [ProductController::class, 'show'])

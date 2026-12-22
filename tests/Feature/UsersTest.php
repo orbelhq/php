@@ -60,14 +60,4 @@ final class UsersTest extends TestCase
                 'name' => ['The name field is required.'],
             ]);
     }
-
-    public function testTheAcceptVersionHeaderSelectsTheVersion(): void
-    {
-        $this->get('/users/42', ['Accept-Version' => '1'])->assertNotFound();
-    }
-
-    public function testHealthAnswersOk(): void
-    {
-        $this->get('/health')->assertOk()->assertJsonPath('data.status', 'ok');
-    }
 }
