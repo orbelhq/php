@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Ship APIs at the speed of thought.</strong></p>
+<p align="center"><strong>Production APIs, domain by domain.</strong></p>
 
 <p align="center">
   <a href="https://github.com/orbelhq/php/actions/workflows/ci.yml"><img src="https://github.com/orbelhq/php/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -15,9 +15,10 @@
 
 ## About Orbel
 
-This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), a small, open
-source framework for JSON APIs. It comes with an example `Users` domain, HTTP tests and a Docker setup, so you can run
-your API and add your own endpoints right away.
+This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), an open source
+framework for JSON APIs that are built to run in production. Your code is organised by business domain: the example
+domain, `Users`, shows the shape of one, a façade and four layers. HTTP tests and a Docker setup come with it, so you
+can run your API and add your own domains right away.
 
 ## Getting Started
 
