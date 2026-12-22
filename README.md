@@ -13,22 +13,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
 </p>
 
-## About
+## About Orbel
 
-This is the starting point of a new API built with [Orbel](https://github.com/orbelhq/php-framework).
-It comes with a routes folder per version, an example `Users` domain, HTTP tests and a Docker setup
-([Capsule](https://github.com/orbelhq/capsule)), so you
-can run your API and add your own endpoints right away. The guide is on
-[orbelhq.com](https://orbelhq.com/php/2.x/installation).
+This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), a small, open
+source framework for JSON APIs. It comes with an example `Users` domain, HTTP tests and a Docker setup, so you can run
+your API and add your own endpoints right away.
 
 ## Getting Started
 
-With Docker, nothing else to install:
+You need PHP 8.4 or later, 64-bit, Composer, and Docker for `./orbel up`:
 
 ```bash
 composer create-project orbel/php my-api
 cd my-api
-orbel up
+./orbel up
 ```
 
 Your API answers on http://localhost:8000. Try it:
@@ -40,7 +38,8 @@ curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
 curl localhost:8000/v1/users/1
 ```
 
-Without Docker, you need PHP 8.4 or later, 64-bit: run `composer install`, then `php -S localhost:8000 -t public`.
+Without Docker, run `./orbel serve`. With the [global `orbel` command](https://github.com/orbelhq/cli), `orbel new
+my-api` creates the same project, and `orbel` takes the place of `./orbel`, as in the rest of this page.
 
 ## Project Structure
 
@@ -68,6 +67,19 @@ Without Docker, you need PHP 8.4 or later, 64-bit: run `composer install`, then 
 3. Add a test in `tests/Feature/`.
 4. Run `orbel check`.
 
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `orbel up` | Start the API with Docker |
+| `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.5` |
+| `orbel routes` | List the routes |
+| `orbel check` | Refuse bypasses, check code style, run static analysis (PHPStan at max level with the Orbel limits) and tests |
+| `orbel make:controller Order` | Create a controller in `src/Orders/Interface/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
+| `orbel mcp` | Start the development MCP server for AI coding agents |
+
+Add `--json` to any command for machine-readable output.
+
 ## Before Going Online
 
 The users routes of `routes/v1.php` are an example, open to anyone. Protect the routes that change data with
@@ -87,19 +99,10 @@ server: `.env.example` turns it off (turn it on locally for `/docs`). Each clien
 (`THROTTLE_REQUESTS`), as set in `bootstrap/app.php`. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every
 client shares the limit of the proxy address.
 
-## Commands
+## Documentation
 
-| Command | What it does |
-| --- | --- |
-| `orbel up` | Start the API with Docker |
-| `orbel capsule:install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change the PHP version with `--php=8.5` |
-| `orbel routes` | List the routes |
-| `orbel check` | Refuse bypasses, check code style, run static analysis (PHPStan at max level with the Orbel limits) and tests |
-| `orbel make:controller Order` | Create a controller in `src/Orders/Interface/` (also `make:resource`, `make:middleware`, `make:command`, `make:test`) |
-| `orbel mcp` | Start the development MCP server for AI coding agents |
-
-Add `--json` to any command for machine-readable output. `orbel` is the global command
-([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
+The guide is on [orbelhq.com](https://orbelhq.com/php/2.x/installation): start with [your first
+endpoint](https://orbelhq.com/php/2.x/first-endpoint).
 
 ## Versions
 
@@ -109,12 +112,13 @@ the next major one. See the [release policy](https://github.com/orbelhq/php-fram
 
 ## Contributing
 
-Thank you for considering contributing! Read [CONTRIBUTING.md](CONTRIBUTING.md). Questions and bugs go
-to the [issues of the core](https://github.com/orbelhq/php-framework/issues).
+Thank you for considering contributing to Orbel! Read the [contribution guide](CONTRIBUTING.md). Questions, bugs and
+ideas go to the [issues of php-framework](https://github.com/orbelhq/php-framework/issues), whatever the language.
 
 ## Code of Conduct
 
-Please read and respect the [Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
+To keep the Orbel community welcoming to all, please read and respect the
+[Code of Conduct](https://github.com/orbelhq/.github/blob/main/CODE_OF_CONDUCT.md).
 
 ## Security Vulnerabilities
 
@@ -123,4 +127,4 @@ Please do not open a public issue for a security problem: follow the
 
 ## License
 
-Open source software licensed under the [MIT license](LICENSE).
+Orbel is open source software licensed under the [MIT license](LICENSE).
