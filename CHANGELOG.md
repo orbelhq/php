@@ -7,8 +7,14 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Added
 
+- `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
+  the project.
 - `AGENTS.md` says how to log an error that you catch.
 - `composer check` runs `orbel check`, then `composer audit`. The CI and a new pre-push hook run it.
+
+### Changed
+
+- Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
 
 ## [2.0.0] - 2026-12-21
 
