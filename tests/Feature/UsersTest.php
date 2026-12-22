@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Users\Users;
 use Tests\TestCase;
 
 final class UsersTest extends TestCase
@@ -19,6 +20,15 @@ final class UsersTest extends TestCase
         $this->patch('/v1/users/1', ['name' => 'Ada L.'])->assertOk()->assertJsonPath('data.name', 'Ada L.');
         $this->delete('/v1/users/1')->assertNoContent();
         $this->get('/v1/users/1')->assertNotFound();
+    }
+
+    public function testAnotherModuleFindsAUserThroughTheFacade(): void
+    {
+        $this->post('/v1/users', ['email' => 'ada@example.com', 'name' => 'Ada'])->assertCreated();
+        $users = $this->app()->container->get(Users::class);
+
+        self::assertInstanceOf(Users::class, $users);
+        self::assertSame('Ada', $users->find(1)->name);
     }
 
     public function testTheListFiltersAndSorts(): void

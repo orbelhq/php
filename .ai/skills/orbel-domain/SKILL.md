@@ -1,19 +1,20 @@
 ---
 name: orbel-domain
-description: Create a business domain in an Orbel API (model, façade, repository, resource, controller, routes and tests). Use when the user asks for a new kind of data, such as "add products" or "manage orders".
+description: Create a business domain in an Orbel API (façade, controller, resource, service, model, repository, routes and tests). Use when the user asks for a new kind of data, such as "add products" or "manage orders".
 ---
 
 # Create a domain
 
-A domain is a plural folder in `src/`, a module in three layers: the model and the façade at its root,
-`Interface/` for HTTP (controller, resource), `Application/` for storage (repository). `src/Users/` is the
-reference: read it first and copy its shape. `orbel make:resource Product name:string price:int` writes it all.
+A domain is a plural folder in `src/`, a module: its façade at its root, and four layers, always present:
+`Interface/` (controller, resource), `Application/` (service), `Domain/` (model), `Infrastructure/` (repository).
+`src/Users/` is the reference: read it first and copy its shape.
+`orbel make:resource Product name:string price:int` writes it all.
 
 ## Steps
 
 For a `Product` model with a name and a price:
 
-1. **Model** `src/Products/Product.php`: data only, no storage, no JSON, no constructor. Its public typed
+1. **Model** `src/Products/Domain/Product.php`: data only, no storage, no JSON, no constructor. Its public typed
    properties are its fields, filled by name from a row; a field that allows null may be missing from the row.
    Build one in code with `Model::make(Product::class, ['id' => 1, 'name' => 'Lamp', 'price' => 30])`.
 
@@ -31,7 +32,7 @@ For a `Product` model with a name and a price:
    }
    ```
 
-2. **Repository** `src/Products/Application/ProductRepository.php`: it only names its model. Rows are stored in
+2. **Repository** `src/Products/Infrastructure/ProductRepository.php`: it only names its model. Rows are stored in
    `storage/data/products.json`. It offers `paginate($page)`, `get($id)`, `create($values)`, `update($id, $values)`
    and `delete($id)`; an unknown id answers 404 by itself (`find($id)` returns `null` instead).
 
@@ -45,32 +46,41 @@ For a `Product` model with a name and a price:
    }
    ```
 
-3. **Façade** `src/Products/Products.php`: a `final readonly` class that receives the repository and offers one
-   method per use case: `list($page, $query)`, `find($id)`, `create($input)`, `change($id, $input)`,
+3. **Service** `src/Products/Application/ProductService.php`: a `final readonly` class that receives the repository
+   and offers one method per use case: `list($page, $query)`, `find($id)`, `create($input)`, `change($id, $input)`,
    `delete($id)`, then the domain's own. It is the only class that uses the repository.
 
-4. **Resource** `src/Products/Interface/ProductResource.php`: extends `Orbel\Http\Resource` with
+4. **Façade** `src/Products/Products.php`: a `final readonly` class that receives the service and offers what the
+   other modules need, such as `find($id)`, and no more.
+
+5. **Resource** `src/Products/Interface/ProductResource.php`: extends `Orbel\Http\Resource` with
    `@extends Resource<Product>`, and returns the public JSON of a product, keys in `snake_case`
    (see the `orbel-response` skill).
 
-5. **Controller** `src/Products/Interface/ProductController.php`: receives the façade through its constructor,
+6. **Controller** `src/Products/Interface/ProductController.php`: receives the service through its constructor,
    calls one of its methods per action and returns resources (see the `orbel-endpoint` skill).
 
-6. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`. Its function
+7. **Seed** (optional) `database/seeds/products.php`: fake rows for demos, loaded by `orbel db:seed`. Its function
    runs `$seed->table('products', 20, static fn(Fake $fake): array => ['name' => $fake->word()]);` (see the
    `orbel-data` skill).
 
-7. **Routes** in the function of `routes/v1.php`, plural kebab-case paths: `/products`, `/products/{id}`.
+8. **Routes** in `routes/v1.php`, in a function of the domain, `$products`, that the returned function calls:
+   `$products($router);`. Plural kebab-case paths: `/products`, `/products/{id}`.
 
-8. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
+9. **Module**: add `App\Products: []` to `orbel.modules` of `phpstan.neon.dist`, with the modules it may use.
+
+10. **Tests** `tests/Feature/ProductsTest.php` (see the `orbel-testing` skill).
 
 ## Rules
 
-- No provider, no factory, no registration: the container autowires the repository, the façade and the controller.
-- A domain uses another only through its façade and its model. When `Orders` needs products, its façade receives
-  `Products` through its constructor, never `ProductRepository`.
-- Name everything after the model: `Product`, `Products`, `ProductRepository`, `ProductResource`,
+- No provider, no factory, no registration: the container autowires every class of the domain.
+- `Interface/` calls `Application/`, which calls `Infrastructure/`; each may use `Domain/`, which uses none of them.
+- A domain uses another only through its façade and the model it returns. When `Orders` needs products,
+  `OrderService` receives `Products` through its constructor, never `ProductService` nor `ProductRepository`.
+- Name everything after the model: `Product`, `Products`, `ProductService`, `ProductRepository`, `ProductResource`,
   `ProductController`.
+- Light layers, not pure DDD: one model per table, no interface with a single class, no aggregate, event or mapper
+  before a real need.
 
 ## Done when
 

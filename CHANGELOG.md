@@ -5,6 +5,15 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- Each domain keeps its façade at its root and has four layers, always present: `Interface/`, `Application/`,
+  `Domain/` and `Infrastructure/`. In `src/Users/`, the model moves to `Domain/`, the repository to `Infrastructure/`,
+  and the use cases to `Application/UserService`, which the controller calls. The façade `Users` offers the other
+  modules what they need. A project made from an earlier version keeps working as it is.
+- `routes/v1.php` holds one function per domain, which the returned function calls. The rules of each route are
+  constants of its controller, such as `UserController::STORE`.
+
 ### Added
 
 - `composer check` runs `orbel check`, then `composer audit`. The CI and a new pre-push hook run it.
