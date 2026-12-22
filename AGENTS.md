@@ -1,6 +1,10 @@
 # AGENTS.md
 
-This is an API built with Orbel (`orbel/framework`). It only serves JSON.
+The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
+`.cursor/rules/project.mdc` only point here: never copy a rule into them.
+
+This is the skeleton of the Orbel framework for PHP: an API built with `orbel/framework`, that only serves JSON. The
+framework itself never lives here.
 
 ## Commands
 
@@ -18,7 +22,7 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 | Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
 | Empty the cache, remove its expired entries | `orbel cache:clear`, `orbel cache:prune` (the FrankenPHP worker prunes every 15 minutes; schedule it with cron under another server) |
 | Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
-| Verify the work | `orbel check` (bypasses, style, PHPStan max with the Orbel rules, tests) |
+| Verify everything, before declaring a task done | `composer check`: `orbel check` (bypasses, style, PHPStan max with the Orbel rules, tests), then `composer audit` |
 | Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
 | Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
 | Copy the skills to `.claude/skills` and `.agents/skills` | `orbel ai:install` |
@@ -26,9 +30,21 @@ This is an API built with Orbel (`orbel/framework`). It only serves JSON.
 
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
 
-A task is finished only when `orbel check` passes. Use `--json` to read results. `composer install` enables the
-pre-commit hook of `.githooks`, which runs it before each commit; the CI runs the same command and refuses a pull
-request that holds more than one commit.
+A task is finished only when `composer check` passes. `composer install` enables the hooks of `.githooks`:
+`orbel check` before each commit, `composer check` before each push. The CI runs the same `composer check` and refuses
+a pull request that holds more than one commit. `orbel check --json` gives its results to a program.
+
+## Parity
+
+For the repository `orbelhq/php` only: a project made from it deletes this section and
+`.github/workflows/parity.yml`. The skeletons of all languages share one approach: the same split of a domain, the same
+folders, the same names for the same concepts. [The table of the skeletons](https://github.com/orbelhq/.github/blob/main/parity/skeletons.md)
+says where each one keeps each concept.
+
+- A version differs only where an idiom or the official tools of its language require it; the table names that reason
+  (`idiom:`). Any other difference is a drift to fix (`gap:`), never a choice.
+- A new folder or file enters the table first. Blocking, in CI (`Parity`): a file that no concept holds, or a file of
+  the table that is missing. In review: names and behaviour, which no tool compares.
 
 ## Where code goes
 
@@ -173,6 +189,8 @@ result: read the code or run the command.
 ## Before you hand back
 
 1. Read your own diff: over-engineering, dead code, useless comments, vague names, a limit worked around.
-2. Run `orbel check` and read its whole output.
-3. Fix each failure at its root, without turning a rule off or changing a test to make it pass.
-4. Report what you ran and its result, what failed, and what you could not verify and why.
+2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
+   skeletons and their table, or a named idiom explains the difference.
+3. Run `composer check` and read its whole output.
+4. Fix each failure at its root, without turning a rule off or changing a test to make it pass.
+5. Report what you ran and its result, what failed, and what you could not verify and why.
