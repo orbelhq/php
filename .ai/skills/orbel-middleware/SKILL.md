@@ -9,7 +9,7 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 
 | Scope | Where |
 | --- | --- |
-| One route | `->middleware(Throttle::class)` in `routes/vN.php` |
+| One route | `->middleware(RequireSession::class)` in `routes/vN.php` |
 | Every route | `$app->middleware(...)` in `bootstrap/app.php` |
 
 Global middleware run before the route is matched and see every response, errors included.
@@ -22,24 +22,32 @@ in with the session cookie, add `credentials: true` and list its origins: `*` ne
 
 ## Rate limiting
 
-`Orbel\Throttle\Throttle` allows 60 requests per minute per IP by default, then answers `429` with
-`Retry-After`. Other limits, with `Orbel\Cache\Counter`: `new Throttle($app->container->make(Counter::class), requests: 120, seconds: 60)`.
+`bootstrap/app.php` registers `Orbel\Throttle\Throttle` for every route: each client may send `THROTTLE_REQUESTS`
+requests a minute (60 by default), then gets `429` with `Retry-After`. Change `THROTTLE_REQUESTS` in `.env` for
+another global limit.
 
 ## Cache
 
-Ask for `Orbel\Cache\Cache` in a constructor and keep an expensive result for some seconds:
+Ask for `Orbel\Cache\Cache` as a parameter of the action that uses it, and keep an expensive result for some
+seconds:
 
 ```php
-$totals = $this->cache->remember('stats.totals', 300, fn (): array => $this->db->select('SELECT ...'));
+public function totals(Cache $cache, Database $db): array
+{
+    $totals = $cache->remember('stats.totals', 300, fn(): array => $db->select('SELECT ...'));
 
-return is_array($totals) ? $totals : [];
+    if (!is_array($totals)) {
+        throw new UnexpectedValueException('The cached stats.totals is not a list.');
+    }
+
+    return $totals;
+}
 ```
 
-The cache returns `mixed`: check the type before using it.
+The cache returns `mixed`: check the type before using it, and fail loudly on a value of another type.
 
-`orbel cache:clear` empties it. Sessions and rate limits live there too. Expired entries leave the disk on their
-own: the FrankenPHP worker prunes them every 15 minutes, and under another server `orbel cache:prune` does it from
-cron.
+`orbel cache:clear` empties it. Sessions and rate limits live there too. The FrankenPHP worker removes expired entries
+every 15 minutes; under another server, schedule `orbel cache:prune` with cron.
 
 ## Write a middleware
 

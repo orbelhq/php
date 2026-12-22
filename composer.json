@@ -11,10 +11,10 @@
     },
     "require": {
         "php": ">=8.4",
-        "orbel/framework": "1.x-dev as 1.3.0"
+        "orbel/framework": "^1.3"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.64",
+        "friendsofphp/php-cs-fixer": "^3.88",
         "orbel/capsule": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
