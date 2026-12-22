@@ -5,6 +5,10 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- `composer check` runs `orbel check`, then `composer audit`. The CI and a new pre-push hook run it.
+
 ## [2.0.0] - 2026-12-21
 
 With `orbel/framework` 2.0. Read its UPGRADE.md to move a 1.x project.

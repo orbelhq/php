@@ -36,7 +36,11 @@
         "post-install-cmd": "@hooks",
         "post-update-cmd": "@hooks",
         "hooks": "@php -r \"file_exists('.git') && passthru('git config core.hooksPath .githooks');\"",
-        "check": "@php orbel check"
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php orbel check",
+            "@composer audit"
+        ]
     },
     "config": {
         "sort-packages": true,
