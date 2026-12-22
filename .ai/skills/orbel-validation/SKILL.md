@@ -5,11 +5,13 @@ description: Define what an Orbel endpoint accepts with route rules, and the 422
 
 # Validate input
 
-Rules live on the route, next to the path: the route is the contract.
+Rules are declared on the route, which is the contract, as a constant of its controller:
 
 ```php
-$router->post('/users', [UserController::class, 'store'])
-    ->rules(['email' => 'required|email', 'name' => 'required|string|max:80']);
+public const array STORE = ['email' => 'required|email', 'name' => 'required|string|max:80'];
+
+$router->post('/users', [$controller, 'store'])
+    ->rules(UserController::STORE);
 ```
 
 ## Available rules
