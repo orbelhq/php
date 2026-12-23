@@ -193,7 +193,11 @@ PHPStan checks them on every analysed file, tests included, with the rules of `o
 - Complexity: 1, plus 1 for each `if`, `elseif`, loop, `case` and `match` arm other than the default, `catch`,
   ternary, `&&`, `||`, `and`, `or`, `??` and `??=`. Nesting: `if`, loops, `switch`, `try` and a closure each open a
   level. A closure counts in its function and is also checked alone.
-- No function is exempt: there is no list of functions that keep higher ceilings.
+- Not counted, as they say what there is and not what to follow: the parameters of a value, which are the public
+  promoted properties of a `readonly` class whose constructor is empty, and the lines of a function that only returns a
+  list of routes and groups, without a closure. Never split a list to fit.
+- A variadic parameter is never read by position, `$place[0]`: it would hide parameters.
+- No other function is exempt: there is no list of functions that keep higher ceilings.
 
 ## Never
 
