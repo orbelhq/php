@@ -6,7 +6,7 @@ namespace App\Orders\Infrastructure;
 
 use App\Orders\Domain\Order;
 use App\Orders\Domain\OrderNotFound;
-use App\Orders\Domain\Orders;
+use App\Orders\Domain\OrderRepository;
 use Closure;
 use Orbel\Data\Table;
 use Orbel\Data\Tables;
@@ -14,9 +14,9 @@ use Orbel\Domain\NotFoundException;
 use Override;
 
 /**
- * The orders in the database: the adapter of the port `Orders`.
+ * The orders in the database: the adapter of the port `OrderRepository`.
  */
-final readonly class SqlOrders implements Orders
+final readonly class SqlOrderRepository implements OrderRepository
 {
     /** @var Table<OrderRow> */
     private Table $table;

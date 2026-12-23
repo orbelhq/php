@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Orders;
 
 use App\Orders\Domain\InvalidOrder;
-use App\Orders\Domain\OrderConfirmed;
+use App\Orders\Domain\OrderClosed;
 use App\Orders\Domain\OrderNotFound;
-use App\Orders\Domain\Orders;
-use App\Orders\Infrastructure\SqlOrders;
+use App\Orders\Domain\OrderRepository;
+use App\Orders\Infrastructure\SqlOrderRepository;
 use Orbel\Container\Container;
 use Orbel\Foundation\Application;
 use Orbel\Http\Problem;
@@ -21,16 +21,15 @@ final class OrderModule
 {
     public static function register(Application $app): Application
     {
-        $app->container->factory(Orders::class, static fn(Container $container): Orders => $container->make(
-            SqlOrders::class,
-        ));
+        $orders = static fn(Container $container): OrderRepository => $container->make(SqlOrderRepository::class);
+        $app->container->factory(OrderRepository::class, $orders);
 
         return $app->problems([
             OrderNotFound::class => 404,
-            OrderConfirmed::class => new Problem(
+            OrderClosed::class => new Problem(
                 409,
-                'https://example.com/problems/order-confirmed',
-                'Order confirmed',
+                'https://example.com/problems/order-closed',
+                'The order is closed',
             ),
             InvalidOrder::class => 422,
         ]);

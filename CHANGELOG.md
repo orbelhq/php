@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- `examples/layered` has the orders of the other languages of Orbel: a customer places, reads, pays or cancels an order,
+  with the use cases `PlaceOrder`, `ShowOrder`, `PayOrder` and `CancelOrder`.
+
 ## [3.0.0] - 2026-12-23
 
 With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project: the example is written another way, simpler, and the
