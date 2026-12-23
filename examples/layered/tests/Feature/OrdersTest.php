@@ -51,7 +51,10 @@ final class OrdersTest extends TestCase
         $this->post($close, [], ['If-Match' => '"2"'])->assertStatus(412);
         $this->get($order)->assertHeader('ETag', '"1"')->assertJsonPath('data.status', 'placed');
 
-        $this->post($close, [], ['If-Match' => '"1"'])->assertOk()->assertJsonPath('data.status', $status);
+        $this->post($close, [], ['If-Match' => '"1"'])
+            ->assertOk()
+            ->assertHeader('ETag', '"2"')
+            ->assertJsonPath('data.status', $status);
         $this->get($order)->assertHeader('ETag', '"2"')->assertJsonPath('data.status', $status);
         $this->post($close, [], ['If-Match' => '"1"'])->assertStatus(412);
     }
