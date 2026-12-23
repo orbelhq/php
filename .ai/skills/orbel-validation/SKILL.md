@@ -46,4 +46,5 @@ Only the declared fields reach the controller. A failure answers `422` with ever
 
 `#[Image, Max(2048)] public UploadedFileInterface $photo;` takes a JPEG, PNG, GIF or WebP, read from its content. The service
 asks for `Orbel\Filesystem\Uploads` in its constructor and keeps it: `$this->uploads->store($params->photo, 'photos')` gives
-the path to save, `photos/<random>.png`, in `storage/uploads` (`UPLOAD_PATH`). Never use the name of the client as a path.
+the path to save, `uploads/photos/<random>.png`, whose file is in `UPLOAD_PATH`. `locate($path)` gives the file on the disk,
+`null` for a path that `store()` did not give, and `delete($path)` removes it. Never use the name of the client as a path.
