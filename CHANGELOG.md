@@ -5,6 +5,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [3.0.0-rc.1] - 2026-12-23
+
 With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project: the example is written another way, simpler, and the
 same one in every language of Orbel.
 
@@ -234,7 +236,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.0.0-rc.1...HEAD
+[3.0.0-rc.1]: https://github.com/orbelhq/php/compare/v2.1.0...v3.0.0-rc.1
 [2.1.0]: https://github.com/orbelhq/php/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/orbelhq/php/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/orbelhq/php/compare/v0.7.0...v1.0.0
