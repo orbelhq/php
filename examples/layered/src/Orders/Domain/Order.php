@@ -11,9 +11,9 @@ final readonly class Order
 {
     public function __construct(public string $id, public Purchase $purchase, public Revision $revision) {}
 
-    public static function place(Purchase $purchase): self
+    public static function place(string $id, Purchase $purchase): self
     {
-        return new self(OrderId::next(), $purchase, new Revision());
+        return new self($id, $purchase, new Revision());
     }
 
     /**

@@ -47,7 +47,7 @@ orbel migrate                          # applies the new files, in order
 orbel migrate status                   # applied or pending
 ```
 
-Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the domain gives, and a
+Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the repository gives, and a
 `UNIQUE` constraint for each `#[Unique]` field of the model. An applied migration is never edited: add one.
 
 ## Queries

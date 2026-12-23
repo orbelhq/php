@@ -18,18 +18,19 @@ use PHPUnit\Framework\TestCase;
  */
 final class OrderTest extends TestCase
 {
+    private const string ID = '0b7e2d2c-9a1f-4c55-8f6e-3d1c5a7b9e10';
+
     public function testAnOrderCostsTheSumOfItsLines(): void
     {
         self::assertSame(19100, self::placed()->purchase->total());
     }
 
-    public function testAnOrderIsPlacedInItsFirstVersionWithAnIdOfItsOwn(): void
+    public function testAnOrderIsPlacedInItsFirstVersionWithTheIdGiven(): void
     {
         $order = self::placed();
 
         self::assertSame([OrderStatus::Placed, 1], [$order->revision->status, $order->revision->version]);
-        self::assertMatchesRegularExpression('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/', $order->id);
-        self::assertNotSame($order->id, self::placed()->id);
+        self::assertSame(self::ID, $order->id);
     }
 
     public function testAnOrderIsPaidOrCancelledInItsNextVersion(): void
@@ -40,7 +41,7 @@ final class OrderTest extends TestCase
 
         self::assertSame([OrderStatus::Paid, 2], [$paid->revision->status, $paid->revision->version]);
         self::assertSame([OrderStatus::Cancelled, 2], [$cancelled->revision->status, $cancelled->revision->version]);
-        self::assertSame([$order->id, $order->id], [$paid->id, $cancelled->id]);
+        self::assertSame([self::ID, self::ID], [$paid->id, $cancelled->id]);
     }
 
     public function testAPaidOrderIsNotCancelled(): void
@@ -79,6 +80,8 @@ final class OrderTest extends TestCase
 
     private static function placed(): Order
     {
-        return Order::place(new Purchase('Ada', [new OrderLine('Lamp', 2, 3550), new OrderLine('Desk', 1, 12000)]));
+        $lines = [new OrderLine('Lamp', 2, 3550), new OrderLine('Desk', 1, 12000)];
+
+        return Order::place(self::ID, new Purchase('Ada', $lines));
     }
 }

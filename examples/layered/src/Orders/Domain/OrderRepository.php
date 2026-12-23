@@ -12,6 +12,11 @@ use Closure;
 interface OrderRepository
 {
     /**
+     * An id that no order has: a UUID, which an order has before it is stored.
+     */
+    public function nextId(): string;
+
+    /**
      * @throws OrderNotFound
      */
     public function find(string $id): Order;

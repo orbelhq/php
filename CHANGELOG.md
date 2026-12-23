@@ -5,6 +5,13 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- `examples/layered`: an order receives its id, which `OrderRepository::nextId()` gives. The pure domain draws nothing
+  at random.
+- `examples/flat`: `CreateUserParams` and `UpdateUserParams` are two `final` classes. What a change accepts no longer
+  follows from what a creation asks for.
+
 ## [3.1.0] - 2026-12-23
 
 With `orbel/framework` 3.1. Its UPGRADE.md says what is stricter for a project that exists.

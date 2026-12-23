@@ -17,7 +17,7 @@ final readonly class PlaceOrder
 
     public function __invoke(Purchase $purchase): Order
     {
-        $order = Order::place($purchase);
+        $order = Order::place($this->orders->nextId(), $purchase);
         $this->orders->add($order);
 
         return $order;

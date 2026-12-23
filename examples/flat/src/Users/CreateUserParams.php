@@ -13,7 +13,7 @@ use Orbel\Validation\Params;
 /**
  * What a request that creates a user must give.
  */
-class CreateUserParams extends Params
+final class CreateUserParams extends Params
 {
     #[Email, Lowercase, Max(254)]
     public string $email;
