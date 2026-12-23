@@ -4,7 +4,6 @@
 .mcp.json
 .devcontainer
 vendor
-storage/data/*
 storage/cache/*
 storage/uploads/*
 **/.env*

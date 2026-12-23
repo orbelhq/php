@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Orbel\Testing\TestCase;
 
 final class ApiTest extends TestCase
 {
-    public function testEveryResponseTellsTheRateLimitOfTheClient(): void
+    public function testEachResponseTellsTheLimitOfTheClient(): void
     {
-        // TestCase::environment() sets THROTTLE_REQUESTS high, so that the tests never reach it.
-        $this->get('/v1/users')->assertOk()->assertHeader('RateLimit-Limit', '1000000');
+        $this->get('/v1/users')->assertOk()->assertHeader('RateLimit-Limit', '60');
     }
 
     public function testTheAcceptVersionHeaderSelectsTheVersion(): void
@@ -20,8 +19,14 @@ final class ApiTest extends TestCase
         $this->get('/users')->assertNotFound();
     }
 
-    public function testHealthAnswersOk(): void
+    public function testTheApiIsAliveAndReady(): void
     {
         $this->get('/health')->assertOk()->assertJsonPath('data.status', 'ok');
+        $this->get('/ready')->assertOk();
+    }
+
+    public function testTheSeedsAreAccepted(): void
+    {
+        self::assertSame(['users' => 10], $this->app()->seed());
     }
 }
