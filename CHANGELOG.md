@@ -5,10 +5,13 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-23
+
 ### Changed
 
 - `examples/layered`: `Order` holds its `status` and its `version` itself. `Revision`, a class made for the limit of
   three parameters, is gone.
+- A new project requires `orbel/framework` 3.2. `AGENTS.md` says what its limits no longer count.
 - `examples/layered`: an order receives its id, which `OrderRepository::nextId()` gives. The pure domain draws nothing
   at random.
 - `examples/flat`: `CreateUserParams` and `UpdateUserParams` are two `final` classes. What a change accepts no longer
@@ -268,7 +271,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/orbelhq/php/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/orbelhq/php/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/orbelhq/php/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/orbelhq/php/compare/v2.0.0...v2.1.0
