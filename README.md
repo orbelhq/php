@@ -104,7 +104,8 @@ Add `--json` to any command for an output that a program reads.
 The rows live in SQLite, in `storage/database.sqlite`: there is nothing to install. For PostgreSQL or MySQL, the code of
 the domains stays the same: `orbel capsule install --with=postgres` adds the server to `compose.yaml` and writes
 `DATABASE_URL` in `.env`. That address is the one of the Docker network, so apply the migrations from there, with
-`docker compose exec api php orbel migrate`. Write the migrations in the SQL of your database, starting
+`docker compose exec api php orbel migrate`, and run the tests there too, with `docker compose exec api php orbel check`:
+they erase a database of their own, `orbel_test`. Write the migrations in the SQL of your database, starting
 with the one of the users:
 
 | Database | The column `id` |

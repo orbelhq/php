@@ -32,7 +32,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-create-project-cmd": [
-            "@php orbel ai:install"
+            "@php orbel ai install"
         ],
         "post-install-cmd": "@hooks",
         "post-update-cmd": "@hooks",
