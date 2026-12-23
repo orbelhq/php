@@ -84,6 +84,6 @@ Write, in order:
    problem.
 6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
 
-The version of the aggregate is its `ETag`: `->etag($order->revision->version)`, set by `OrderResponse::of()`. The
+The version of the aggregate is its `ETag`: `->etag($order->version)`, set by `OrderResponse::of()`. The
 controller gives `$condition->version(...)` to the use case, which calls it with the stored version before the change:
 of 20 writes at once with one `If-Match`, one passes and 19 get `412`.

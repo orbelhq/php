@@ -7,6 +7,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- `examples/layered`: `Order` holds its `status` and its `version` itself. `Revision`, a class made for the limit of
+  three parameters, is gone.
 - `examples/layered`: an order receives its id, which `OrderRepository::nextId()` gives. The pure domain draws nothing
   at random.
 - `examples/flat`: `CreateUserParams` and `UpdateUserParams` are two `final` classes. What a change accepts no longer

@@ -22,14 +22,14 @@ final class OrderTest extends TestCase
 
     public function testAnOrderCostsTheSumOfItsLines(): void
     {
-        self::assertSame(19100, self::placed()->purchase->total());
+        self::assertSame(19100, self::placed()->total());
     }
 
     public function testAnOrderIsPlacedInItsFirstVersionWithTheIdGiven(): void
     {
         $order = self::placed();
 
-        self::assertSame([OrderStatus::Placed, 1], [$order->revision->status, $order->revision->version]);
+        self::assertSame([OrderStatus::Placed, 1], [$order->status, $order->version]);
         self::assertSame(self::ID, $order->id);
     }
 
@@ -39,8 +39,8 @@ final class OrderTest extends TestCase
         $paid = $order->pay();
         $cancelled = $order->cancel();
 
-        self::assertSame([OrderStatus::Paid, 2], [$paid->revision->status, $paid->revision->version]);
-        self::assertSame([OrderStatus::Cancelled, 2], [$cancelled->revision->status, $cancelled->revision->version]);
+        self::assertSame([OrderStatus::Paid, 2], [$paid->status, $paid->version]);
+        self::assertSame([OrderStatus::Cancelled, 2], [$cancelled->status, $cancelled->version]);
         self::assertSame([self::ID, self::ID], [$paid->id, $cancelled->id]);
     }
 

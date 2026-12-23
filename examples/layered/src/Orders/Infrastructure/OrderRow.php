@@ -7,8 +7,6 @@ namespace App\Orders\Infrastructure;
 use App\Orders\Domain\Order;
 use App\Orders\Domain\OrderLine;
 use App\Orders\Domain\OrderStatus;
-use App\Orders\Domain\Purchase;
-use App\Orders\Domain\Revision;
 use Orbel\Data\Model;
 
 /**
@@ -32,7 +30,7 @@ final readonly class OrderRow
     {
         $lines = array_map(static fn(array $line): OrderLine => new OrderLine(...$line), $this->lines);
 
-        return new Order($this->id, new Purchase($this->customer, $lines), new Revision($this->status, $this->version));
+        return new Order($this->id, $this->customer, $lines, $this->status, $this->version);
     }
 
     /**
@@ -42,10 +40,10 @@ final readonly class OrderRow
     {
         return [
             'id' => $order->id,
-            'customer' => $order->purchase->customer,
-            'status' => $order->revision->status,
-            'version' => $order->revision->version,
-            'lines' => array_map(get_object_vars(...), $order->purchase->lines),
+            'customer' => $order->customer,
+            'status' => $order->status,
+            'version' => $order->version,
+            'lines' => array_map(get_object_vars(...), $order->lines),
         ];
     }
 }

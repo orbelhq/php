@@ -34,11 +34,11 @@ final class OrderResponse extends Response
     {
         $response = new static();
         $response->id = $model->id;
-        $response->customer = $model->purchase->customer;
-        $response->lines = array_map(OrderLineResponse::of(...), $model->purchase->lines);
-        $response->status = $model->revision->status;
-        $response->total = $model->purchase->total();
+        $response->customer = $model->customer;
+        $response->lines = array_map(OrderLineResponse::of(...), $model->lines);
+        $response->status = $model->status;
+        $response->total = $model->total();
 
-        return $response->etag($model->revision->version);
+        return $response->etag($model->version);
     }
 }
