@@ -95,10 +95,10 @@ extends `Orbel\Testing\TestCase` and calls the API as a client does: `$this->get
   `$tables->of(User::class)` reads and writes the table `users`. `change($id, $rule)` reads, decides and writes in one
   step: use it whenever a change depends on what is stored.
 - A new field needs a migration: `orbel make migration add_age_to_users`, then `orbel migrate`. Never change an applied one.
-- `->requireSession()` protects a route: 401 without the token of `$sessions->start([...])`. The routes of the users are an
-  example open to anyone. `->mcp()` lets an AI agent call a route through `POST /mcp`.
-- `$this->uploads->store($params->photo, 'photos')` keeps a file that a client sent, and gives the path to save. Its name is
-  random.
+- `->requireSession()` protects a route: 401 without the token of `$sessions->start($account, [...])`. The routes of the
+  users are an example open to anyone. `->mcp()` lets an AI agent call a route through `POST /mcp`.
+- `$this->uploads->store($params->photo, 'photos')` keeps a file that a client sent, and gives the path to save, which
+  `locate()` and `delete()` take. Its name is random.
 - Log with `LoggerInterface`: `$log->info('User {id} created', ['id' => $user->id])`. For an error you catch, give it
   whole: `$log->warning('Mail not sent', ['exception' => $error])`. Every `500` is logged by itself. Never log a password, a
   token or a whole input.
