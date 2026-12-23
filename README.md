@@ -150,8 +150,8 @@ The image of the server runs without the development dependencies and without ro
 docker build --target prod -t my-api .
 ```
 
-`GET /health` answers while the API runs, and `GET /ready` answers `503` while its database is down, for a load
-balancer.
+`GET /health` answers while the API runs, and `GET /ready` answers `503` while its database, or what
+`->checks()` calls, is down, for a load balancer.
 
 ## Documentation
 

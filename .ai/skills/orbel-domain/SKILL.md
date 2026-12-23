@@ -67,7 +67,7 @@ is in an adapter of `Infrastructure`, behind a port of the `Domain`, such as `in
 ## A rich domain, in layers
 
 Use this form when the rules of a domain weigh more than its storage: an aggregate, several refusals, a price to
-compute. [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered) holds the whole of `Orders`.
+compute. [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered) holds the whole of `Orders`.
 Write, in order:
 
 1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`) and
