@@ -1,7 +1,7 @@
 # Contributing to the Orbel PHP skeleton
 
 This repository is the starting point of an Orbel project. The rules, the branch model and the review process are
-those of the core: read [its contributing guide](https://github.com/orbelhq/php-framework/blob/2.x/CONTRIBUTING.md).
+those of the core: read [its contributing guide](https://github.com/orbelhq/php-framework/blob/3.x/CONTRIBUTING.md).
 
 ## Issues
 
@@ -11,7 +11,7 @@ Mention that the skeleton is concerned.
 ## What the skeleton holds
 
 The skeleton holds no framework code: every feature lives in the core,
-[`orbel/framework`](https://github.com/orbelhq/php-framework/blob/2.x/ARCHITECTURE.md). The skeleton is the project a
+[`orbel/framework`](https://github.com/orbelhq/php-framework/blob/3.x/ARCHITECTURE.md). The skeleton is the project a
 user gets from `composer create-project`, so it starts empty: `src/` has no domain. The folders are listed in the
 [README](README.md#project-structure).
 
@@ -38,13 +38,13 @@ You need no access to the organization: work on your own fork.
 # 1. Fork orbelhq/php on GitHub, then:
 git clone https://github.com/<you>/php.git && cd php
 git remote add upstream https://github.com/orbelhq/php.git
-git switch -c fix/users-example upstream/2.x
+git switch -c fix/users-example upstream/3.x
 
 # 2. Run the API and the checks, with Docker or without
 orbel up                                   # http://localhost:8000
 composer install && composer check         # bypasses, style, static analysis, tests and audit
 
-# 3. One commit, then open the pull request against 2.x
+# 3. One commit, then open the pull request against 3.x
 git commit -s -m "fix(users): return 404 for a deleted user"
 git push -u origin fix/users-example
 ```
