@@ -5,6 +5,12 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- A new project requires `orbel/framework` 3.3.
+- `AGENTS.md` and the skills teach two `final` classes of params, as `orbel make resource` of the core 3.3 writes them.
+- `examples/flat`: `UserService::deactivate()` gives its check to `Table::change()`.
+
 ## [3.2.0] - 2026-12-23
 
 ### Changed
