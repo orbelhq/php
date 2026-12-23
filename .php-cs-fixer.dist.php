@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $finder = new PhpCsFixer\Finder()
-    ->in(array_map(static fn(string $folder): string => __DIR__ . '/' . $folder, ['bootstrap', 'config', 'database', 'public', 'routes', 'src', 'tests']))
+    ->in(array_map(static fn(string $folder): string => __DIR__ . '/' . $folder, ['database', 'public', 'routes', 'src', 'tests']))
     ->append([__DIR__ . '/orbel']);
 
 return new PhpCsFixer\Config()

@@ -5,30 +5,29 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
-With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project.
+With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project: the example is written another way, simpler, and the
+same one in every language of Orbel.
 
 ### Added
 
-- `database/migrations/0001_create_users.sql`: `orbel migrate` creates the table of the users for
-  `STORAGE_DRIVER=database`.
+- `POST /v1/users/{id}/deactivate`: a business rule of the model, refused with `409` the second time.
+- `database/migrations/0001_create_users.sql`, applied by `orbel migrate`: run it before the first request.
 
 ### Changed
 
-- **Breaking:** the use cases and the model no longer know HTTP. `UserService` takes arrays, which the controller gives
-  with `$input->all()`, and `Page` and `Paginated` come from `Orbel\Domain`.
-- `AGENTS.md` and the skills: a business rule lives in the model and refuses with an error of `Orbel\Domain`. Only a
-  controller throws an `HttpException`.
-- `phpunit.xml.dist` no longer sets the variables of the tests: `environment()` of `TestCase` does. PHPUnit 11.5.19 is
-  required.
-- `routes/api.php` lists the domains that each version of the API serves, one line each. The endpoints of the users move
-  to `src/Users/Interface/UserRoutes.php`, which the façade gives as `Users::routes()`: `routes/v1.php` and `routes/v1/`
-  are gone. A project made from an earlier version keeps working as it is.
-- `tests/Feature/ApiTest.php` holds what concerns the whole API: the health, the versions and the rate limit.
+- **Breaking:** a domain is a flat folder with a file per role. `src/Users/` holds `UserRoutes`, `UserController`,
+  `CreateParams`, `UpdateParams`, `ListParams`, `UserResponse`, `UserService` and `User`: no façade and no layers.
+- **Breaking:** `routes/api.php` declares the whole API, and replaces `bootstrap/app.php` and `config/`.
+- **Breaking:** the rows are in SQLite, or in the database of `DATABASE_URL`, no longer in JSON files.
+- The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
+- `AGENTS.md` and the skills are rewritten for this shape.
 - `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
   that you tested.
-- `AGENTS.md`: the rule of the layers checks every domain, listed in `orbel.modules` or not. Every domain stays listed
-  there, with the modules it may use.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
+
+### Removed
+
+- `phpunit.xml.dist` and `tests/TestCase.php`: `orbel check` runs `tests/`, and `Orbel\Testing\TestCase` prepares each test.
 
 ## [2.1.0] - 2026-12-22
 

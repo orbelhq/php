@@ -1,70 +1,49 @@
 ---
 name: orbel-validation
-description: Define what an Orbel endpoint accepts with route rules, and the 422 errors it returns. Use when an endpoint receives a JSON body or a field must be checked.
+description: Validate the input of an Orbel endpoint with a class of params. Use when a route takes a JSON body, a query string or an uploaded file.
 ---
 
 # Validate input
 
-Rules are declared on the route, which is the contract, as a constant of its controller:
+The input is a class that extends `Params`, beside the controller that names it by its type. Its public properties are
+the fields, their types and their attributes the rules:
 
 ```php
-public const array STORE = ['email' => 'required|email', 'name' => 'required|string|max:80'];
-
-$router->post('/users', [$controller, 'store'])
-    ->rules(UserController::STORE);
-```
-
-## Available rules
-
-| Rule | Passes when |
-| --- | --- |
-| `required` | The field is present and not `null` or `''` |
-| `nullable` | With `required`: the field may be `null` |
-| `string`, `integer`, `numeric`, `boolean`, `array` | The JSON value has this type (`"5"` is not an integer) |
-| `email` | A valid email address |
-| `url`, `date`, `uuid` | An http(s) URL, a date such as `2026-12-31`, a UUID |
-| `datetime` | A date and time with its offset, such as `2026-12-31T20:00:00Z` |
-| `min:N`, `max:N` | Length of a string, count of an array, value of a number, or KB of a file |
-| `in:a,b,c` | One of the listed values |
-| `lowercase` | Never fails: stores, compares and filters a text in lowercase (`Ada@Example.com` is `ada@example.com`) |
-| `unique:users` | No other row of the `users` table has this value (the item being updated keeps its own) |
-| `exists:venues` | The value is the id of a row of the `venues` table; give the field `integer` too |
-| `file`, `image` | An uploaded file of a `multipart/form-data` body; `image`: JPEG, PNG, GIF or WebP |
-
-Give an email `lowercase` next to `unique`: without it, `Ada@Example.com` and `ada@example.com` are two
-users. In SQL, back each `unique` field with a `UNIQUE` index in its migration: two requests at the same moment
-can both pass the rule, and only the index refuses the second one (the answer is then `409`).
-
-Use only these rules: any other name throws an error when the route is called. A field without `required`
-is optional, and its other rules apply only when it is sent.
-
-## What the controller receives
-
-`Input $input` holds only the declared fields: an undeclared field never reaches the code. Read it with
-`$input->all()`, `string('name')`, `int('price')`, `bool('active')`, `get('tags')` or `has('name')`, and give the
-service these values, never the `Input` itself.
-
-## The 422 response
-
-An invalid body is rejected before the controller runs, as a problem document (RFC 9457):
-
-```json
+class CreateParams extends Params
 {
-  "type": "about:blank",
-  "title": "Unprocessable Content",
-  "status": 422,
-  "detail": "The request is invalid.",
-  "errors": {"email": ["The email field must be a valid email address."]}
+    #[Email, Lowercase, Max(254)]
+    public string $email;
+
+    #[Min(1), Max(80)]
+    public string $name;
+
+    public ?string $phone = null;
 }
 ```
 
-A body that is not JSON gives 400.
+Only the declared fields reach the controller. A failure answers `422` with every wrong field, before the controller runs:
+`{"errors": {"email": ["The email field must be a valid email address."]}}`.
 
-## Test the limits
+| Property | What a client sends |
+| --- | --- |
+| `string`, `int`, `float`, `bool` | This type of JSON: `"5"` is no integer. A query is text, read as the type |
+| `DateTimeImmutable`, or `#[Date] string` | `2026-12-31T20:00:00Z`, or `2026-12-31` |
+| A backed enum, or `#[OneOf('id', '-id')] string` | One of the values |
+| `#[ListOf('string'), Max(10)] array`, `#[ListOf(OrderLine::class), Max(50)] array` | A list of texts, or of objects whose class extends `Params` |
+| Another class of params | An object |
+| `UploadedFileInterface` | A file: the body is then a form, `multipart/form-data` |
 
-For each rule, test one value that passes and one that fails: a missing field, a wrong type, a value just above
-`max`. Assert the status and the `errors` member.
+- `#[Min]` and `#[Max]` bound the length of a text, the value of a number, the count of a list and the KB of a file.
+  `#[Email]`, `#[Url]` and `#[Uuid]` are the formats. Bound every text and every list.
+- A property without a default value is required. `?string` takes `null`.
+- `#[Partial] final class UpdateParams extends CreateParams {}`: only the fields sent change.
+- `#[Lowercase]` stores and compares an email in lowercase: without it, `Ada@Example.com` is another user.
+- A unique value is `#[Unique]` on the field of the model, with a `UNIQUE` constraint in the migration: `422`.
+- That another resource exists is a rule of the service: `$this->venues->find($params->venue_id)` answers `404` when it does not.
+- A rule of your own is an attribute that implements `Orbel\Validation\Rule`.
 
-## Done when
+## Files
 
-`orbel check` passes.
+`#[Image, Max(2048)] public UploadedFileInterface $photo;` takes a JPEG, PNG, GIF or WebP, read from its content. The service
+asks for `Orbel\Filesystem\Uploads` in its constructor and keeps it: `$this->uploads->store($params->photo, 'photos')` gives
+the path to save, `photos/<random>.png`, in `storage/uploads` (`UPLOAD_PATH`). Never use the name of the client as a path.

@@ -10,23 +10,21 @@ framework itself never lives here.
 
 | Task | Command |
 | --- | --- |
-| Start the API on http://localhost:8000 | `orbel up` |
-| Stop the API, read its logs | `orbel down`, `orbel logs -f api` |
+| Start the API on http://localhost:8000, stop it, read its logs | `orbel up`, `orbel down`, `orbel logs -f api` |
 | Serve the API without Docker | `orbel serve` |
-| List the routes | `orbel routes` (add `--json` for machines) |
-| Create a domain, or turn a `resource()` into code | `orbel make:resource Product name:string price:int`, `orbel make:resource Product --eject` |
-| Write and apply SQL migrations | `orbel make:migration create_orders`, `orbel migrate`, `orbel migrate:status` |
-| Fill the tables with fake rows | `orbel db:seed` (runs `database/seeds/*.php`) |
-| Print the OpenAPI document | `orbel openapi` (`--output=openapi.json` to write it) |
-| Read and try the API in a browser | http://localhost:8000/docs (with `APP_DEBUG=true` in `.env`, never in production) |
-| Build domains and routes from an OpenAPI contract | `orbel make:api openapi.json` |
-| Empty the cache, remove its expired entries | `orbel cache:clear`, `orbel cache:prune` (the FrankenPHP worker prunes every 15 minutes; schedule it with cron under another server) |
-| Start a new API version, deprecate one | `orbel version:new`, `orbel version:deprecate 1 --sunset=2027-07-01` |
+| List the routes, with their input for a program | `orbel routes`, with `--json` |
+| Write a domain, its table, its routes and its tests | `orbel make resource Product name:string price:number` |
+| Write the domains of an OpenAPI document | `orbel make api openapi.json` |
+| Write and apply migrations | `orbel make migration create_orders`, `orbel migrate`, `orbel migrate status` |
+| Fill the tables with fake rows | `orbel db seed` |
+| Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
+| Try the routes on a page, with `APP_DEBUG=true` | http://localhost:8000/docs |
+| Start or deprecate a version of the API | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` |
+| Empty the cache, the sessions included | `orbel cache clear` |
 | Verify everything, before declaring a task done | `composer check`: `orbel check` (bypasses, style, PHPStan max with the Orbel rules, tests), then `composer audit` |
-| Create a controller, middleware, command or test | `orbel make:controller Order` (also `make:middleware`, `make:command`, `make:test`) |
 | Read the routes, OpenAPI and checks from an agent | `orbel mcp`, declared in `.mcp.json` |
-| Copy the skills to `.claude/skills` and `.agents/skills` | `orbel ai:install` |
-| Add a database or Redis, change PHP | `orbel capsule:install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
+| Copy the skills to `.claude/skills` and `.agents/skills` | `orbel ai install` |
+| Add a database or Redis, change PHP | `orbel capsule install --php=8.4 --with=postgres,redis` (rewrites `compose.yaml`) |
 
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `./orbel` with the same arguments.
 
@@ -48,92 +46,72 @@ says where each one keeps each concept.
 
 ## Where code goes
 
-- Write in `src/` (namespace `App\`), never in `vendor/`.
-- One folder per business domain, a module: its façade at its root and four layers, always present. In `src/Users/`,
-  `Users` is the façade; `Interface/` holds the controller and the resource (HTTP), `Application/` the use cases
-  (`UserService`), `Domain/` the model, `Infrastructure/` the repository (storage).
-- `Interface/` calls `Application/`, which calls `Infrastructure/`; each may use `Domain/`, which uses none of them.
-- A business rule lives in the model, in `Domain/`, which refuses with `throw new RefusedException('...')`
-  (`Orbel\Domain`): the client reads a `409`. `Application/`, `Domain/` and the façade never use HTTP, and `orbel check`
-  refuses it there: a use case takes an array or typed values, never `Input`.
-- No ceremony: one model per table, no interface with a single class, no aggregate, event or mapper before a real need.
-- Services are autowired by the container: no provider, no factory.
-- A service every action uses (the repository) goes in the constructor; one used by a single action (the logger,
-  the cache) is a parameter of that action.
-- A domain uses another only through its façade, received through the constructor of its service, and the model it
-  returns. Each domain is a module listed in `orbel.modules` of `phpstan.neon.dist` with the modules it may use;
-  PHPStan refuses any other use, and code right in `App\`. A module that the map does not list may use no other
-  module: list every domain. The rule of the layers checks every domain, listed or not.
-- `routes/api.php` lists the domains that each version serves, one line each (`Users::routes(...)`), under `/v{n}`. A
-  domain declares its endpoints in its `Interface/` layer (`UserRoutes`), and its façade gives them. `make:resource` and
-  `make:api` write both. The rules of a route are a constant of its controller, such as `UserController::STORE`, so that
-  the function stays within the limits.
-  Each routes, config and seed file returns a function: `return static function (Router $router): void { ... };`,
-  `return static fn(Env $env): array => [...];`, `return static function (Seeder $seed): void { ... };`.
-- To start fast, `$router->resource('products', $rules)` declares a whole resource in one line; eject it into a
-  domain once it needs logic.
-- Log by asking for `LoggerInterface $log` in the action: `$log->info('User {id} created', ['id' => $user->id])`.
-  Lines go to the standard error (`orbel logs -f api`); every `500` is logged by itself. For an error you catch, give
-  it whole: `$log->warning('Mail not sent', ['exception' => $error])`. Never log a password, a token or a whole input.
-- Tests: every test is in `tests/Feature/`, a file per domain (`UsersTest.php`), one HTTP test per endpoint,
-  extending `Tests\TestCase`: `$this->get(...)->assertOk()`.
+`routes/api.php` declares the whole API: its middlewares, a line for each version with its domains,
+`->version(1, UserRoutes::all())`, and its seeds. `database/migrations/` holds the tables, one `.sql` file per change, and
+`database/seeds/` the fake rows of `orbel db seed`. Write in `src/` (namespace `App\`), never in `vendor/`.
 
-## How to add an endpoint
+Each domain is a flat folder, plural, `src/Users/`, with a file per role named after the singular model:
 
-1. Declare it in the routes of its domain (`UserRoutes`) with `->summary()` and, for any input, `->rules()` with a
-   constant of the controller.
-2. Add a typed controller method: path parameters by name (`int $id`), `Input $input` for the validated body.
-   It calls one method of the service (`UserService`), which holds the use case, with `$input->all()` or typed values.
-3. Return a resource (`UserResource::make($user)`, `::collection($page)`): `201` with `Location` for a `POST`,
-   `200` otherwise. Return nothing (`void`) for 204.
-4. An unknown id answers 404 by itself (`get`, `update`, `delete`), a refusal of the domain 409. For another status,
-   the model throws a refusal that it names, `NotTheOwner extends RefusedException`, and the controller catches it to
-   throw `new HttpException(403, $error->getMessage())`. All render as RFC 9457 problem details.
-5. Add a test in `tests/Feature/`, then run `orbel check`.
-
-## Protecting routes
-
-The users routes are an example open to anyone. A route that changes data in an API put online takes
-`->middleware(RequireSession::class)` (`Orbel\Session\RequireSession`): it answers 401 without a valid session
-token. Its test then signs in first, with `Sessions::start()`. `bootstrap/app.php` limits each client to
-`THROTTLE_REQUESTS` requests a minute.
-
-## Models and names
-
-A domain is a plural folder in `src/` and every file in it is named after the singular model:
-
-| Element | Name | Example |
+| File | Holds | Never uses |
 | --- | --- | --- |
-| Folder | Plural, PascalCase | `src/Users/` |
-| Façade | Plural, at the root | `Users` |
-| Model | Singular, in `Domain/` | `User` |
-| Service | Model + `Service`, in `Application/` | `UserService` |
-| Repository | Model + `Repository`, in `Infrastructure/` | `UserRepository` |
-| Resource | Model + `Resource`, in `Interface/` | `UserResource` |
-| Controller | Model + `Controller`, in `Interface/` | `UserController` |
-| Routes | Model + `Routes`, in `Interface/` | `UserRoutes` |
-| Controller actions | `index`, `show`, `store`, `update`, `destroy` | `UserController::show` |
-| Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
-| Route | Plural, kebab-case | `/v1/users/{id}` |
+| `UserRoutes.php` | `all()`: the list of its endpoints | The storage |
+| `UserController.php` | What answers each route: `list`, `show`, `create`, `update`, `delete`, then its own verbs, such as `deactivate` | The storage, the routes |
+| `CreateParams.php`, `UpdateParams.php`, `ListParams.php` | What a client sends, with its rules | HTTP, the storage, any other role |
+| `UserResponse.php` | The public JSON | HTTP, the storage, the params, the service |
+| `UserService.php` | The use cases on its table: `list`, `find`, `create`, `update`, `delete`, then its own | HTTP, the response |
+| `User.php` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
-- A model is a `#[Model] final readonly` class with public properties and no constructor (the hydrator fills them),
-  the rules of the business, and no logic about storage or JSON.
-- A repository extends `Orbel\Data\Repository` and names its model: `protected string $model = User::class;`.
-  The container injects it and gives `paginate`, `get`, `find`, `first`, `findMany`, `create`, `update` and
-  `delete`; `get`, `update` and `delete` throw a `NotFoundException` when the id does not exist, a 404 for the client,
-  and `find` returns `null`.
-- A service is a `final readonly` class that receives the repository and names its use cases: `list`, `find`,
-  `create`, `change`, `delete`, then the domain's own (`publish`, `archive`). No other class reaches the repository.
-- A façade is a `final readonly` class that receives the service and offers what the other modules need, no more, and
-  gives the routes of the domain to `routes/api.php`.
-- A list filters and sorts with the rules of its route (`'name' => 'string', 'sort' => 'in:id,-id'`) and
-  `$this->repository->paginate($page, $query)` in the service.
-- Related models have no relation to declare: `paginate($page, ['user_id' => $user_id])` for the posts of a user,
-  `get($post->user_id)` for its author, `findMany($ids)` for the authors of a page in one read, never a query per row.
-- Files: `'photo' => 'required|image|max:2048'` (KB), then the controller gives `$input->file('photo')` to the
-  service, and a class of `Infrastructure/` keeps it: `$this->storage->upload($photo, 'avatars')`.
-- Controllers return a resource (`UserResource`), never the model: the resource is the public JSON contract of
-  the API, so a model can change without breaking clients. It hides internal fields and adds computed ones.
+- Another domain is reached through its service, with its params, and its model, never through its table. A seed does the
+  same. `orbel check` refuses the rest.
+- Each domain is a module of `orbel.modules` in `phpstan.neon.dist`, with those it may use: list it there once there are
+  several.
+- A domain may add a class for a role of its own, such as the client of another API: `src/Orders/Payments.php`. It holds
+  no folder. Nothing is written in advance: no empty class, second model, interface with a single class or event.
+- The container gives a constructor what its types ask for: no provider, no factory. What a single method of a controller
+  uses, such as the log, is a parameter of that method.
+
+Every test is in `tests/Feature/`, a file per domain, `UsersTest.php`, with one for the API itself, `ApiTest.php`. A test
+extends `Orbel\Testing\TestCase` and calls the API as a client does: `$this->get('/v1/users')->assertOk()`.
+
+## Code
+
+- A route is a value of the list of `UserRoutes`:
+  `Route::get('/users/{id:int}', [UserController::class, 'show'])->summary('Show a user')`. `{id:int}` is an integer,
+  `{key:uuid}` a UUID and `{slug}` a text. `Route::group('/admin')->requireSession()->routes([...])` shares what several
+  routes have in common.
+- A method of a controller asks for what it reads by its type: `int $id` for the path, a class of params, `PageRequest`,
+  `Precondition`, `Session`, or a service. It calls one method of the service and returns the response.
+- `UserResponse` is the public JSON contract, never the model: only the fields it declares are sent. `new Created(...)`
+  answers 201 and the location, `void` 204, and a page its `meta`; `->returns(UserResponse::class)` documents what a page or
+  a creation holds.
+- An unknown id answers 404 and a taken `#[Unique]` value 422 by themselves. A business rule throws
+  `new RefusedException('The user is already deactivated.')`, of `Orbel\Domain`: 409. A controller may throw
+  `new HttpException(403, '...')` for a refusal of HTTP. All render as problem details (RFC 9457).
+- A method that changes a resource gives `$condition->on(UserResponse::of(...))` to the service, which gives it to the table:
+  a client that read another version gets 412.
+- The input is a class that extends `Params`: its typed properties are the fields, its attributes the rules
+  (`#[Email]`, `#[Min(1), Max(80)]`).
+- A model is a `#[Model] final readonly` class with its `id`, public properties and no constructor.
+  `$tables->of(User::class)` reads and writes the table `users`. `change($id, $rule)` reads, decides and writes in one
+  step: use it whenever a change depends on what is stored.
+- A new field needs a migration: `orbel make migration add_age_to_users`, then `orbel migrate`. Never change an applied one.
+- `->requireSession()` protects a route: 401 without the token of `$sessions->start([...])`. The routes of the users are an
+  example open to anyone. `->mcp()` lets an AI agent call a route through `POST /mcp`.
+- `$this->uploads->store($params->photo, 'photos')` keeps a file that a client sent, and gives the path to save. Its name is
+  random.
+- Log with `LoggerInterface`: `$log->info('User {id} created', ['id' => $user->id])`. For an error you catch, give it
+  whole: `$log->warning('Mail not sent', ['exception' => $error])`. Every `500` is logged by itself. Never log a password, a
+  token or a whole input.
+- JSON fields in `snake_case`, routes in plural `kebab-case`.
+- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible. A class of params that another
+  extends is not `final`.
+- No static mutable state, no `$GLOBALS`: a FrankenPHP worker serves many requests per process. No tool checks it: review.
+- Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
+  `manager`, `util(s)`, `misc`, `stuff`, `thing`, `foo`, `bar` or `baz` is refused.
+- Comments and PHPDoc say what the code cannot: a reason, a unit, a contract. No comment that repeats the code, no
+  commented-out code, no dead code, no abstraction without a second use.
+- Big O: paginate every list; never query inside a loop, `findMany($ids)` reads many rows at once.
+- A pull request holds exactly one commit, following Conventional Commits.
 
 ## Skills
 
@@ -141,35 +119,21 @@ Step-by-step recipes live in `.ai/skills/{name}/SKILL.md`. Read the one that mat
 
 | Skill | When |
 | --- | --- |
-| `orbel-domain` | Create a business domain: its façade and its four layers |
+| `orbel-domain` | Create a business domain |
 | `orbel-endpoint` | Add or change an endpoint |
-| `orbel-validation` | Define what an endpoint accepts, 422 errors |
-| `orbel-response` | Shape what an endpoint returns: resource, status codes, errors |
+| `orbel-validation` | Define what an endpoint accepts, 422 errors, files |
+| `orbel-response` | Shape what an endpoint returns: public JSON, status codes, errors |
 | `orbel-versioning` | Release a new API version or deprecate one |
-| `orbel-testing` | Write or fix HTTP tests |
-| `orbel-data` | Declare a resource, store rows in JSON or SQL, write migrations and seeds |
-| `orbel-sessions` | Log users in and protect endpoints |
-| `orbel-middleware` | CORS, rate limiting, cache, or a custom middleware |
-| `orbel-mcp` | Expose endpoints as MCP tools on `/mcp` for AI agents |
+| `orbel-testing` | Write or fix the tests |
+| `orbel-data` | Store rows, write business rules, migrations, queries and seeds |
+| `orbel-sessions` | Sign clients in and protect routes |
+| `orbel-middleware` | CORS, rate limit, cache, or a middleware of your own |
+| `orbel-mcp` | Use the server of the project, or expose routes as MCP tools |
 
-`orbel ai:install` copies them to `.claude/skills` and `.agents/skills`, where AI coding agents look for
+`orbel ai install` copies them to `.claude/skills` and `.agents/skills`, where AI coding agents look for
 skills. Run it again after you change a skill in `.ai/skills`: it replaces the copies.
 
 This file stays the source of the rules: a skill shows how to apply them.
-
-## Rules
-
-- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
-- A blank line before every `if`, loop, `try`, `return` and `throw` that follows another instruction (PHP-CS-Fixer fixes it).
-- No static mutable state, no `$GLOBALS`: the API runs in FrankenPHP worker mode and serves many requests per process.
-  No tool checks this rule nor `final` classes: review them.
-- JSON fields in `snake_case`, routes in plural `kebab-case`.
-- Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
-  `manager`, `util(s)`, `misc`, `stuff`, `thing`, `foo`, `bar` or `baz` is refused.
-- Comments and PHPDoc say what the code cannot: a reason, a unit, a contract. No comment that repeats the code, no
-  commented-out code, no dead code, no abstraction without a second use.
-- A list endpoint never runs a query per row (`findMany($ids)`); state the time complexity of a loop over rows.
-- A pull request holds exactly one commit, following Conventional Commits: squash before pushing for review.
 
 ## Limits
 
@@ -178,11 +142,11 @@ PHPStan checks them on every analysed file, tests included, with the rules of `o
 
 | Measure | Limit |
 | --- | --- |
-| Cyclomatic complexity of a function | 3 |
-| Statements in a function | 8 |
+| Cyclomatic complexity of a function | 5 |
+| Statements in a function | 12 |
 | Lines of a function | 20 |
-| Nesting of blocks | 1 |
-| Parameters of a constructor / of another function | 2 / 4 |
+| Nesting of blocks | 2 |
+| Parameters of a function or a constructor | 3 |
 | Lines of a file / characters of a line | 300 / 120 |
 
 - Complexity: 1, plus 1 for each `if`, `elseif`, loop, `case` and `match` arm other than the default, `catch`,
@@ -200,7 +164,7 @@ PHPStan checks them on every analysed file, tests included, with the rules of `o
   `CodeCoverageIgnore`, `CoversNothing`, `DoesNotPerformAssertions` and `Requires…`;
 - PHPStan settings with a level other than `max`, an ignored error or a baseline, an `excludePaths`, no strict or
   Orbel rules, or `src/` or `tests/` left out of `paths`;
-- an `<exclude>` in `phpunit.xml(.dist)`, a path left out of PHP-CS-Fixer, an ignored advisory of `composer audit`.
+- a path left out of PHP-CS-Fixer, an ignored advisory of `composer audit`.
 
 These need a human or AI review, as no tool sees them: never loosen a test or an assertion to make it pass, never
 mock a real behaviour to hide a failure, never raise a limit, never remove a folder from the analysed `paths`,

@@ -1,72 +1,59 @@
 ---
 name: orbel-response
-description: Shape what an Orbel endpoint returns (JSON resource, status codes, RFC 9457 errors). Use when writing a controller return value, a resource, or an error.
+description: Shape what an endpoint of an Orbel API returns (public JSON, status codes, RFC 9457 errors). Use when writing the return value of a controller, a response or an error.
 ---
 
 # Shape a response
 
-## Success
-
-| Controller returns | Response |
+| Return | Answer |
 | --- | --- |
-| A resource, such as `UserResource::make($user)` | 200, `{"data": {...}}`; 201 with `Location` for a `POST` |
-| `UserResource::collection($this->service->list($page, $input->all()))` | 200, `{"data": [...], "meta": {...}}` |
-| Nothing (return type `void`) | 204, empty body |
+| `ProductResponse::of($product)` | `200` with `{"data": {...}}` |
+| `$this->service->list($page, $params)->map(ProductResponse::of(...))` | `200` with `data` and `meta` |
+| `new Created(ProductResponse::of($product))` | `201` with `Location` |
+| Nothing, `void` | `204` |
 
-A controller never returns a model: the resource is the public contract, so the model can change without
-breaking clients.
+A page and a creation say what they hold on their route: `->returns(ProductResponse::class)`.
 
-## Resource
-
-One resource per model, named after it. It picks the public fields, in `snake_case`, hides internal ones and
-adds computed ones.
+`ProductResponse` is the public JSON, never the model: it declares each public field, filled from the field of the model
+with the same name. A stored field that it does not declare is never sent, so the model can change without breaking the
+clients. A field that the model does not have is computed in `of()`:
 
 ```php
 /**
- * @extends Resource<User>
+ * @extends Response<Product>
  */
-final class UserResource extends Resource
+final class ProductResponse extends Response
 {
+    public int $id;
+
+    public string $name;
+
+    public bool $is_free;
+
     #[Override]
-    public function toArray(): array
+    public static function of(object $model): static
     {
-        return [
-            'id' => $this->id,
-            'email' => $this->email,
-            'display_name' => $this->name,
-        ];
+        $response = parent::of($model);
+        $response->is_free = $model->price === 0.0;
+
+        return $response;
     }
 }
 ```
 
-`$this->email` reads the field of the model; `$this->model` is the model itself. No constructor to write.
+A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give
+`$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, then to `update` or `delete` of
+the table: `412` when `If-Match` names another version.
 
-## Errors
+# Errors
 
-A missing record needs no code: the repository's `get($id)`, `update()` and `delete()`, behind the service's
-`find($id)`, `change()` and `delete()`, answer 404 with
-`User 7 does not exist.`. A business rule refuses in the model with an error of the domain, whose sentence the client
-reads in a 409:
+| Refusal | Answer |
+| --- | --- |
+| An unknown id, a taken unique value | `404`, `422`, by the table itself |
+| A wrong input | `422`, by its params: never build it by hand |
+| `throw new RefusedException('Already published.')`, in the model or the service | `409` |
+| `throw new NotFoundException('...')`, in the model or the service | `404` |
+| `throw new HttpException(403, '...')`, in a controller or a middleware | The status, for a refusal of HTTP |
 
-```php
-throw new RefusedException('The order is already shipped.'); // Orbel\Domain\RefusedException
-```
-
-For another status, name the refusal in `Domain/`, `final class NotTheOwner extends RefusedException {}`: the model
-throws it, and the controller, the only one to throw an `Orbel\Http\HttpException`, catches it. Without this `catch` the
-client reads a 409:
-
-```php
-try {
-    return OrderResource::make($this->service->cancel($id));
-} catch (NotTheOwner $error) {
-    throw new HttpException(403, $error->getMessage());
-}
-```
-
-Every error is rendered as `application/problem+json` (RFC 9457). Validation errors (422) come from the route rules:
-never build them by hand. An uncaught exception gives 500, with the trace only when `APP_DEBUG=true`.
-
-## Done when
-
-`orbel check` passes.
+`RefusedException` and `NotFoundException` come from `Orbel\Domain` and know no HTTP. Every error is a problem document
+(RFC 9457). Any other one answers `500`, is logged, and shows its cause only when `APP_DEBUG=true`.

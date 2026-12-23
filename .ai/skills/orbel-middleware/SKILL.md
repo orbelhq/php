@@ -1,59 +1,44 @@
 ---
 name: orbel-middleware
-description: Add behaviour around the requests of an Orbel API (CORS, rate limiting, cache, a custom PSR-15 middleware). Use when a browser app calls the API, when limiting clients, caching a result, or writing a middleware.
+description: Add behaviour around the requests of an Orbel API (CORS, rate limit, cache, a PSR-15 middleware of your own). Use when a browser app calls the API, when limiting clients, caching a result or writing a middleware.
 ---
 
-# Middleware and cache
-
-## Where to register
+# Middlewares
 
 | Scope | Where |
 | --- | --- |
-| One route | `->middleware(Throttle::class)` in the routes of its domain |
-| Every route | `$app->middleware(...)` in `bootstrap/app.php` |
+| Every route | `$app->use(...)` in `routes/api.php`, the first one outermost |
+| Some routes | `Route::group('/admin')->use(...)->routes([...])`, in the routes of the domain |
+| One route | `->use(...)` on the route |
 
-Global middleware run before the route is matched and see every response, errors included.
+- Rate limit: `->throttle(requests: 60, seconds: 60)` in `routes/api.php` answers `429` with `Retry-After`. Behind a proxy,
+  `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
+- Browsers of other origins: `->use(new Cors(['https://app.example.com']))`, before the others. An app that signs in with
+  the session cookie also needs `credentials: true`.
 
-## CORS
+## Write one
 
-A browser app on another origin needs `Orbel\Cors\Cors`, registered first:
-`$app->middleware(new Cors(['https://app.example.com']));` (no argument for any origin). When that app signs
-in with the session cookie, add `credentials: true` and list its origins: `*` never sends the cookie.
+It is a PSR-15 class, `src/Http/RequireClient.php`. It throws an `HttpException` to refuse:
 
-## Rate limiting
+```php
+final readonly class RequireClient implements MiddlewareInterface
+{
+    #[Override]
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        return $request->hasHeader('X-Client')
+            ? $handler->handle($request)
+            : throw new HttpException(403, 'Name your client in X-Client.');
+    }
+}
+```
 
-`Orbel\Throttle\Throttle` allows 60 requests per minute per IP by default, then answers `429` with
-`Retry-After`. Other limits, with `Orbel\Cache\Counter`:
-`new Throttle($services->make(Counter::class), $services->make(TrustedProxies::class))->allowing(120, 60)`
-(120 requests every 60 seconds), with `$services = $app->container`. `TrustedProxies` makes it count the client
-behind a proxy of `TRUSTED_PROXIES`, not the proxy.
+Its class name is enough, `->use(RequireClient::class)`: the container builds it. To hand an object to the controller, add
+it to the request under its class, `$request->withAttribute(Client::class, $client)`: the controller takes it by its type.
+A domain that names it in its routes lists `App\Http` in `orbel.modules` of `phpstan.neon.dist`. Keep nothing between two
+requests in a middleware. A test covers the refused and the accepted request, then `orbel check`.
 
 ## Cache
 
-Ask for `Orbel\Cache\Cache` in a constructor and keep an expensive result for some seconds:
-
-```php
-$totals = $this->cache->remember('stats.totals', 300, fn (): array => $this->db->select('SELECT ...'));
-
-return is_array($totals) ? $totals : [];
-```
-
-The cache returns `mixed`: check the type before using it.
-
-`orbel cache:clear` empties it. Sessions and rate limits live there too. Expired entries leave the disk on their
-own: the FrankenPHP worker prunes them every 15 minutes, and under another server `orbel cache:prune` does it from
-cron.
-
-## Write a middleware
-
-```bash
-orbel make:middleware RequireAdmin   # src/Http/RequireAdmin.php
-```
-
-It implements PSR-15 `process()`: throw `HttpException(403, '...')` to refuse, or call `$handler->handle()`.
-To hand an object to the controller, add it as a request attribute named after its class: the controller
-receives it by type. Keep no state between requests in a middleware.
-
-## Done when
-
-A test covers the refused and the accepted request, and `orbel check` passes.
+Ask for `Orbel\Cache\Cache` in a constructor. `$this->cache->remember('stats.total', 300, $this->count(...))` gives the
+value of the key, or that of `count()`, then kept for 300 seconds. `orbel cache clear` empties it, the sessions included.

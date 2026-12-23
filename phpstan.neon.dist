@@ -6,8 +6,6 @@ parameters:
     level: max
     checkMissingOverrideMethodAttribute: true
     paths:
-        - bootstrap
-        - config
         - database
         - public
         - routes
