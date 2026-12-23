@@ -13,7 +13,7 @@ The service of a domain opens its table: `$tables->of(Product::class)`, the tabl
 | `find($id)`, `findMany($ids)`, `first(['code' => $code])` | One row, or many at once, by id |
 | `create($values)` | Adds a row, and gives it with its id |
 | `update($id, $values, $check)`, `delete($id, $check)` | Changes or removes a row, once `$check` accepts it |
-| `change($id, $rule)` | Reads, decides and writes in one step |
+| `change($id, $rule, $check)` | Reads, decides and writes in one step, once `$check`, optional, accepts the row |
 
 The values are the params of the request, or an array: `[...$params, 'active' => true]`.
 
@@ -32,8 +32,8 @@ public function deactivated(): array
 }
 ```
 
-The service calls `$this->table->change($id, static fn(User $user): array => $user->deactivated())`: of two requests at
-once, the second gets what the first stored.
+The service calls `$this->table->change($id, static fn(User $user): array => $user->deactivated(), $check)`: of two
+requests at once, the second gets what the first stored. `$check`, optional, is that of `If-Match`: it runs first.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
 `mysql://user:password@host:3306/name`. Capsule starts the server in Docker and writes it: `composer require --dev

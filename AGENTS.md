@@ -143,8 +143,7 @@ database.
   whole: `$log->warning('Mail not sent', ['exception' => $error])`. Every `500` is logged by itself. Never log a
   password, a token or a whole input.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
-- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible. A class of params that another
-  extends is not `final`.
+- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
 - No static mutable state, no `$GLOBALS`: a FrankenPHP worker serves many requests per process. No tool checks it:
   review.
 - Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
