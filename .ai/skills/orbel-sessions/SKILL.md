@@ -32,7 +32,7 @@ public function signIn(Credentials $params, Sessions $sessions): TokenResponse
 - `$sessions->endAll($account)` ends every session of an account: call it when its password changes, or when it is
   closed.
 - Several machines share the sessions through the database: in `bootstrap/routes.php`,
-  `$app->container->instance(SessionStore::class, new DatabaseSessions($app->container->make(Database::class)))`. The
+  `$app->services([SessionStore::class => static fn(Database $database) => new DatabaseSessions($database)])`. The
   class `DatabaseSessions` gives the migration of its table, and a task of every day calls its `deleteExpired()`.
 - For a browser, set `SESSION_COOKIE=true`, answer the header `Set-Cookie` with `$sessions->cookie($session)`, and
   return `$session->csrf()`: the browser sends it in `X-CSRF-Token` with every request that changes something. Remove

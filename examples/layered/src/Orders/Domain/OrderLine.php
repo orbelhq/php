@@ -12,15 +12,15 @@ final readonly class OrderLine
     /**
      * @throws InvalidOrder
      */
-    public function __construct(public string $sku, public int $quantity, public int $price)
+    public function __construct(public string $product, public int $quantity, public int $unit_price)
     {
-        if ($quantity < 1 || $price < 0) {
+        if ($quantity < 1 || $unit_price < 0) {
             throw new InvalidOrder('A line orders one product or more, at a price that is not below zero.');
         }
     }
 
     public function total(): int
     {
-        return $this->quantity * $this->price;
+        return $this->quantity * $this->unit_price;
     }
 }

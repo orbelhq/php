@@ -70,12 +70,6 @@ final readonly class UserService
      */
     public function deactivate(int $id, ?Closure $check = null): User
     {
-        return $this->table->change($id, static function (User $user) use ($check): array {
-            if ($check !== null) {
-                $check($user);
-            }
-
-            return $user->deactivated();
-        });
+        return $this->table->change($id, static fn(User $user): array => $user->deactivated(), $check);
     }
 }

@@ -9,8 +9,13 @@ use Closure;
 /**
  * Where the orders are kept: a port, which the infrastructure implements.
  */
-interface Orders
+interface OrderRepository
 {
+    /**
+     * An id that no order has: a UUID, which an order has before it is stored.
+     */
+    public function nextId(): string;
+
     /**
      * @throws OrderNotFound
      */

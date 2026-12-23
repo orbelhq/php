@@ -9,10 +9,11 @@ description: Shape what an endpoint of an Orbel API returns (public JSON, status
 | --- | --- |
 | `ProductResponse::of($product)` | `200` with `{"data": {...}}` |
 | `$this->service->list($page, $params)->map(ProductResponse::of(...))` | `200` with `data` and `meta` |
-| `new Created(ProductResponse::of($product))` | `201` with `Location` |
+| `new Created(ProductResponse::of($product))` | `201` with `Location`; `location: '/v1/...'` when it is not under the path of the request |
+| `new Accepted(ProductResponse::of($product), location: '/v1/...')` | `202`, for a work that ends later |
 | Nothing, `void` | `204` |
 
-A page and a creation say what they hold on their route: `->returns(ProductResponse::class)`.
+A page, a creation and an `Accepted` say what they hold on their route: `->returns(ProductResponse::class)`.
 
 `ProductResponse` is the public JSON, never the model: it declares each public field, filled from the field of the model
 with the same name. A stored field that it does not declare is never sent, so the model can change without breaking the
@@ -45,8 +46,8 @@ A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change
 `$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, then to `update` or `delete`
 of the table: `412` when `If-Match` names another version. A model with a version of its own names it instead,
 `ProductResponse::of($product)->etag($product->version)`, and
-`$condition->version($product->version)` checks it, in the rule given to `$table->change()`: the row is held until the
-write.
+`static fn(Product $product) => $condition->version($product->version)` is then the `$check` of `$table->change($id,
+$rule, $check)`: the row is held until the write.
 
 # Errors
 

@@ -150,8 +150,8 @@ The image of the server runs without the development dependencies and without ro
 docker build --target prod -t my-api .
 ```
 
-`GET /health` answers while the API runs, and `GET /ready` answers `503` while its database is down, for a load
-balancer.
+`GET /health` answers while the API runs, and `GET /ready` answers `503` while its database, or what
+`->checks()` calls, is down, for a load balancer.
 
 ## Documentation
 
@@ -161,7 +161,7 @@ each task, and the [README of the core](https://github.com/orbelhq/php-framework
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.0. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+^3.3. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
 and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing

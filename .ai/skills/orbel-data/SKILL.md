@@ -13,7 +13,7 @@ The service of a domain opens its table: `$tables->of(Product::class)`, the tabl
 | `find($id)`, `findMany($ids)`, `first(['code' => $code])` | One row, or many at once, by id |
 | `create($values)` | Adds a row, and gives it with its id |
 | `update($id, $values, $check)`, `delete($id, $check)` | Changes or removes a row, once `$check` accepts it |
-| `change($id, $rule)` | Reads, decides and writes in one step |
+| `change($id, $rule, $check)` | Reads, decides and writes in one step, once `$check`, optional, accepts the row |
 
 The values are the params of the request, or an array: `[...$params, 'active' => true]`.
 
@@ -32,8 +32,8 @@ public function deactivated(): array
 }
 ```
 
-The service calls `$this->table->change($id, static fn(User $user): array => $user->deactivated())`: of two requests at
-once, the second gets what the first stored.
+The service calls `$this->table->change($id, static fn(User $user): array => $user->deactivated(), $check)`: of two
+requests at once, the second gets what the first stored. `$check`, optional, is that of `If-Match`: it runs first.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
 `mysql://user:password@host:3306/name`. Capsule starts the server in Docker and writes it: `composer require --dev
@@ -47,7 +47,7 @@ orbel migrate                          # applies the new files, in order
 orbel migrate status                   # applied or pending
 ```
 
-Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the domain gives, and a
+Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the repository gives, and a
 `UNIQUE` constraint for each `#[Unique]` field of the model. An applied migration is never edited: add one.
 
 ## Queries
@@ -61,6 +61,6 @@ writes of several tables. Paginate every list; never query inside a loop: `findM
 
 `database/seeds/<table>.php` returns a function that creates fake rows through the service, and `bootstrap/routes.php`
 names it: `->seeds('users', 'products')`. [The one of the
-users](https://github.com/orbelhq/php/blob/main/examples/flat/database/seeds/users.php) is an example. `Fake` gives
+users](https://github.com/orbelhq/php/blob/3.x/examples/flat/database/seeds/users.php) is an example. `Fake` gives
 `name()`, `email()`, `word()`, `sentence(6)`, `number(1, 100)`, `boolean()`, `date()` and `pick(['draft',
 'published'])`. `orbel db seed` runs them.
