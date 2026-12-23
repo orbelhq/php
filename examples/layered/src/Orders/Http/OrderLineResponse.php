@@ -14,9 +14,9 @@ use Orbel\Http\Response;
  */
 final class OrderLineResponse extends Response
 {
-    public string $sku;
+    public string $product;
 
     public int $quantity;
 
-    public int $price;
+    public int $unit_price;
 }

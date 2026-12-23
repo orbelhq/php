@@ -5,6 +5,54 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the skeleton follows `orbel/framework` 4.0. `examples/layered` and the skills set a service with
+  `$app->services()`, no longer through the container.
+
+## [3.3.0] - 2026-12-23
+
+### Changed
+
+- A new project requires `orbel/framework` 3.3.
+- `AGENTS.md` and the skills teach two `final` classes of params, as `orbel make resource` of the core 3.3 writes them.
+- `examples/flat`: `UserService::deactivate()` gives its check to `Table::change()`.
+
+## [3.2.0] - 2026-12-23
+
+### Changed
+
+- `examples/layered`: `Order` holds its `status` and its `version` itself. `Revision`, a class made for the limit of
+  three parameters, is gone.
+- A new project requires `orbel/framework` 3.2. `AGENTS.md` says what its limits no longer count.
+- `examples/layered`: an order receives its id, which `OrderRepository::nextId()` gives. The pure domain draws nothing
+  at random.
+- `examples/flat`: `CreateUserParams` and `UpdateUserParams` are two `final` classes. What a change accepts no longer
+  follows from what a creation asks for.
+
+## [3.1.0] - 2026-12-23
+
+With `orbel/framework` 3.1. Its UPGRADE.md says what is stricter for a project that exists.
+
+### Added
+
+- `ACCESS_LOG_LEVEL` in `.env.example`: the level of the line that each request writes in the log.
+- `AGENTS.md` and the skills teach what the core 3.1 brought: `->cache()`, `Accepted`, `->checks()`, and `orbel make
+  migration idempotency`, which writes the table that was copied by hand.
+
+### Changed
+
+- `examples/layered` has the orders of the other languages of Orbel: a customer places, reads, pays or cancels an order,
+  with the use cases `PlaceOrder`, `ShowOrder`, `PayOrder` and `CancelOrder`. The answer of the last two has the new
+  `ETag`.
+- A new project requires `orbel/framework` 3.1.
+- A middleware that needs the storage, a service or a use case goes in the folder of its domain: `AGENTS.md` and the
+  skill say so, as `orbel check` refuses it in `bootstrap/Middleware/`.
+
+### Fixed
+
+- `AGENTS.md` and the skills link the examples of the branch `3.x`, no longer those of the next major version.
+
 ## [3.0.0] - 2026-12-23
 
 With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project: the example is written another way, simpler, and the
@@ -236,7 +284,10 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/orbelhq/php/compare/v3.2.0...v3.3.0
+[3.2.0]: https://github.com/orbelhq/php/compare/v3.1.0...v3.2.0
+[3.1.0]: https://github.com/orbelhq/php/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/orbelhq/php/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/orbelhq/php/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/orbelhq/php/compare/v1.0.0...v2.0.0

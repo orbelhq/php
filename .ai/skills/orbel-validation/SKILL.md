@@ -9,7 +9,7 @@ The input is a class that extends `Params`, beside the controller that names it 
 the fields, their types and their attributes the rules:
 
 ```php
-class CreateUserParams extends Params
+final class CreateUserParams extends Params
 {
     #[Email, Lowercase, Max(254)]
     public string $email;
@@ -36,7 +36,8 @@ runs: `{"errors": {"email": ["The email field must be a valid email address."]}}
 - `#[Min]` and `#[Max]` bound the length of a text, the value of a number, the count of a list and the KB of a file.
   `#[Email]`, `#[Url]` and `#[Uuid]` are the formats. Bound every text and every list.
 - A property without a default value is required. `?string` takes `null`.
-- `#[Partial] final class UpdateUserParams extends CreateUserParams {}`: only the fields sent change.
+- `#[Partial] final class UpdateUserParams extends Params`, with the fields that a change accepts: only those sent
+  change.
 - `#[Lowercase]` stores and compares an email in lowercase: without it, `Ada@Example.com` is another user.
 - A unique value is `#[Unique]` on the field of the model, with a `UNIQUE` constraint in the migration: `422`.
 - That another resource exists is a rule of the service: `$this->venues->find($params->venue_id)` answers `404` when

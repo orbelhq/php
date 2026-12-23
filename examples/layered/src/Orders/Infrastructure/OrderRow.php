@@ -7,7 +7,6 @@ namespace App\Orders\Infrastructure;
 use App\Orders\Domain\Order;
 use App\Orders\Domain\OrderLine;
 use App\Orders\Domain\OrderStatus;
-use App\Orders\Domain\Revision;
 use Orbel\Data\Model;
 
 /**
@@ -18,18 +17,20 @@ final readonly class OrderRow
 {
     public string $id;
 
+    public string $customer;
+
     public OrderStatus $status;
 
     public int $version;
 
-    /** @var list<array{sku: string, quantity: int, price: int}> */
+    /** @var list<array{product: string, quantity: int, unit_price: int}> */
     public array $lines;
 
     public function order(): Order
     {
         $lines = array_map(static fn(array $line): OrderLine => new OrderLine(...$line), $this->lines);
 
-        return new Order($this->id, $lines, new Revision($this->status, $this->version));
+        return new Order($this->id, $this->customer, $lines, $this->status, $this->version);
     }
 
     /**
@@ -39,8 +40,9 @@ final readonly class OrderRow
     {
         return [
             'id' => $order->id,
-            'status' => $order->revision->status,
-            'version' => $order->revision->version,
+            'customer' => $order->customer,
+            'status' => $order->status,
+            'version' => $order->version,
             'lines' => array_map(get_object_vars(...), $order->lines),
         ];
     }

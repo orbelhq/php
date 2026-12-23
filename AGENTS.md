@@ -16,6 +16,7 @@ framework itself never lives here.
 | Write a domain, its table, its routes and its tests | `orbel make resource Product name:string price:number` |
 | Write the domains of an OpenAPI document | `orbel make api openapi.json` |
 | Write and apply migrations | `orbel make migration create_orders`, `orbel migrate`, `orbel migrate status` |
+| Write the table that the routes with `->idempotent()` need | `orbel make migration idempotency` |
 | Fill the tables with fake rows | `orbel db seed` |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Try the routes on a page, with `APP_DEBUG=true` | http://localhost:8000/docs |
@@ -52,9 +53,9 @@ where each one keeps each concept.
 
 | Path | Holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()` |
+| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
 | `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())`, then the seeds |
-| `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some |
+| `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
 | `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed` |
 
 There is no `config/`: a setting that changes with the server is in `.env`, and one of a domain is a `readonly` object
@@ -89,17 +90,17 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | Folder of `src/Orders/` | Holds | Uses |
 | --- | --- | --- |
 | `Domain/` | Entities, values, errors and ports, listed in `orbel.pure` | Itself and the values of PHP |
-| `Application/` | The use cases, a class each: `CreateOrder`, `UpdateOrder` | `Domain` |
+| `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain` |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
 | `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
 | `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |
 
 - `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
   OrderRoutes::all())`.
-- An aggregate has a version: its response names it, `->etag($order->revision->version)`, and the use case checks
+- An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in `$table->change()`. The route says
   `->requirePrecondition()`.
-- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered): read it before
+- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered): read it before
   you write one.
 
 ### Tests
@@ -119,7 +120,7 @@ database.
   `Precondition`, `Session`, or a service. It calls one method of the service and returns the response.
 - `UserResponse` is the public JSON contract, never the model: only the fields it declares are sent. `new
   Created(...)` answers 201 and the location, `void` 204, and a page its `meta`; `->returns(UserResponse::class)`
-  documents what a page or a creation holds.
+  documents what a page, a creation or an `Accepted` holds.
 - An unknown id answers 404 and a taken `#[Unique]` value 422 by themselves. A business rule throws
   `new RefusedException('The user is already deactivated.')`, of `Orbel\Domain`: 409. A controller may throw
   `new HttpException(403, '...')` for a refusal of HTTP. All render as problem details (RFC 9457).
@@ -133,7 +134,7 @@ database.
 - A new field needs a migration: `orbel make migration add_age_to_users`, then `orbel migrate`. Never change an
   applied one.
 - `->idempotent()`, experimental, runs a `POST` once per `Idempotency-Key`: use it where a request sent twice would
-  cost, such as an order. It needs the migration of `idempotency_keys`: skill `orbel-endpoint`.
+  cost, such as an order. `orbel make migration idempotency` writes its table: skill `orbel-endpoint`.
 - `->requireSession()` protects a route: 401 without the token of `$sessions->start($account, [...])`. A new resource is
   open to anyone. `->mcp()` lets an AI agent call a route through `POST /mcp`.
 - `$this->uploads->store($params->photo, 'photos')` keeps a file that a client sent, and gives the path to save, which
@@ -142,8 +143,7 @@ database.
   whole: `$log->warning('Mail not sent', ['exception' => $error])`. Every `500` is logged by itself. Never log a
   password, a token or a whole input.
 - JSON fields in `snake_case`, routes in plural `kebab-case`.
-- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible. A class of params that another
-  extends is not `final`.
+- `declare(strict_types=1)` in every file, `final` classes, `readonly` when possible.
 - No static mutable state, no `$GLOBALS`: a FrankenPHP worker serves many requests per process. No tool checks it:
   review.
 - Names say the business or technical role: a name holding the word `data`, `item(s)`, `temp`, `tmp`, `helper`,
@@ -192,7 +192,11 @@ PHPStan checks them on every analysed file, tests included, with the rules of `o
 - Complexity: 1, plus 1 for each `if`, `elseif`, loop, `case` and `match` arm other than the default, `catch`,
   ternary, `&&`, `||`, `and`, `or`, `??` and `??=`. Nesting: `if`, loops, `switch`, `try` and a closure each open a
   level. A closure counts in its function and is also checked alone.
-- No function is exempt: there is no list of functions that keep higher ceilings.
+- Not counted, as they say what there is and not what to follow: the parameters of a value, which are the public
+  promoted properties of a `readonly` class whose constructor is empty, and the lines of a function that only returns a
+  list of routes and groups, without a closure. Never split a list to fit.
+- A variadic parameter is never read by position, `$place[0]`: it would hide parameters.
+- No other function is exempt: there is no list of functions that keep higher ceilings.
 
 ## Never
 

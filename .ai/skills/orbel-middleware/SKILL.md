@@ -15,6 +15,8 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
   a proxy, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
 - Browsers of other origins: `->use(new Cors(['https://app.example.com']))`, before the others. An app that signs in
   with the session cookie also needs `credentials: true`.
+- What the API needs besides its database: `->checks(static fn(PaymentGateway $payments) => $payments->ping())` in
+  `bootstrap/app.php`. `GET /ready` answers `503` while one throws.
 
 ## Write one
 
@@ -33,6 +35,9 @@ final readonly class RequireClient implements MiddlewareInterface
     }
 }
 ```
+
+`bootstrap/Middleware/` is for what is technical: `orbel check` refuses the storage, a service or a use case there.
+A middleware that needs them goes in the folder of its domain, such as `src/Clients/SignClient.php`.
 
 Its class name is enough, `->use(RequireClient::class)`: the container builds it. To hand an object to the controller,
 add it to the request under its class, `$request->withAttribute(Client::class, $client)`: the controller takes it by

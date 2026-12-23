@@ -7,4 +7,3 @@
 - [ ] `composer check` passes
 - [ ] Tests cover the change
 - [ ] `CHANGELOG.md` updated under `Unreleased`
-- [ ] Breaking change or deprecation documented in `UPGRADE.md`

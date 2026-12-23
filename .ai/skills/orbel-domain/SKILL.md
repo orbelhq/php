@@ -67,22 +67,23 @@ is in an adapter of `Infrastructure`, behind a port of the `Domain`, such as `in
 ## A rich domain, in layers
 
 Use this form when the rules of a domain weigh more than its storage: an aggregate, several refusals, a price to
-compute. [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered) holds the whole of `Orders`.
+compute. [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered) holds the whole of `Orders`.
 Write, in order:
 
-1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`)
-   and the port `interface Orders`. List `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check`
-   then refuses Orbel, SQL, a file or HTTP there.
+1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`) and
+   the port `interface OrderRepository`, whose `nextId()` gives the id that `Order::place($id, ...)` takes. List
+   `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check` then refuses Orbel, SQL, a file or HTTP
+   there.
 2. `Application/`: a class per use case, with one method, `__invoke`. It asks for the port, never for the adapter.
-3. `Infrastructure/`: `SqlOrders implements Orders`, over a table of `OrderRow`. `$table->change($id, $rule)` reads,
-   applies the rule and writes on the row that it holds. The model may say `public string $id`: the table then stores
-   the UUID that the domain gives.
+3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, over a table of `OrderRow`. `$table->change($id,
+   $rule)` reads, applies the rule and writes on the row that it holds. The model may say `public string $id`: the table
+   then stores the UUID that `nextId()` gave.
 4. `Http/`: the routes, the controller, the params and the responses.
-5. `OrderModule::register($app)`: `$app->container->factory(Orders::class, ...)` binds the port, and
-   `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names the
-   problem.
+5. `OrderModule::register($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
+   port, and `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names
+   the problem.
 6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
 
-The version of the aggregate is its `ETag`: `->etag($order->revision->version)`, set by `OrderResponse::of()`. The
+The version of the aggregate is its `ETag`: `->etag($order->version)`, set by `OrderResponse::of()`. The
 controller gives `$condition->version(...)` to the use case, which calls it with the stored version before the change:
 of 20 writes at once with one `If-Match`, one passes and 19 get `412`.
