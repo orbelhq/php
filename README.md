@@ -18,7 +18,7 @@
 This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), an open source
 framework for JSON APIs that are built to run in production. It starts empty: `src/` holds your business domains and
 nothing else. The API already answers `/health` and `/ready`, with its tests and its Docker image, so you can add your
-first domain right away. Two [examples](https://github.com/orbelhq/php/tree/main/examples) show what a domain looks
+first domain right away. Two [examples](https://github.com/orbelhq/php/tree/3.x/examples) show what a domain looks
 like.
 
 ## Getting Started
@@ -87,10 +87,10 @@ write, and why.
 ## Two Forms of a Domain
 
 **Flat, the default.** One folder and a file per role, as `orbel make resource` writes it: a script of transaction,
-short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/main/examples/flat) shows `Users`.
+short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/3.x/examples/flat) shows `Users`.
 
 **In layers**, when the rules of a domain weigh more than its storage:
-[`examples/layered`](https://github.com/orbelhq/php/tree/main/examples/layered) shows `Orders`.
+[`examples/layered`](https://github.com/orbelhq/php/tree/3.x/examples/layered) shows `Orders`.
 
 | Folder | Holds |
 | --- | --- |
@@ -155,15 +155,14 @@ balancer.
 
 ## Documentation
 
-The guide on [orbelhq.com](https://orbelhq.com/php/2.x/installation) covers 2.x. For 3.0, the skills of
-[`.ai/skills/`](.ai/skills) explain each task, and the [README of the
-core](https://github.com/orbelhq/php-framework#readme) lists its features.
+The guide is on [orbelhq.com](https://orbelhq.com/php/3.x/installation). The skills of [`.ai/skills/`](.ai/skills) explain
+each task, and the [README of the core](https://github.com/orbelhq/php-framework#readme) lists its features.
 
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.0. The default branch `2.x` holds the current version, `1.x` the previous one (bug and security fixes) and `main`
-the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/2.x/RELEASES.md).
+^3.0. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing
 
