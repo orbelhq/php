@@ -53,9 +53,9 @@ where each one keeps each concept.
 
 | Path | Holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()` |
+| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
 | `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())`, then the seeds |
-| `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some |
+| `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
 | `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed` |
 
 There is no `config/`: a setting that changes with the server is in `.env`, and one of a domain is a `readonly` object
@@ -100,7 +100,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 - An aggregate has a version: its response names it, `->etag($order->revision->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in `$table->change()`. The route says
   `->requirePrecondition()`.
-- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered): read it before
+- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered): read it before
   you write one.
 
 ### Tests
@@ -120,7 +120,7 @@ database.
   `Precondition`, `Session`, or a service. It calls one method of the service and returns the response.
 - `UserResponse` is the public JSON contract, never the model: only the fields it declares are sent. `new
   Created(...)` answers 201 and the location, `void` 204, and a page its `meta`; `->returns(UserResponse::class)`
-  documents what a page or a creation holds.
+  documents what a page, a creation or an `Accepted` holds.
 - An unknown id answers 404 and a taken `#[Unique]` value 422 by themselves. A business rule throws
   `new RefusedException('The user is already deactivated.')`, of `Orbel\Domain`: 409. A controller may throw
   `new HttpException(403, '...')` for a refusal of HTTP. All render as problem details (RFC 9457).
