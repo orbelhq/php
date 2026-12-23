@@ -21,7 +21,7 @@ final readonly class CancelOrder
     public function __invoke(string $id, Closure $check): Order
     {
         return $this->orders->change($id, static function (Order $order) use ($check): Order {
-            $check($order->revision->version);
+            $check($order->version);
 
             return $order->cancel();
         });

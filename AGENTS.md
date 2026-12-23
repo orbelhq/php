@@ -97,7 +97,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 
 - `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
   OrderRoutes::all())`.
-- An aggregate has a version: its response names it, `->etag($order->revision->version)`, and the use case checks
+- An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in `$table->change()`. The route says
   `->requirePrecondition()`.
 - The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered): read it before
