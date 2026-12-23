@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- The skill `orbel-versioning` names the classes of a second version as `orbel check` takes them, `UserV2Routes`, and no
+  longer an option `description` that a route does not have.
+
 ## [3.0.0-rc.1] - 2026-12-23
 
 With `orbel/framework` 3.0. Read its UPGRADE.md to move a 2.x project: the example is written another way, simpler, and the
