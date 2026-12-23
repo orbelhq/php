@@ -25,11 +25,12 @@ final class OrderRoutes
                 ->idempotent(),
             Route::get('/orders/{id:uuid}', [OrderController::class, 'show'])
                 ->summary('Show an order'),
-            Route::put('/orders/{id:uuid}', [OrderController::class, 'update'])
-                ->summary('Replace the lines of an open order')
+            Route::post('/orders/{id:uuid}/pay', [OrderController::class, 'pay'])
+                ->summary('Pay an order')
                 ->requirePrecondition(),
-            Route::post('/orders/{id:uuid}/confirm', [OrderController::class, 'confirm'])
-                ->summary('Confirm an order'),
+            Route::post('/orders/{id:uuid}/cancel', [OrderController::class, 'cancel'])
+                ->summary('Cancel an order')
+                ->requirePrecondition(),
         ];
     }
 }

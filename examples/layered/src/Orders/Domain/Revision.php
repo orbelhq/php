@@ -9,17 +9,17 @@ namespace App\Orders\Domain;
  */
 final readonly class Revision
 {
-    public function __construct(public OrderStatus $status = OrderStatus::Open, public int $version = 1) {}
+    public function __construct(public OrderStatus $status = OrderStatus::Placed, public int $version = 1) {}
 
     /**
-     * The revision after a change, which only an open order takes.
+     * The revision after a payment or a cancellation, which only an order that has neither takes.
      *
-     * @throws OrderConfirmed
+     * @throws OrderClosed
      */
-    public function next(OrderStatus $status): self
+    public function close(OrderStatus $status): self
     {
-        return $this->status === OrderStatus::Open
+        return $this->status === OrderStatus::Placed
             ? new self($status, $this->version + 1)
-            : throw new OrderConfirmed('The order is confirmed: it no longer changes.');
+            : throw new OrderClosed(sprintf('The order is already %s.', $this->status->value));
     }
 }

@@ -5,52 +5,30 @@ declare(strict_types=1);
 namespace App\Orders\Domain;
 
 /**
- * An order, the aggregate that keeps its rules: it has a line at least, and changes only while it is open.
+ * An order, the aggregate that keeps its rules: it is paid or cancelled, once, and never changes after that.
  */
 final readonly class Order
 {
-    /**
-     * @param list<OrderLine> $lines
-     *
-     * @throws InvalidOrder without a line
-     */
-    public function __construct(public string $id, public array $lines, public Revision $revision)
+    public function __construct(public string $id, public Purchase $purchase, public Revision $revision) {}
+
+    public static function place(Purchase $purchase): self
     {
-        if ($lines === []) {
-            throw new InvalidOrder('An order has a line at least.');
-        }
+        return new self(OrderId::next(), $purchase, new Revision());
     }
 
     /**
-     * @param list<OrderLine> $lines
-     *
-     * @throws InvalidOrder
+     * @throws OrderClosed
      */
-    public static function place(array $lines): self
+    public function pay(): self
     {
-        return new self(OrderId::next(), $lines, new Revision());
+        return new self($this->id, $this->purchase, $this->revision->close(OrderStatus::Paid));
     }
 
     /**
-     * @param list<OrderLine> $lines
-     *
-     * @throws InvalidOrder|OrderConfirmed
+     * @throws OrderClosed
      */
-    public function withLines(array $lines): self
+    public function cancel(): self
     {
-        return new self($this->id, $lines, $this->revision->next(OrderStatus::Open));
-    }
-
-    /**
-     * @throws OrderConfirmed the second time
-     */
-    public function confirmed(): self
-    {
-        return new self($this->id, $this->lines, $this->revision->next(OrderStatus::Confirmed));
-    }
-
-    public function total(): int
-    {
-        return array_sum(array_map(static fn(OrderLine $line): int => $line->total(), $this->lines));
+        return new self($this->id, $this->purchase, $this->revision->close(OrderStatus::Cancelled));
     }
 }

@@ -89,7 +89,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | Folder of `src/Orders/` | Holds | Uses |
 | --- | --- | --- |
 | `Domain/` | Entities, values, errors and ports, listed in `orbel.pure` | Itself and the values of PHP |
-| `Application/` | The use cases, a class each: `CreateOrder`, `UpdateOrder` | `Domain` |
+| `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain` |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
 | `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
 | `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |

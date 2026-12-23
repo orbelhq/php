@@ -9,7 +9,7 @@ use Closure;
 /**
  * Where the orders are kept: a port, which the infrastructure implements.
  */
-interface Orders
+interface OrderRepository
 {
     /**
      * @throws OrderNotFound

@@ -6,6 +6,7 @@ namespace App\Orders\Domain;
 
 enum OrderStatus: string
 {
-    case Open = 'open';
-    case Confirmed = 'confirmed';
+    case Placed = 'placed';
+    case Paid = 'paid';
+    case Cancelled = 'cancelled';
 }

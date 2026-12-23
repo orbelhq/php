@@ -4,41 +4,36 @@ declare(strict_types=1);
 
 namespace App\Orders\Http;
 
-use App\Orders\Application\ConfirmOrder;
-use App\Orders\Application\CreateOrder;
-use App\Orders\Application\UpdateOrder;
-use App\Orders\Domain\Orders;
+use App\Orders\Application\CancelOrder;
+use App\Orders\Application\PayOrder;
+use App\Orders\Application\PlaceOrder;
+use App\Orders\Application\ShowOrder;
 use Orbel\Http\Created;
 use Orbel\Http\Precondition;
 
 /**
- * Answers the routes of the orders. A read that has no rule needs no use case: it goes through the port. `update()` has
- * its three parameters without its use case, which the constructor takes.
+ * Answers the routes of the orders: each method asks for its use case. An order is paid or cancelled when `If-Match`
+ * names the version that is stored.
  */
 final readonly class OrderController
 {
-    public function __construct(private Orders $orders, private UpdateOrder $updateOrder) {}
-
-    public function show(string $id): OrderResponse
+    public function create(PlaceOrderParams $params, PlaceOrder $placeOrder): Created
     {
-        return OrderResponse::of($this->orders->find($id));
+        return new Created(OrderResponse::of($placeOrder($params->purchase())));
     }
 
-    public function create(OrderParams $params, CreateOrder $createOrder): Created
+    public function show(string $id, ShowOrder $showOrder): OrderResponse
     {
-        return new Created(OrderResponse::of($createOrder($params->lines())));
+        return OrderResponse::of($showOrder($id));
     }
 
-    /**
-     * Replaces it, when `If-Match` names the version that is stored.
-     */
-    public function update(string $id, OrderParams $params, Precondition $condition): OrderResponse
+    public function pay(string $id, Precondition $condition, PayOrder $payOrder): OrderResponse
     {
-        return OrderResponse::of(($this->updateOrder)($id, $params->lines(), $condition->version(...)));
+        return OrderResponse::of($payOrder($id, $condition->version(...)));
     }
 
-    public function confirm(string $id, ConfirmOrder $confirmOrder): OrderResponse
+    public function cancel(string $id, Precondition $condition, CancelOrder $cancelOrder): OrderResponse
     {
-        return OrderResponse::of($confirmOrder($id));
+        return OrderResponse::of($cancelOrder($id, $condition->version(...)));
     }
 }

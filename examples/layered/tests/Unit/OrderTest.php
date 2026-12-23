@@ -6,9 +6,11 @@ namespace Tests\Unit;
 
 use App\Orders\Domain\InvalidOrder;
 use App\Orders\Domain\Order;
-use App\Orders\Domain\OrderConfirmed;
+use App\Orders\Domain\OrderClosed;
 use App\Orders\Domain\OrderLine;
 use App\Orders\Domain\OrderStatus;
+use App\Orders\Domain\Purchase;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,36 +18,67 @@ use PHPUnit\Framework\TestCase;
  */
 final class OrderTest extends TestCase
 {
-    public function testAnOrderAddsItsLinesUpAndCountsItsChanges(): void
+    public function testAnOrderCostsTheSumOfItsLines(): void
     {
-        $order = Order::place([new OrderLine('PEN', 3, 200), new OrderLine('INK', 1, 450)]);
-        $changed = $order->withLines([new OrderLine('INK', 2, 450)]);
-
-        self::assertSame([1050, 1], [$order->total(), $order->revision->version]);
-        self::assertSame([900, 2], [$changed->total(), $changed->revision->version]);
-        self::assertSame($order->id, $changed->id);
+        self::assertSame(19100, self::placed()->purchase->total());
     }
 
-    public function testAConfirmedOrderNoLongerChanges(): void
+    public function testAnOrderIsPlacedInItsFirstVersionWithAnIdOfItsOwn(): void
     {
-        $order = Order::place([new OrderLine('PEN', 1, 200)])->confirmed();
-        self::assertSame(OrderStatus::Confirmed, $order->revision->status);
+        $order = self::placed();
 
-        $this->expectException(OrderConfirmed::class);
-        $order->withLines([new OrderLine('PEN', 2, 200)]);
+        self::assertSame([OrderStatus::Placed, 1], [$order->revision->status, $order->revision->version]);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/', $order->id);
+        self::assertNotSame($order->id, self::placed()->id);
+    }
+
+    public function testAnOrderIsPaidOrCancelledInItsNextVersion(): void
+    {
+        $order = self::placed();
+        $paid = $order->pay();
+        $cancelled = $order->cancel();
+
+        self::assertSame([OrderStatus::Paid, 2], [$paid->revision->status, $paid->revision->version]);
+        self::assertSame([OrderStatus::Cancelled, 2], [$cancelled->revision->status, $cancelled->revision->version]);
+        self::assertSame([$order->id, $order->id], [$paid->id, $cancelled->id]);
+    }
+
+    public function testAPaidOrderIsNotCancelled(): void
+    {
+        $order = self::placed()->pay();
+
+        $this->expectExceptionObject(new OrderClosed('The order is already paid.'));
+        $order->cancel();
+    }
+
+    public function testACancelledOrderIsNotPaid(): void
+    {
+        $order = self::placed()->cancel();
+
+        $this->expectExceptionObject(new OrderClosed('The order is already cancelled.'));
+        $order->pay();
     }
 
     public function testAnOrderHasALine(): void
     {
         $this->expectExceptionObject(new InvalidOrder('An order has a line at least.'));
 
-        Order::place([]);
+        new Purchase('Ada', []);
     }
 
-    public function testALineOrdersAProduct(): void
+    #[TestWith([0, 3550])]
+    #[TestWith([1, -1])]
+    public function testALineHasAProductAndAPrice(int $quantity, int $price): void
     {
-        $this->expectException(InvalidOrder::class);
+        $this->expectExceptionObject(
+            new InvalidOrder('A line orders one product or more, at a price that is not below zero.'),
+        );
 
-        new OrderLine('PEN', 0, 200);
+        new OrderLine('Lamp', $quantity, $price);
+    }
+
+    private static function placed(): Order
+    {
+        return Order::place(new Purchase('Ada', [new OrderLine('Lamp', 2, 3550), new OrderLine('Desk', 1, 12000)]));
     }
 }
