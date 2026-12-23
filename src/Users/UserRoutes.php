@@ -9,6 +9,9 @@ use Orbel\Routing\Route;
 
 /**
  * The routes of the users: `routes/api.php` lists them in a version.
+ *
+ * They are an example, open to anyone: before you put the API online, protect those that change something with
+ * `->requireSession()`, or remove them.
  */
 final class UserRoutes
 {
