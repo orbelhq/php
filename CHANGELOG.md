@@ -5,6 +5,10 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- `ACCESS_LOG_LEVEL` in `.env.example`: the level of the line that each request writes in the log.
+
 ### Changed
 
 - `examples/layered` has the orders of the other languages of Orbel: a customer places, reads, pays or cancels an order,

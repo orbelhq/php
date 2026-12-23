@@ -16,6 +16,7 @@ framework itself never lives here.
 | Write a domain, its table, its routes and its tests | `orbel make resource Product name:string price:number` |
 | Write the domains of an OpenAPI document | `orbel make api openapi.json` |
 | Write and apply migrations | `orbel make migration create_orders`, `orbel migrate`, `orbel migrate status` |
+| Write the table that the routes with `->idempotent()` need | `orbel make migration idempotency` |
 | Fill the tables with fake rows | `orbel db seed` |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Try the routes on a page, with `APP_DEBUG=true` | http://localhost:8000/docs |
@@ -133,7 +134,7 @@ database.
 - A new field needs a migration: `orbel make migration add_age_to_users`, then `orbel migrate`. Never change an
   applied one.
 - `->idempotent()`, experimental, runs a `POST` once per `Idempotency-Key`: use it where a request sent twice would
-  cost, such as an order. It needs the migration of `idempotency_keys`: skill `orbel-endpoint`.
+  cost, such as an order. `orbel make migration idempotency` writes its table: skill `orbel-endpoint`.
 - `->requireSession()` protects a route: 401 without the token of `$sessions->start($account, [...])`. A new resource is
   open to anyone. `->mcp()` lets an AI agent call a route through `POST /mcp`.
 - `$this->uploads->store($params->photo, 'photos')` keeps a file that a client sent, and gives the path to save, which

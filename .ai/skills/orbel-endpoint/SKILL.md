@@ -49,9 +49,8 @@ What the method returns is in the skill `orbel-response`.
 - `->idempotent()`, experimental, runs a `POST` or a `PATCH` once, however many times the client sends it with the
   same `Idempotency-Key`: the others get the first answer. `400` without a key, `409` while the first one runs, `422`
   when the key came with another request. The handler runs in a transaction that also keeps the answer, for
-  `IDEMPOTENCY_LIFETIME` seconds: answer no secret, and call no slow service. Its table is a migration, `orbel make
-  migration create_idempotency_keys` ([its
-  SQL](https://github.com/orbelhq/php/blob/main/examples/layered/database/migrations/0002_create_idempotency_keys.sql)).
+  `IDEMPOTENCY_LIFETIME` seconds: answer no secret, and call no slow service. `orbel make
+  migration idempotency`, then `orbel migrate`, create its table: without it, the API does not start.
   A middleware that signs clients in without `requireSession()` puts `new Actor($id)`, of `Orbel\Http`, in the request
   under `Actor::class`: a key then never gives the answer of another client. On a route open to anyone, all the
   clients share the keys: they send random ones, such as UUIDs, and the answer holds nothing private.
