@@ -19,8 +19,10 @@ final class ProductsTest extends TestCase
 }
 ```
 
-- `Orbel\Testing\TestCase` gives each test an API of its own: a database in memory, whose tables the migrations just
-  created, an empty cache and empty uploads. It calls the API without a server: `get`, `post`, `put`, `patch`, `delete`.
+- `Orbel\Testing\TestCase` gives each test an API of its own: tables that the migrations just created, an empty
+  cache and empty uploads. It calls the API without a server: `get`, `post`, `put`, `patch`, `delete`.
+- The database of the tests is in memory with SQLite. On PostgreSQL or MySQL, it is `app_test` beside the `app` of
+  `DATABASE_URL`: create it once, for the same user. Each test erases it.
 - Headers come last: `$this->get('/v1/me', ['Authorization' => 'Bearer ' . $token])`.
 - The assertions chain: `assertOk()`, `assertCreated()`, `assertNoContent()`, `assertNotFound()`, `assertInvalid('price')`,
   `assertStatus(409)`, `assertJson([...])` for the whole body, `assertJsonPath('data.name', 'Lamp')`, `assertHeader()`.
