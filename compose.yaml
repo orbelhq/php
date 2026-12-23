@@ -2,7 +2,6 @@ services:
   api:
     build:
       context: .
-      dockerfile: vendor/orbel/capsule/runtime/Dockerfile
       target: dev
       args:
         PHP_VERSION: ${PHP_VERSION:-8.4}

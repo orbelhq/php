@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Users\UserService;
+use Orbel\Domain\TakenException;
 use Orbel\Testing\TestCase;
 
 final class UsersTest extends TestCase
@@ -65,6 +66,7 @@ final class UsersTest extends TestCase
     {
         $this->post(self::PATH, self::ADA);
 
+        $this->post('/v1/users/1/deactivate', headers: ['If-Match' => '"stale"'])->assertStatus(412);
         $this->post('/v1/users/1/deactivate')->assertOk()->assertJsonPath('data.active', false);
         $this->post('/v1/users/1/deactivate')->assertStatus(409);
     }
@@ -77,6 +79,30 @@ final class UsersTest extends TestCase
         $this->patch('/v1/users/1', ['name' => 'Ada L.'], $read)->assertOk();
         $this->patch('/v1/users/1', ['name' => 'Late'], $read)->assertStatus(412);
         $this->delete('/v1/users/1', $read)->assertStatus(412);
+    }
+
+    public function testAClientMayChooseTheVersionInAHeader(): void
+    {
+        $this->get('/users/42', ['Accept-Version' => '1'])
+            ->assertNotFound()
+            ->assertJsonPath('detail', 'Nothing in users has the id 42.');
+        $this->get('/users')->assertNotFound()->assertJsonPath('detail', 'No route matches "/users".');
+    }
+
+    public function testTheOpenApiDocumentDescribesEveryRoute(): void
+    {
+        $paths = $this->get('/openapi.json')->assertOk()->json()['paths'];
+
+        self::assertIsArray($paths);
+        self::assertSame(['/v1/users', '/v1/users/{id}', '/v1/users/{id}/deactivate'], array_keys($paths));
+    }
+
+    public function testTheSeedsAdd20UsersOnce(): void
+    {
+        self::assertSame(['users' => 20], $this->app()->seed());
+
+        $this->expectException(TakenException::class);
+        $this->app()->seed();
     }
 
     public function testAnotherDomainFindsAUserThroughTheService(): void

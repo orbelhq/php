@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Orders\Http;
+
+use Orbel\Routing\Group;
+use Orbel\Routing\Route;
+
+/**
+ * The routes of the orders. They are an example, open to anyone: protect yours with `->requireSession()`. Without a
+ * session, all the clients share the keys of `Idempotency-Key`: they send random ones, such as UUIDs.
+ */
+final class OrderRoutes
+{
+    /**
+     * @return list<Route|Group>
+     */
+    public static function all(): array
+    {
+        return [
+            Route::post('/orders', [OrderController::class, 'create'])
+                ->summary('Place an order, once per Idempotency-Key')
+                ->returns(OrderResponse::class)
+                ->idempotent(),
+            Route::get('/orders/{id:uuid}', [OrderController::class, 'show'])
+                ->summary('Show an order'),
+            Route::put('/orders/{id:uuid}', [OrderController::class, 'update'])
+                ->summary('Replace the lines of an open order')
+                ->requirePrecondition(),
+            Route::post('/orders/{id:uuid}/confirm', [OrderController::class, 'confirm'])
+                ->summary('Confirm an order'),
+        ];
+    }
+}

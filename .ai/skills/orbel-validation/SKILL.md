@@ -9,7 +9,7 @@ The input is a class that extends `Params`, beside the controller that names it 
 the fields, their types and their attributes the rules:
 
 ```php
-class CreateParams extends Params
+class CreateUserParams extends Params
 {
     #[Email, Lowercase, Max(254)]
     public string $email;
@@ -21,8 +21,8 @@ class CreateParams extends Params
 }
 ```
 
-Only the declared fields reach the controller. A failure answers `422` with every wrong field, before the controller runs:
-`{"errors": {"email": ["The email field must be a valid email address."]}}`.
+Only the declared fields reach the controller. A failure answers `422` with every wrong field, before the controller
+runs: `{"errors": {"email": ["The email field must be a valid email address."]}}`.
 
 | Property | What a client sends |
 | --- | --- |
@@ -36,15 +36,17 @@ Only the declared fields reach the controller. A failure answers `422` with ever
 - `#[Min]` and `#[Max]` bound the length of a text, the value of a number, the count of a list and the KB of a file.
   `#[Email]`, `#[Url]` and `#[Uuid]` are the formats. Bound every text and every list.
 - A property without a default value is required. `?string` takes `null`.
-- `#[Partial] final class UpdateParams extends CreateParams {}`: only the fields sent change.
+- `#[Partial] final class UpdateUserParams extends CreateUserParams {}`: only the fields sent change.
 - `#[Lowercase]` stores and compares an email in lowercase: without it, `Ada@Example.com` is another user.
 - A unique value is `#[Unique]` on the field of the model, with a `UNIQUE` constraint in the migration: `422`.
-- That another resource exists is a rule of the service: `$this->venues->find($params->venue_id)` answers `404` when it does not.
+- That another resource exists is a rule of the service: `$this->venues->find($params->venue_id)` answers `404` when
+  it does not.
 - A rule of your own is an attribute that implements `Orbel\Validation\Rule`.
 
 ## Files
 
-`#[Image, Max(2048)] public UploadedFileInterface $photo;` takes a JPEG, PNG, GIF or WebP, read from its content. The service
-asks for `Orbel\Filesystem\Uploads` in its constructor and keeps it: `$this->uploads->store($params->photo, 'photos')` gives
-the path to save, `uploads/photos/<random>.png`, whose file is in `UPLOAD_PATH`. `locate($path)` gives the file on the disk,
-`null` for a path that `store()` did not give, and `delete($path)` removes it. Never use the name of the client as a path.
+`#[Image, Max(2048)] public UploadedFileInterface $photo;` takes a JPEG, PNG, GIF or WebP, read from its content. The
+service asks for `Orbel\Filesystem\Uploads` in its constructor and keeps it: `$this->uploads->store($params->photo,
+'photos')` gives the path to save, `uploads/photos/<random>.png`, whose file is in `UPLOAD_PATH`. `locate($path)`
+gives the file on the disk, `null` for a path that `store()` did not give, and `delete($path)` removes it. Never use
+the name of the client as a path.

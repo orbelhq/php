@@ -10,7 +10,7 @@ use Orbel\Validation\Params;
 /**
  * How a list of users is filtered and sorted: `?name=Ada&sort=-id`.
  */
-final class ListParams extends Params
+final class ListUsersParams extends Params
 {
     public ?string $name = null;
 

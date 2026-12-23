@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Users;
 
-use Orbel\Domain\Page;
-use Orbel\Domain\PageRequest;
+use Orbel\Data\Page;
+use Orbel\Data\PageRequest;
 use Orbel\Http\Created;
 use Orbel\Http\Precondition;
 
@@ -19,7 +19,7 @@ final readonly class UserController
     /**
      * @return Page<UserResponse>
      */
-    public function list(PageRequest $page, ListParams $params): Page
+    public function list(PageRequest $page, ListUsersParams $params): Page
     {
         return $this->service->list($page, $params)->map(UserResponse::of(...));
     }
@@ -29,7 +29,7 @@ final readonly class UserController
         return UserResponse::of($this->service->find($id));
     }
 
-    public function create(CreateParams $params): Created
+    public function create(CreateUserParams $params): Created
     {
         return new Created(UserResponse::of($this->service->create($params)));
     }
@@ -37,7 +37,7 @@ final readonly class UserController
     /**
      * Changes the fields sent, unless `If-Match` names another version of it.
      */
-    public function update(int $id, UpdateParams $params, Precondition $condition): UserResponse
+    public function update(int $id, UpdateUserParams $params, Precondition $condition): UserResponse
     {
         $check = $condition->on(UserResponse::of(...));
 
@@ -52,8 +52,11 @@ final readonly class UserController
         $this->service->delete($id, $condition->on(UserResponse::of(...)));
     }
 
-    public function deactivate(int $id): UserResponse
+    /**
+     * Deactivates it, unless `If-Match` names another version of it.
+     */
+    public function deactivate(int $id, Precondition $condition): UserResponse
     {
-        return UserResponse::of($this->service->deactivate($id));
+        return UserResponse::of($this->service->deactivate($id, $condition->on(UserResponse::of(...))));
     }
 }

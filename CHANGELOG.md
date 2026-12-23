@@ -10,27 +10,31 @@ same one in every language of Orbel.
 
 ### Added
 
-- `POST /v1/users/{id}/deactivate`: a business rule of the model, refused with `409` the second time.
-- `database/migrations/0001_create_users.sql`, applied by `orbel migrate`: run it before the first request.
+- `bootstrap/`: `app.php` sets what every domain shares, `routes.php` lists the domains of each version.
+- `examples/`, out of a new project: `flat`, the users, and `layered`, the orders, with a pure `Domain`, a port and its SQL
+  adapter, a version as `ETag` and a `POST` that is safe to send twice. The CI runs `orbel check` on both.
+- `Dockerfile`, with the targets `dev` and `prod`.
+- `phpstan.neon.dist` says which settings `orbel check` reads: `orbel.modules` and `orbel.pure`.
 - `APP_VERSION` in `.env.example`, whose settings have the order and the words of the other languages of Orbel.
 
 ### Changed
 
 - `.php-cs-fixer.dist.php` is the style of `orbel/framework`, the one that `orbel check` applies.
 - `.env.example` turns `APP_DEBUG` on, for `/docs`: it only counts when `APP_ENV` is `local`, `development` or `testing`.
-- `orbel db seed` adds 20 users, once.
-- **Breaking:** a domain is a flat folder with a file per role. `src/Users/` holds `UserRoutes`, `UserController`,
-  `CreateParams`, `UpdateParams`, `ListParams`, `UserResponse`, `UserService` and `User`: no façade and no layers.
-- **Breaking:** `routes/api.php` declares the whole API, and replaces `bootstrap/app.php` and `config/`.
+- **Breaking:** a new project is empty: `src/` holds no domain, and the API answers `/health` and `/ready`.
+- **Breaking:** a domain is a flat folder with a file per role, `UserRoutes`, `UserController`, `CreateUserParams`,
+  `UserResponse`, `UserService` and `User`, without a façade; or, when it is rich, the layers `Domain`, `Application`,
+  `Infrastructure` and `Http`.
+- **Breaking:** `bootstrap/` replaces `routes/` and `config/`.
 - **Breaking:** the rows are in SQLite, or in the database of `DATABASE_URL`, no longer in JSON files.
 - The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
 - `AGENTS.md` and the skills are rewritten for this shape.
 - `composer.lock` is no longer ignored by git: commit it, so that every machine and the production install the versions
   that you tested.
-- The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
 
 ### Removed
 
+- `orbel/capsule` from the dependencies of development: the image no longer needs `vendor/`. Add it for a database server.
 - `phpunit.xml.dist` and `tests/TestCase.php`: `orbel check` runs `tests/`, and `Orbel\Testing\TestCase` prepares each test.
 
 ## [2.1.0] - 2026-12-22

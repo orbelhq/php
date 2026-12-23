@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Out of a new project: composer create-project downloads the archive.
+/examples export-ignore

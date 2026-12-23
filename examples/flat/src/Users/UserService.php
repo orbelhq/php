@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Users;
 
 use Closure;
+use Orbel\Data\Page;
+use Orbel\Data\PageRequest;
 use Orbel\Data\Table;
 use Orbel\Data\Tables;
-use Orbel\Domain\Page;
-use Orbel\Domain\PageRequest;
 
 /**
  * Reads and changes the users. Every other domain goes through it.
@@ -27,7 +27,7 @@ final readonly class UserService
     /**
      * @return Page<User>
      */
-    public function list(PageRequest $page, ListParams $params): Page
+    public function list(PageRequest $page, ListUsersParams $params): Page
     {
         return $this->table->paginate($page, $params);
     }
@@ -37,7 +37,7 @@ final readonly class UserService
         return $this->table->find($id);
     }
 
-    public function create(CreateParams $params): User
+    public function create(CreateUserParams $params): User
     {
         return $this->table->create([...$params, 'active' => true]);
     }
@@ -47,7 +47,7 @@ final readonly class UserService
      *
      * @param (Closure(User): void)|null $check
      */
-    public function update(int $id, UpdateParams $params, ?Closure $check = null): User
+    public function update(int $id, UpdateUserParams $params, ?Closure $check = null): User
     {
         return $this->table->update($id, $params, $check);
     }
@@ -63,10 +63,19 @@ final readonly class UserService
     }
 
     /**
-     * Deactivates the user in one step: of two requests at once, the second is refused.
+     * Deactivates the user in one step, once the check accepts what is stored: of two requests at once, the second is
+     * refused.
+     *
+     * @param (Closure(User): void)|null $check
      */
-    public function deactivate(int $id): User
+    public function deactivate(int $id, ?Closure $check = null): User
     {
-        return $this->table->change($id, static fn(User $user): array => $user->deactivated());
+        return $this->table->change($id, static function (User $user) use ($check): array {
+            if ($check !== null) {
+                $check($user);
+            }
+
+            return $user->deactivated();
+        });
     }
 }
