@@ -15,5 +15,5 @@ description: Use the MCP servers of an Orbel API. Use when an agent needs the ro
 `->mcp()` on a route makes it a tool of `POST /mcp` for AI agents: `GET /v1/products` becomes the tool
 `get_v1_products`, whose arguments are the path parameters and the fields of its params. A call goes through the same
 guards, validation and controller as an HTTP request, with the headers of the MCP message. The middlewares of
-`$app->use()` see the path `/mcp`: guard some of the routes with a group. Expose only what an agent should do, and a route
-that changes something only behind a session.
+`$app->use()` see the path `/mcp`: guard some of the routes with a group. Expose only what an agent should do, and a
+route that changes something only behind a session.

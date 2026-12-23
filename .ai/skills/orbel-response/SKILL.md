@@ -42,8 +42,11 @@ final class ProductResponse extends Response
 ```
 
 A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give
-`$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, then to `update` or `delete` of
-the table: `412` when `If-Match` names another version.
+`$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, then to `update` or `delete`
+of the table: `412` when `If-Match` names another version. A model with a version of its own names it instead,
+`ProductResponse::of($product)->etag($product->version)`, and
+`$condition->version($product->version)` checks it, in the rule given to `$table->change()`: the row is held until the
+write.
 
 # Errors
 
@@ -53,6 +56,7 @@ the table: `412` when `If-Match` names another version.
 | A wrong input | `422`, by its params: never build it by hand |
 | `throw new RefusedException('Already published.')`, in the model or the service | `409` |
 | `throw new NotFoundException('...')`, in the model or the service | `404` |
+| An error of a domain that imports nothing of Orbel | What `$app->problems([OrderClosed::class => 409])` says, or a `Problem` with its own `type` and `title` |
 | `throw new HttpException(403, '...')`, in a controller or a middleware | The status, for a refusal of HTTP |
 
 `RefusedException` and `NotFoundException` come from `Orbel\Domain` and know no HTTP. Every error is a problem document

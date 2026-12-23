@@ -16,9 +16,10 @@
 ## About Orbel
 
 This is the starting point of a new API with [Orbel for PHP](https://github.com/orbelhq/php-framework), an open source
-framework for JSON APIs that are built to run in production. Your code is organised by business domain, a flat folder with
-a file per role: the example, `Users`, shows its shape. HTTP tests and a Docker setup come with it, so you can run your API
-and add your own domains right away.
+framework for JSON APIs that are built to run in production. It starts empty: `src/` holds your business domains and
+nothing else. The API already answers `/health` and `/ready`, with its tests and its Docker image, so you can add your
+first domain right away. Two [examples](https://github.com/orbelhq/php/tree/main/examples) show what a domain looks
+like.
 
 ## Getting Started
 
@@ -27,6 +28,7 @@ You need PHP 8.4 or later, 64-bit, with the extension `pdo_sqlite`, Composer, an
 ```bash
 composer create-project orbel/php my-api
 cd my-api
+./orbel make resource Product name:string price:number
 ./orbel migrate
 ./orbel up
 ```
@@ -34,37 +36,38 @@ cd my-api
 Your API answers on http://localhost:8000. Try it:
 
 ```bash
-curl localhost:8000/v1/users -H 'Content-Type: application/json' \
-     -d '{"email": "ada@example.com", "name": "Ada"}'
+curl localhost:8000/v1/products -H 'Content-Type: application/json' \
+     -d '{"name": "Lamp", "price": 49.9}'
 
-curl localhost:8000/v1/users/1
+curl localhost:8000/v1/products/1
 ```
 
 Without Docker, run `./orbel serve`. With the [global `orbel` command](https://github.com/orbelhq/cli), `orbel new
 my-api` creates the same project, and `orbel` takes the place of `./orbel`, as in the rest of this page. With
-`APP_DEBUG=true` in `.env`, http://localhost:8000/docs shows every route in a browser, with a form that sends a request to
-it.
+`APP_DEBUG=true` in `.env`, http://localhost:8000/docs shows every route in a browser, with a form that sends a
+request to it.
 
 ## Project Structure
 
 | Path | What it holds |
 | --- | --- |
-| `routes/api.php` | The whole API: its middlewares, the domains of each version, its seeds |
-| `src/Users/UserRoutes.php` | The endpoints of the users |
-| `src/Users/UserController.php` | What answers each of them |
-| `src/Users/CreateParams.php`, `UpdateParams.php`, `ListParams.php` | What a client may send, validated |
-| `src/Users/UserResponse.php` | The public JSON |
-| `src/Users/UserService.php` | The use cases |
-| `src/Users/User.php` | The model, with its rules |
+| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client |
+| `bootstrap/routes.php` | The domains of each version of the API, a line each, and the seeds |
+| `src/` | Your domains, a folder each. It starts empty |
 | `database/migrations/` | The tables of the database, one `.sql` file per change |
 | `database/seeds/` | The fake rows of `orbel db seed`, a file per table |
-| `tests/Feature/` | The tests that call the API without a server, a file per domain |
+| `tests/Feature/`, `tests/Unit/` | The tests that call the API without a server, and those of the rules of a domain |
+| `storage/` | What the API writes: its SQLite database, its cache, the files of its clients |
 | `public/index.php`, `orbel` | The entry of HTTP, and the command line |
-| `compose.yaml`, `.devcontainer/` | The Docker services, written by Capsule: FrankenPHP in worker mode |
+| `Dockerfile`, `compose.yaml`, `.devcontainer/` | FrankenPHP in worker mode, for development and for a server |
+| `phpstan.neon.dist` | The modules of your code, and the domains that stay pure |
 | `.ai/skills/`, `.mcp.json` | What an AI agent reads to add a domain, a route or a migration, and its server `orbel mcp` |
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents. `composer check`
 verifies the work, as CI does.
+
+There is no `config/` folder. What changes with the server is in `.env`, which is read and checked at the start. What
+does not is code, in `bootstrap/app.php`.
 
 ## Adding a Resource
 
@@ -73,12 +76,32 @@ orbel make resource Product name:string price:number
 orbel migrate
 ```
 
-This writes the domain `src/Products/`, its migration and its tests, and adds `ProductRoutes::all()` to the last version of
-`routes/api.php`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+This writes the domain `src/Products/`, its migration and its tests, and adds `ProductRoutes::all()` to the last
+version of `bootstrap/routes.php`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`,
+`number` or `boolean`.
 
 When the API is designed first, `orbel make api openapi.json` writes the same domain for each `POST /v1/products` of its
 OpenAPI document, with the fields of its JSON body. It leaves the domains that exist alone, and says what it could not
 write, and why.
+
+## Two Forms of a Domain
+
+**Flat, the default.** One folder and a file per role, as `orbel make resource` writes it: a script of transaction,
+short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/main/examples/flat) shows `Users`.
+
+**In layers**, when the rules of a domain weigh more than its storage:
+[`examples/layered`](https://github.com/orbelhq/php/tree/main/examples/layered) shows `Orders`.
+
+| Folder | Holds |
+| --- | --- |
+| `Domain/` | Entities, values, errors and ports. `orbel.pure` in `phpstan.neon.dist` keeps Orbel, SQL and HTTP out of it |
+| `Application/` | The use cases, one class each |
+| `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs |
+| `Http/` | The routes, the controller, the params and the responses |
+| `OrderModule.php` | Binds each port to its adapter, and gives each error of the domain its answer, with `$app->problems()` |
+
+Both live side by side in a project, and `orbel check` holds both. Start flat: a domain moves to layers when it needs
+to.
 
 ## Commands
 
@@ -94,19 +117,19 @@ write, and why.
 | `orbel make migration create_products` | Write the next migration |
 | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` | Start the next version of the API, or announce the end of one |
 | `orbel cache clear` | Empty the cache, the sessions included |
+| `orbel cache prune` | Delete what has expired: run it from cron under PHP-FPM, a FrankenPHP worker does it by itself |
 | `orbel mcp`, `orbel ai install` | Serve the project to an AI agent, or copy the skills where agents read them |
-| `orbel capsule install --with=postgres,redis` | Add PostgreSQL, MySQL or Redis, or change PHP with `--php=8.5` |
 
 Add `--json` to any command for an output that a program reads.
 
 ## The Database
 
-The rows live in SQLite, in `storage/database.sqlite`: there is nothing to install. For PostgreSQL or MySQL, the code of
-the domains stays the same: `orbel capsule install --with=postgres` adds the server to `compose.yaml` and writes
-`DATABASE_URL` in `.env`. That address is the one of the Docker network, so apply the migrations from there, with
-`docker compose exec api php orbel migrate`, and run the tests there too, with `docker compose exec api php orbel check`:
-they erase a database of their own, `orbel_test`. Write the migrations in the SQL of your database, starting
-with the one of the users:
+The rows live in SQLite, in `storage/database.sqlite`: there is nothing to install. For PostgreSQL or MySQL, the code
+of the domains stays the same. [Capsule](https://github.com/orbelhq/capsule) adds the server to `compose.yaml` and
+writes `DATABASE_URL` in `.env`: `composer require --dev orbel/capsule`, then `orbel capsule install --with=postgres`.
+That address is the one of the Docker network, so apply the migrations from there, with `docker compose exec api php
+orbel migrate`, and run the tests there too, with `docker compose exec api php orbel check`: they erase a database of
+their own, `orbel_test`. Write the migrations in the SQL of your database:
 
 | Database | The column `id` |
 | --- | --- |
@@ -116,11 +139,19 @@ with the one of the users:
 
 ## Before Going Online
 
-The routes of `src/Users/UserRoutes.php` are an example, open to anyone: protect those that change data with
-`->requireSession()`, or remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how to sign a
-client in. Keep `APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as
-`routes/api.php` says. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
-while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer.
+Protect the routes that change data with `->requireSession()`: `orbel make resource` leaves them open to anyone. The
+skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how to sign a client in. Keep `APP_DEBUG=false` on a
+server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as `bootstrap/app.php` says. Behind a proxy,
+set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address.
+
+The image of the server runs without the development dependencies and without root:
+
+```bash
+docker build --target prod -t my-api .
+```
+
+`GET /health` answers while the API runs, and `GET /ready` answers `503` while its database is down, for a load
+balancer.
 
 ## Documentation
 

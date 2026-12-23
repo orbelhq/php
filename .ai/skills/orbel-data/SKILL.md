@@ -36,7 +36,8 @@ The service calls `$this->table->change($id, static fn(User $user): array => $us
 once, the second gets what the first stored.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
-`mysql://user:password@host:3306/name`. `orbel capsule install --with=postgres` starts the server in Docker and writes it.
+`mysql://user:password@host:3306/name`. Capsule starts the server in Docker and writes it: `composer require --dev
+orbel/capsule`, then `orbel capsule install --with=postgres`.
 
 ## Migrations
 
@@ -46,18 +47,20 @@ orbel migrate                          # applies the new files, in order
 orbel migrate status                   # applied or pending
 ```
 
-Write the SQL of your database, with an integer `id` that it gives itself, and a `UNIQUE` constraint for each `#[Unique]`
-field of the model. An applied migration is never edited: add one.
+Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the domain gives, and a
+`UNIQUE` constraint for each `#[Unique]` field of the model. An applied migration is never edited: add one.
 
 ## Queries
 
-A query that a table does not have goes in a class of the domain with a name of its own, such as `TopProducts`, which asks
-for `Orbel\Database\Database` in its constructor. Values always go through the placeholders, never in the text of a query:
-`$this->database->select('SELECT name FROM products WHERE price < ?', [$most])`. `transaction()` groups the writes of
-several tables. Paginate every list; never query inside a loop: `findMany($ids)` reads many rows at once.
+A query that a table does not have goes in a class of the domain with a name of its own, such as `TopProducts`, which
+asks for `Orbel\Database\Database` in its constructor. Values always go through the placeholders, never in the text of
+a query: `$this->database->select('SELECT name FROM products WHERE price < ?', [$most])`. `transaction()` groups the
+writes of several tables. Paginate every list; never query inside a loop: `findMany($ids)` reads many rows at once.
 
 ## Seeds
 
-`database/seeds/<table>.php` returns a function that creates fake rows through the service, and `routes/api.php` names it:
-`->seeds('users', 'products')`. `database/seeds/users.php` is the example. `Fake` gives `name()`, `email()`, `word()`,
-`sentence(6)`, `number(1, 100)`, `boolean()`, `date()` and `pick(['draft', 'published'])`. `orbel db seed` runs them.
+`database/seeds/<table>.php` returns a function that creates fake rows through the service, and `bootstrap/routes.php`
+names it: `->seeds('users', 'products')`. [The one of the
+users](https://github.com/orbelhq/php/blob/main/examples/flat/database/seeds/users.php) is an example. `Fake` gives
+`name()`, `email()`, `word()`, `sentence(6)`, `number(1, 100)`, `boolean()`, `date()` and `pick(['draft',
+'published'])`. `orbel db seed` runs them.

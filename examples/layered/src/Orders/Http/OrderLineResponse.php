@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Orders\Http;
+
+use App\Orders\Domain\OrderLine;
+use Orbel\Http\Response;
+
+/**
+ * The JSON of a line of an order.
+ *
+ * @extends Response<OrderLine>
+ */
+final class OrderLineResponse extends Response
+{
+    public string $sku;
+
+    public int $quantity;
+
+    public int $price;
+}

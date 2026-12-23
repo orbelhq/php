@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Orders\Infrastructure;
+
+use App\Orders\Domain\Order;
+use App\Orders\Domain\OrderNotFound;
+use App\Orders\Domain\Orders;
+use Closure;
+use Orbel\Data\Table;
+use Orbel\Data\Tables;
+use Orbel\Domain\NotFoundException;
+use Override;
+
+/**
+ * The orders in the database: the adapter of the port `Orders`.
+ */
+final readonly class SqlOrders implements Orders
+{
+    /** @var Table<OrderRow> */
+    private Table $table;
+
+    public function __construct(Tables $tables)
+    {
+        $this->table = $tables->of(OrderRow::class);
+    }
+
+    #[Override]
+    public function find(string $id): Order
+    {
+        return self::known(fn(): OrderRow => $this->table->find($id));
+    }
+
+    #[Override]
+    public function add(Order $order): void
+    {
+        $this->table->create(OrderRow::valuesOf($order));
+    }
+
+    #[Override]
+    public function change(string $id, Closure $change): Order
+    {
+        $rule = static fn(OrderRow $row): array => OrderRow::valuesOf($change($row->order()));
+
+        return self::known(fn(): OrderRow => $this->table->change($id, $rule));
+    }
+
+    /**
+     * @param Closure(): OrderRow $read
+     *
+     * @throws OrderNotFound in the words of the domain, which does not know the table
+     */
+    private static function known(Closure $read): Order
+    {
+        try {
+            return $read()->order();
+        } catch (NotFoundException $error) {
+            throw new OrderNotFound('No order has this id.', 0, $error);
+        }
+    }
+}

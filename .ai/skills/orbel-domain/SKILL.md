@@ -17,19 +17,20 @@ The first word is the name of the model, singular and in PascalCase, then come i
 | --- | --- |
 | `src/Products/ProductRoutes.php` | `ProductRoutes::all()`: the list of its endpoints |
 | `src/Products/ProductController.php` | What answers each route |
-| `src/Products/CreateParams.php`, `UpdateParams.php`, `ListParams.php` | What a client sends, with its rules |
+| `src/Products/CreateProductParams.php`, `UpdateProductParams.php`, `ListProductsParams.php` | What a client sends, with its rules |
 | `src/Products/ProductResponse.php` | The public JSON |
 | `src/Products/ProductService.php` | `list`, `find`, `create`, `update`, `delete`, on its table |
 | `src/Products/Product.php` | What is stored, and its business rules |
 | `database/migrations/<number>_create_products.sql` | Its table |
 | `tests/Feature/ProductsTest.php` | The tests that call its routes as a client does |
 
-It adds `ProductRoutes::all()` to the last version in `routes/api.php`. Then add the bounds of each field to
-`CreateParams`, `#[Unique]` to the model and `UNIQUE` to the migration where one is needed, and run `orbel check`.
+It adds `ProductRoutes::all()` to the last version in `bootstrap/routes.php`. Then add the bounds of each field to
+`CreateProductParams`, `#[Unique]` to the model and `UNIQUE` to the migration where one is needed, and run `orbel
+check`.
 
-Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain for
-each `POST /v1/products` in it, with the fields and the bounds of its body. It names what the code would not follow, such
-as a free `pattern`: write that domain with `make resource`, then add the rule to its params.
+Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain
+for each `POST /v1/products` in it, with the fields and the bounds of its body. It names what the code would not
+follow, such as a free `pattern`: write that domain with `make resource`, then add the rule to its params.
 
 - The table of AGENTS.md, "Where code goes", says what each file may use: PHPStan refuses the rest.
 - Another domain reaches the products through `ProductService`, received in the constructor of its own service. It never
@@ -38,3 +39,50 @@ as a free `pattern`: write that domain with `make resource`, then add the rule t
 - Related models hold the id of the other: a post has `public int $user_id`, and the service of the posts lists those of
   a user with `paginate($page, ['user_id' => $id])`.
 - A business rule lives in the model or in the service, never in a controller: skill `orbel-data`.
+
+## Call another domain
+
+The service of the orders asks for the one of the products, by its type, and never opens their table:
+
+```php
+final readonly class OrderService
+{
+    public function __construct(private ProductService $products) {}
+
+    /**
+     * @throws RefusedException when the product is no longer sold
+     */
+    private function priceOf(int $id): int
+    {
+        $product = $this->products->find($id);
+
+        return $product->on_sale ? $product->price : throw new RefusedException('The product is no longer sold.');
+    }
+}
+```
+
+`phpstan.neon.dist` then says so: `App\Orders: [App\Products]` and `App\Products: []`. In a domain in layers, the call
+is in an adapter of `Infrastructure`, behind a port of the `Domain`, such as `interface Prices`.
+
+## A rich domain, in layers
+
+Use this form when the rules of a domain weigh more than its storage: an aggregate, several refusals, a price to
+compute. [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered) holds the whole of `Orders`.
+Write, in order:
+
+1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`)
+   and the port `interface Orders`. List `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check`
+   then refuses Orbel, SQL, a file or HTTP there.
+2. `Application/`: a class per use case, with one method, `__invoke`. It asks for the port, never for the adapter.
+3. `Infrastructure/`: `SqlOrders implements Orders`, over a table of `OrderRow`. `$table->change($id, $rule)` reads,
+   applies the rule and writes on the row that it holds. The model may say `public string $id`: the table then stores
+   the UUID that the domain gives.
+4. `Http/`: the routes, the controller, the params and the responses.
+5. `OrderModule::register($app)`: `$app->container->factory(Orders::class, ...)` binds the port, and
+   `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names the
+   problem.
+6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
+
+The version of the aggregate is its `ETag`: `->etag($order->revision->version)`, set by `OrderResponse::of()`. The
+controller gives `$condition->version(...)` to the use case, which calls it with the stored version before the change:
+of 20 writes at once with one `If-Match`, one passes and 19 get `412`.

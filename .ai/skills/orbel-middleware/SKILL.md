@@ -7,18 +7,19 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 
 | Scope | Where |
 | --- | --- |
-| Every route | `$app->use(...)` in `routes/api.php`, the first one outermost |
+| Every route | `->use(...)` in `bootstrap/app.php`, the first one outermost |
 | Some routes | `Route::group('/admin')->use(...)->routes([...])`, in the routes of the domain |
 | One route | `->use(...)` on the route |
 
-- Rate limit: `->throttle(requests: 60, seconds: 60)` in `routes/api.php` answers `429` with `Retry-After`. Behind a proxy,
-  `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
-- Browsers of other origins: `->use(new Cors(['https://app.example.com']))`, before the others. An app that signs in with
-  the session cookie also needs `credentials: true`.
+- Rate limit: `->throttle(requests: 60, seconds: 60)` in `bootstrap/app.php` answers `429` with `Retry-After`. Behind
+  a proxy, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
+- Browsers of other origins: `->use(new Cors(['https://app.example.com']))`, before the others. An app that signs in
+  with the session cookie also needs `credentials: true`.
 
 ## Write one
 
-It is a PSR-15 class, `src/Http/RequireClient.php`. It throws an `HttpException` to refuse:
+It is a PSR-15 class, `bootstrap/Middleware/RequireClient.php` (namespace `Bootstrap\Middleware`). It throws an
+`HttpException` to refuse:
 
 ```php
 final readonly class RequireClient implements MiddlewareInterface
@@ -33,12 +34,13 @@ final readonly class RequireClient implements MiddlewareInterface
 }
 ```
 
-Its class name is enough, `->use(RequireClient::class)`: the container builds it. To hand an object to the controller, add
-it to the request under its class, `$request->withAttribute(Client::class, $client)`: the controller takes it by its type.
-A domain that names it in its routes lists `App\Http` in `orbel.modules` of `phpstan.neon.dist`. Keep nothing between two
-requests in a middleware. A test covers the refused and the accepted request, then `orbel check`.
+Its class name is enough, `->use(RequireClient::class)`: the container builds it. To hand an object to the controller,
+add it to the request under its class, `$request->withAttribute(Client::class, $client)`: the controller takes it by
+its type. Keep nothing between two requests in a middleware. A test covers the refused and the accepted request, then
+`orbel check`.
 
 ## Cache
 
-Ask for `Orbel\Cache\Cache` in a constructor. `$this->cache->remember('stats.total', 300, $this->count(...))` gives the
-value of the key, or that of `count()`, then kept for 300 seconds. `orbel cache clear` empties it, the sessions included.
+Ask for `Orbel\Cache\Cache` in a constructor. `$this->cache->remember('stats.total', 300, $this->count(...))` gives
+the value of the key, or that of `count()`, then kept for 300 seconds. `orbel cache clear` empties it, the sessions
+included. A FrankenPHP worker deletes the expired entries; under PHP-FPM, `orbel cache prune` does it from cron.

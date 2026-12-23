@@ -1,3 +1,5 @@
+# `orbel check` reads two settings here, orbel.modules and orbel.pure, and applies its own to the rest: the level, the
+# rules and the paths below serve your editor, which runs PHPStan by itself.
 includes:
     - vendor/phpstan/phpstan-strict-rules/rules.neon
     - vendor/orbel/framework/extension.neon
@@ -6,12 +8,13 @@ parameters:
     level: max
     checkMissingOverrideMethodAttribute: true
     paths:
+        - bootstrap
         - database
         - public
-        - routes
         - src
         - tests
     orbel:
-        # The modules of src/, one per business domain, with the modules each one may use.
-        modules:
-            App\Users: []
+        # The modules of src/, one per business domain, with those that each one may use: list them once there are several.
+        modules: []
+        # The namespaces that use nothing but themselves and the values of PHP: the Domain of each domain in layers.
+        pure: []

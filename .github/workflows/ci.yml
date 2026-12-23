@@ -42,6 +42,59 @@ jobs:
       - name: composer check
         run: composer check
 
+  # A project made from the skeleton has no examples.
+  example:
+    name: Example ${{ matrix.example }}
+    if: github.repository == 'orbelhq/php'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [flat, layered]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Lay the example over the project
+        env:
+          EXAMPLE: ${{ matrix.example }}
+        run: cp -R "examples/$EXAMPLE/." . && rm -r examples
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          dependency-versions: highest
+
+      - name: composer check
+        run: composer check
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image of the server
+        run: docker build --target prod --tag orbel-php .
+
+      - name: It starts, and answers /health and /ready
+        run: |
+          docker run --detach --name api --publish 8000:8000 orbel-php
+          trap 'docker logs api' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          curl --fail --silent --show-error http://localhost:8000/ready
+
   single-commit:
     name: Single commit
     if: github.event_name == 'pull_request'

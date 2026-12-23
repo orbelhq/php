@@ -10,4 +10,4 @@ use Orbel\Validation\Partial;
  * What a change of a user may give: only the fields sent change.
  */
 #[Partial]
-final class UpdateParams extends CreateParams {}
+final class UpdateUserParams extends CreateUserParams {}
