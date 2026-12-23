@@ -39,6 +39,15 @@ final class OrdersTest extends TestCase
         $this->post(self::PATH, self::ORDER)->assertStatus(400);
     }
 
+    public function testEachOrderHasARandomUuid(): void
+    {
+        $order = $this->place()->header('Location');
+        $other = $this->post(self::PATH, self::ORDER, ['Idempotency-Key' => 'two'])->assertCreated();
+
+        self::assertMatchesRegularExpression('/-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $order);
+        self::assertNotSame($order, $other->header('Location'));
+    }
+
     #[TestWith(['pay', 'paid'])]
     #[TestWith(['cancel', 'cancelled'])]
     public function testAnOrderIsClosedOnTheVersionThatTheClientRead(string $verb, string $status): void

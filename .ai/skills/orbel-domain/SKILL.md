@@ -71,12 +71,13 @@ compute. [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/lay
 Write, in order:
 
 1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`) and
-   the port `interface OrderRepository`. List `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check`
-   then refuses Orbel, SQL, a file or HTTP there.
+   the port `interface OrderRepository`, whose `nextId()` gives the id that `Order::place($id, ...)` takes. List
+   `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check` then refuses Orbel, SQL, a file or HTTP
+   there.
 2. `Application/`: a class per use case, with one method, `__invoke`. It asks for the port, never for the adapter.
 3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, over a table of `OrderRow`. `$table->change($id,
    $rule)` reads, applies the rule and writes on the row that it holds. The model may say `public string $id`: the table
-   then stores the UUID that the domain gives.
+   then stores the UUID that `nextId()` gave.
 4. `Http/`: the routes, the controller, the params and the responses.
 5. `OrderModule::register($app)`: `$app->container->factory(OrderRepository::class, ...)` binds the port, and
    `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names the
