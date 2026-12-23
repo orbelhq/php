@@ -8,7 +8,9 @@ All notable changes to `orbel/php` are documented here, following
 ### Changed
 
 - `examples/layered` has the orders of the other languages of Orbel: a customer places, reads, pays or cancels an order,
-  with the use cases `PlaceOrder`, `ShowOrder`, `PayOrder` and `CancelOrder`.
+  with the use cases `PlaceOrder`, `ShowOrder`, `PayOrder` and `CancelOrder`. The answer of the last two has the new
+  `ETag`.
+- A new project requires `orbel/framework` 3.1.
 
 ## [3.0.0] - 2026-12-23
 
