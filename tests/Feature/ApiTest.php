@@ -4,29 +4,47 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Orbel\Domain\TakenException;
 use Orbel\Testing\TestCase;
 
 final class ApiTest extends TestCase
 {
-    public function testEachResponseTellsTheLimitOfTheClient(): void
+    public function testTheApiIsHealthy(): void
     {
-        $this->get('/v1/users')->assertOk()->assertHeader('RateLimit-Limit', '60');
+        foreach (['/health', '/ready'] as $path) {
+            $this->get($path)->assertOk()->assertJson(['data' => ['status' => 'ok']]);
+        }
     }
 
-    public function testTheAcceptVersionHeaderSelectsTheVersion(): void
+    public function testEachClientMaySend60RequestsAMinute(): void
     {
-        $this->get('/users', ['Accept-Version' => '1'])->assertOk();
-        $this->get('/users')->assertNotFound();
+        $this->get('/v1/users')
+            ->assertOk()
+            ->assertHeader('RateLimit-Limit', '60')
+            ->assertHeader('RateLimit-Remaining', '59');
     }
 
-    public function testTheApiIsAliveAndReady(): void
+    public function testAClientMayChooseTheVersionInAHeader(): void
     {
-        $this->get('/health')->assertOk()->assertJsonPath('data.status', 'ok');
-        $this->get('/ready')->assertOk();
+        $this->get('/users/42', ['Accept-Version' => '1'])
+            ->assertNotFound()
+            ->assertJsonPath('detail', 'Nothing in users has the id 42.');
+        $this->get('/users')->assertNotFound()->assertJsonPath('detail', 'No route matches "/users".');
     }
 
-    public function testTheSeedsAreAccepted(): void
+    public function testTheOpenApiDocumentDescribesEveryRoute(): void
     {
-        self::assertSame(['users' => 10], $this->app()->seed());
+        $paths = $this->get('/openapi.json')->assertOk()->json()['paths'];
+
+        self::assertIsArray($paths);
+        self::assertSame(['/v1/users', '/v1/users/{id}', '/v1/users/{id}/deactivate'], array_keys($paths));
+    }
+
+    public function testTheSeedsAdd20UsersOnce(): void
+    {
+        self::assertSame(['users' => 20], $this->app()->seed());
+
+        $this->expectException(TakenException::class);
+        $this->app()->seed();
     }
 }

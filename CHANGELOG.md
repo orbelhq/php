@@ -12,9 +12,13 @@ same one in every language of Orbel.
 
 - `POST /v1/users/{id}/deactivate`: a business rule of the model, refused with `409` the second time.
 - `database/migrations/0001_create_users.sql`, applied by `orbel migrate`: run it before the first request.
+- `APP_VERSION` in `.env.example`, whose settings have the order and the words of the other languages of Orbel.
 
 ### Changed
 
+- `.php-cs-fixer.dist.php` is the style of `orbel/framework`, the one that `orbel check` applies.
+- `.env.example` turns `APP_DEBUG` on, for `/docs`: it only counts when `APP_ENV` is `local`, `development` or `testing`.
+- `orbel db seed` adds 20 users, once.
 - **Breaking:** a domain is a flat folder with a file per role. `src/Users/` holds `UserRoutes`, `UserController`,
   `CreateParams`, `UpdateParams`, `ListParams`, `UserResponse`, `UserService` and `User`: no façade and no layers.
 - **Breaking:** `routes/api.php` declares the whole API, and replaces `bootstrap/app.php` and `config/`.

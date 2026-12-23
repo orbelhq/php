@@ -119,7 +119,8 @@ with the one of the users:
 The routes of `src/Users/UserRoutes.php` are an example, open to anyone: protect those that change data with
 `->requireSession()`, or remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how to sign a
 client in. Keep `APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as
-`routes/api.php` says. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address.
+`routes/api.php` says. Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
+while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer.
 
 ## Documentation
 
