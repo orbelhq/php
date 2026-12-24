@@ -53,8 +53,8 @@ where each one keeps each concept.
 
 | Path | Holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
-| `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())`, then the seeds |
+| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()`, `->seeds('users')` |
+| `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())` |
 | `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
 | `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed` |
 

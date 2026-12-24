@@ -59,7 +59,7 @@ writes of several tables. Paginate every list; never query inside a loop: `findM
 
 ## Seeds
 
-`database/seeds/<table>.php` returns a function that creates fake rows through the service, and `bootstrap/routes.php`
+`database/seeds/<table>.php` returns a function that creates fake rows through the service, and `bootstrap/app.php`
 names it: `->seeds('users', 'products')`. [The one of the
 users](https://github.com/orbelhq/php/blob/3.x/examples/flat/database/seeds/users.php) is an example. `Fake` gives
 `name()`, `email()`, `word()`, `sentence(6)`, `number(1, 100)`, `boolean()`, `date()` and `pick(['draft',
