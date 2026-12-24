@@ -186,7 +186,7 @@ each task, and the [README of the core](https://github.com/orbelhq/php-framework
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.5. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+^3.6. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
 and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing

@@ -5,6 +5,16 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-24
+
+### Added
+
+- `.env.example` shows `DATABASE_READ_URL`, optional: a replica of the database, read only where the code asks for it.
+
+### Changed
+
+- A new project requires `orbel/framework` 3.6, which can read a replica of the database.
+
 ## [3.5.0] - 2026-12-24
 
 ### Changed
