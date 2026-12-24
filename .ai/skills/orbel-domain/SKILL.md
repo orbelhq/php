@@ -64,6 +64,9 @@ final readonly class OrderService
 `phpstan.neon.dist` then says so: `App\Orders: [App\Products]` and `App\Products: []`. In a domain in layers, the call
 is in an adapter of `Infrastructure`, behind a port of the `Domain`, such as `interface Prices`.
 
+A domain in layers that another one calls has a service too, `OrderService` beside `OrderModule`: it receives the use
+cases that the others may call, `private ShowOrder $showOrder`, and no other domain reads its layers.
+
 ## A rich domain, in layers
 
 Use this form when the rules of a domain weigh more than its storage: an aggregate, several refusals, a price to

@@ -94,6 +94,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
 | `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
 | `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |
+| `OrderService.php` | Only when another domain calls this one: the use cases that it may call | `Application`, `Domain` |
 
 - `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
   OrderRoutes::all())`.
