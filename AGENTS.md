@@ -17,7 +17,8 @@ framework itself never lives here.
 | Write the domains of an OpenAPI document | `orbel make api openapi.json` |
 | Write and apply migrations | `orbel make migration create_orders`, `orbel migrate`, `orbel migrate status` |
 | Write the table that the routes with `->idempotent()` need | `orbel make migration idempotency` |
-| Fill the tables with fake rows | `orbel db seed` |
+| Fill the tables with fake rows | `orbel make seed orders`, `orbel db seed` |
+| Erase the database and apply the migrations again | `orbel db reset` |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Try the routes on a page, with `APP_DEBUG=true` | http://localhost:8000/docs |
 | Start or deprecate a version of the API | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` |
@@ -53,10 +54,10 @@ where each one keeps each concept.
 
 | Path | Holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()`, `->seeds('users')` |
+| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
 | `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())` |
 | `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
-| `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed` |
+| `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed`, which runs every file in the order of the numbers |
 
 There is no `config/`: a setting that changes with the server is in `.env`, and one of a domain is a `readonly` object
 that its service receives. Never write in `vendor/`.

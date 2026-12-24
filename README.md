@@ -51,11 +51,11 @@ request to it.
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client, the seeds |
+| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client |
 | `bootstrap/routes.php` | The domains of each version of the API, a line each |
 | `src/` | Your domains, a folder each. It starts empty |
 | `database/migrations/` | The tables of the database, one `.sql` file per change |
-| `database/seeds/` | The fake rows of `orbel db seed`, a file per table |
+| `database/seeds/` | The fake rows of `orbel db seed`, numbered as the migrations: `0001_users.php` |
 | `tests/Feature/`, `tests/Unit/` | The tests that call the API without a server, and those of the rules of a domain |
 | `storage/` | What the API writes: its SQLite database, its cache, the files of its clients |
 | `public/index.php`, `orbel` | The entry of HTTP, and the command line |
@@ -113,7 +113,9 @@ to.
 | `orbel openapi --output=openapi.json` | Write the OpenAPI 3.1 document |
 | `orbel check` | Refuse bypasses, check the style, run PHPStan at its highest level and the tests |
 | `orbel migrate`, `orbel migrate status` | Apply the migrations of `database/migrations/`, or list them |
+| `orbel make seed orders` | Create the next file of `database/seeds/` |
 | `orbel db seed` | Fill the tables with fake rows |
+| `orbel db reset` | Erase the whole database, then apply the migrations again, on a development machine only |
 | `orbel make migration create_products` | Write the next migration |
 | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` | Start the next version of the API, or announce the end of one |
 | `orbel cache clear` | Empty the cache, the sessions included |
@@ -184,7 +186,7 @@ each task, and the [README of the core](https://github.com/orbelhq/php-framework
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.4. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+^3.5. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
 and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing
