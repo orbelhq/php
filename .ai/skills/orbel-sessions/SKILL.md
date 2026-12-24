@@ -31,12 +31,15 @@ public function signIn(Credentials $params, Sessions $sessions): TokenResponse
   change.
 - `$sessions->endAll($account)` ends every session of an account: call it when its password changes, or when it is
   closed.
-- Several machines share the sessions through the database: in `bootstrap/routes.php`,
+- Limit the attempts on the route of the sign-in, against brute force: `->use(SignInLimit::class)`, a middleware of
+  `bootstrap/Middleware/` whose constructor takes `Orbel\Throttle\Throttle $throttle` and keeps
+  `$throttle->allowing(requests: 5, seconds: 60)`, to which its `process()` hands the request. The sixth gets `429`.
+- Several machines share the sessions through the database: in `bootstrap/app.php`, never in `bootstrap/routes.php`,
   `$app->container->instance(SessionStore::class, new DatabaseSessions($app->container->make(Database::class)))`. The
   class `DatabaseSessions` gives the migration of its table, whose expired rows a worker deletes.
 - For a browser, set `SESSION_COOKIE=true`, answer the header `Set-Cookie` with `$sessions->cookie($session)`, and
   return `$session->csrf()`: the browser sends it in `X-CSRF-Token` with every request that changes something. Remove
   the cookie with `$sessions->cookie(null)`.
-- Rate limit and browsers of other origins: skill `orbel-middleware`.
+- Rate limit of the whole API and browsers of other origins: skill `orbel-middleware`.
 - A test covers the `401` without a token and the success with one: `$this->service(Sessions::class)->start('1',
   [...])` gives it.

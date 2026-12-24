@@ -11,6 +11,9 @@ All notable changes to `orbel/php` are documented here, following
   names them in `bootstrap/routes.php` still works.
 - The rules say how a domain calls one in layers: through its service, `OrderService`, which that domain has only when
   another one calls it. In layers, the call is in an adapter, behind a port.
+- The skills follow the core 3.4: what `GET /ready` answers, a limit for the sign-in, migrations outside a transaction,
+  `->maxBody()`, `orbel cache prune` every 5 minutes, and the tests of `If-Match`. The sessions in the database are
+  declared in `bootstrap/app.php`.
 
 ## [3.4.0] - 2026-12-24
 

@@ -28,6 +28,16 @@ final class ProductsTest extends TestCase
   `assertInvalid('price')`, `assertStatus(409)`, `assertJson([...])` for the whole body, `assertJsonPath('data.name',
   'Lamp')`, `assertHeader()`.
 - `$this->service(ProductService::class)` gives a service of the API, such as to prepare rows.
+- Test the concurrent changes of a route that takes a `Precondition`. The `ETag` comes from a read,
+  `$tag = $this->get('/v1/products/1')->header('ETag')`, and goes back in `['If-Match' => $tag]`:
+
+  | `If-Match` of the write | Answer |
+  | --- | --- |
+  | None, with `->requirePrecondition()` | `428`; without that option, the write goes through |
+  | Stale, the `$tag` of before another change | `412`, and nothing is written |
+  | Weak, `'W/' . $tag` | `412`, even for the current version |
+  | The current `$tag` | The success |
+
 - A setting is changed for a class of tests: `protected function settings(): array`, with
   `['APP_DEBUG' => 'false'] + parent::settings()`.
 - A rule with many cases is tested on the model, in `tests/Unit/`, without HTTP.
