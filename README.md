@@ -150,6 +150,29 @@ The image of the server runs without the development dependencies and without ro
 docker build --target prod -t my-api .
 ```
 
+Two workers serve the requests, `FRANKENPHP_WORKERS`, and Caddy stands between them and the clients: it reads each request
+and keeps each answer in memory, so that a slow client never holds a worker. Give the container a limit of memory that
+fits, and restart it when it stops:
+
+| Setting | By default | What it does |
+| --- | --- | --- |
+| `REQUEST_BODY_MAX` | `1MiB` | A larger body answers `413`. An API that takes files raises it, up to `post_max_size` of PHP |
+| `RESPONSE_BUFFER_MAX` | `1MiB` | A larger answer holds its worker until the client has read the rest: raise it if yours are |
+| `REQUEST_WAIT_MAX` | `5s` | A request that no worker takes in that time answers `503` |
+
+- Count some 3 MiB of memory for each body of 1 MiB that clients send at once, and the size of each answer that they do
+  not read. A container of 512 MB holds 150 such bodies, and stops at 300. Raise the memory with either setting.
+- Caddy does not limit the connections. Put a load balancer or a proxy in front that limits those of each address, and
+  name it in `TRUSTED_PROXIES`.
+- A database that is frozen, neither stopped nor answering, is not one that is down. With MySQL, a statement is given up
+  5 seconds after `DATABASE_TIMEOUT`, unless it is 0, and answers `503`. The driver of PostgreSQL waits for ever, and so does its worker:
+  probe `GET /health` and restart the container when it fails, or put PgBouncer in between with a `query_timeout` just
+  above `DATABASE_TIMEOUT`. Docker alone marks the container `unhealthy` and does not restart it.
+
+It keeps its files in the volume `/app/storage`. `LOG_FORMAT=json` writes each line of the log as one JSON object. Several
+machines share the sessions and the limits through the database: the skills `orbel-sessions` and `orbel-middleware` show
+how.
+
 `GET /health` answers while the API runs, and `GET /ready` answers `503` while its database, or what
 `->checks()` calls, is down, for a load balancer.
 
