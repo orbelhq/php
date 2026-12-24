@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- The seeds concern the database, not the routes: `bootstrap/app.php` names them, `->seeds('users')`. A project that
+  names them in `bootstrap/routes.php` still works.
+
 ## [3.4.0] - 2026-12-24
 
 ### Changed

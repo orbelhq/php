@@ -51,8 +51,8 @@ request to it.
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client |
-| `bootstrap/routes.php` | The domains of each version of the API, a line each, and the seeds |
+| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client, the seeds |
+| `bootstrap/routes.php` | The domains of each version of the API, a line each |
 | `src/` | Your domains, a folder each. It starts empty |
 | `database/migrations/` | The tables of the database, one `.sql` file per change |
 | `database/seeds/` | The fake rows of `orbel db seed`, a file per table |
