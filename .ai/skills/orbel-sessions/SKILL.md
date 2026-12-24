@@ -33,7 +33,7 @@ public function signIn(Credentials $params, Sessions $sessions): TokenResponse
   closed.
 - Several machines share the sessions through the database: in `bootstrap/routes.php`,
   `$app->services([SessionStore::class => static fn(Database $database) => new DatabaseSessions($database)])`. The
-  class `DatabaseSessions` gives the migration of its table, and a task of every day calls its `deleteExpired()`.
+  class `DatabaseSessions` gives the migration of its table, whose expired rows a worker deletes.
 - For a browser, set `SESSION_COOKIE=true`, answer the header `Set-Cookie` with `$sessions->cookie($session)`, and
   return `$session->csrf()`: the browser sends it in `X-CSRF-Token` with every request that changes something. Remove
   the cookie with `$sessions->cookie(null)`.

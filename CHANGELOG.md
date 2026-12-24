@@ -10,6 +10,34 @@ All notable changes to `orbel/php` are documented here, following
 - **Breaking:** the skeleton follows `orbel/framework` 4.0. `examples/layered` and the skills set a service with
   `$app->services()`, no longer through the container.
 
+## [3.4.0] - 2026-12-24
+
+### Changed
+
+- A new project requires `orbel/framework` 3.4.
+- `Dockerfile`: Caddy reads the whole request before a worker takes it, and keeps the answer for a client that reads it
+  slowly: neither holds a worker. A second site of Caddy, on a socket of the container, runs PHP. An answer above
+  `RESPONSE_BUFFER_MAX`, 1 MiB, still holds its worker. The API serves 15 to 30 % fewer
+  requests per second.
+- `Dockerfile`: `REQUEST_BODY_MAX` is 1 MiB, never above `post_max_size` of PHP: an API that takes files raises it.
+  `REQUEST_BODY_TIMEOUT` is 30 seconds. A body sent without its length answers `411`, and one cut on its way `400`. The
+  options of `servers` of Caddy go in `CADDY_SERVER_OPTIONS`, and no longer in `CADDY_GLOBAL_OPTIONS`.
+- `Dockerfile`: a client has 5 seconds to send its headers, and 60 to read its answer: an API that sends large files
+  sets `RESPONSE_TIMEOUT`. An idle connection closes after 2 minutes.
+- `Dockerfile`: the image of the server holds what the API runs and nothing else, neither a compiler nor Composer. It is
+  a third of its size.
+- `Dockerfile`: the health check of the server asks a worker for `GET /health`, where it asked Caddy alone. Set
+  `HEALTH_URL` with another `SERVER_NAME`.
+- `Dockerfile`: `/app/storage` is a volume: the database of SQLite and the files outlive the container.
+- `Dockerfile`: a request that no worker takes within 5 seconds, `REQUEST_WAIT_MAX`, answers `503`.
+- `README.md` says how much memory the container needs, and what a frozen database does.
+- `.env.example` names `DATABASE_TIMEOUT` and `LOG_FORMAT` of the core 3.4.
+
+### Fixed
+
+- `Dockerfile`: Caddy compresses with gzip alone. The `ETag` of an answer in Brotli or Zstandard was refused in
+  `If-Match`, with `412`.
+
 ## [3.3.0] - 2026-12-23
 
 ### Changed
@@ -284,7 +312,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/orbelhq/php/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/orbelhq/php/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/orbelhq/php/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/orbelhq/php/compare/v3.0.0...v3.1.0
