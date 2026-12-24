@@ -36,8 +36,7 @@ The service calls `$this->table->change($id, static fn(User $user): array => $us
 requests at once, the second gets what the first stored. `$check`, optional, is that of `If-Match`: it runs first.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
-`mysql://user:password@host:3306/name`. Capsule starts the server in Docker and writes it: `composer require --dev
-orbel/capsule`, then `orbel capsule install --with=postgres`.
+`mysql://user:password@host:3306/name`. AGENTS.md gives the command that adds the server to `compose.yaml`.
 
 ## Migrations
 
@@ -49,6 +48,13 @@ orbel migrate status                   # applied or pending
 
 Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the repository gives, and a
 `UNIQUE` constraint for each `#[Unique]` field of the model. An applied migration is never edited: add one.
+
+Each file runs in a transaction, which MySQL ends at each `CREATE`, `ALTER` or `DROP`: one change per file there. A
+statement that waits for a table for more than 5 seconds, the `lock_timeout` of PostgreSQL, fails its file, so that the
+API never waits behind it: run `orbel migrate` again. To index a large table of PostgreSQL without blocking its writes,
+write a file whose first line is `-- orbel:no-transaction`, with one statement, `CREATE INDEX CONCURRENTLY
+products_name ON products (name);`. It waits without that limit; when it fails, drop the index that it left before you
+run it again.
 
 ## Queries
 

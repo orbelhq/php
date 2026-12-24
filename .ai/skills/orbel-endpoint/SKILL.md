@@ -52,7 +52,9 @@ What the method returns is in the skill `orbel-response`.
   same `Idempotency-Key`: the others get the first answer. `400` without a key, `409` while the first one runs, `422`
   when the key came with another request. The handler runs in a transaction that also keeps the answer, for
   `IDEMPOTENCY_LIFETIME` seconds: answer no secret, and call no slow service. `orbel make migration idempotency` writes
-  its table, then `orbel migrate`: without it, `GET /ready` answers `500` and a worker does not start.
+  its table, then `orbel migrate`: without it, a worker does not start and `GET /ready` answers `500`, an error of the
+  deployment to fix. `503` there means that the database, the counter of a rate limit or one of the `->checks()` does
+  not answer.
   A middleware that signs clients in without `requireSession()` puts `new Actor($id)`, of `Orbel\Http`, in the request
   under `Actor::class`: a key then never gives the answer of another client. On a route open to anyone, all the
   clients share the keys: they send random ones, such as UUIDs, and the answer holds nothing private.
