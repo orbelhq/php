@@ -94,6 +94,84 @@ jobs:
           trap 'docker logs api' EXIT
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health
           curl --fail --silent --show-error http://localhost:8000/ready
+          docker exec api sh -c '! command -v gcc make composer'
+          timeout 30 sh -c 'until docker inspect --format "{{.State.Health.Status}}" api | grep -x healthy; do sleep 1; done'
+
+      # More slow clients than workers: Caddy keeps them, and the workers answer the others.
+      - name: Slow clients never hold a worker, and a body too large is refused
+        run: |
+          for client in $(seq 20); do
+            exec {connection}<>/dev/tcp/localhost/8000
+            printf 'POST /v1 HTTP/1.1\r\nHost: localhost\r\nContent-Length: 50\r\n\r\n{' >&"$connection"
+          done
+          # A body one byte longer than the limit, whose end never comes.
+          head --bytes 1048577 /dev/zero > full
+          for client in $(seq 4); do
+            exec {connection}<>/dev/tcp/localhost/8000
+            printf 'POST /v1 HTTP/1.1\r\nHost: localhost\r\nTransfer-Encoding: chunked\r\n\r\n100001\r\n' >&"$connection"
+            cat full >&"$connection"
+          done
+          sleep 1
+          curl --fail --silent --show-error --max-time 5 http://localhost:8000/health
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@" http://localhost:8000/v1; }
+          head --bytes 9M /dev/zero > large
+          test "$(status --data-binary @large)" = 413
+          test "$(status --header 'Transfer-Encoding: chunked' --data '{}')" = 411
+
+      # More clients than workers ask for 10 MB each and read nothing: Caddy keeps the answers, and frees the workers.
+      - name: Clients that do not read their answers hold no worker
+        run: |
+          cat > routes.php <<'PHP'
+          <?php
+
+          use Orbel\Foundation\Application;
+          use Orbel\Routing\Route;
+
+          return static fn(Application $app): Application => $app->routes([
+              Route::get('/large', static fn(): array => ['text' => str_repeat('a', 1_000_000)]),
+          ]);
+          PHP
+          docker run --detach --name readers --publish 8001:8000 \
+            --volume "$PWD/routes.php:/app/bootstrap/routes.php:ro" orbel-php
+          trap 'docker logs readers; docker rm --force readers' EXIT
+          health() { curl --fail --silent --show-error --max-time 5 "$@" http://localhost:8001/health; }
+          health --retry 20 --retry-delay 1 --retry-all-errors
+          for client in $(seq 4); do
+            exec {connection}<>/dev/tcp/localhost/8001
+            for request in $(seq 10); do
+              printf 'GET /large HTTP/1.1\r\nHost: localhost\r\n\r\n'
+            done >&"$connection"
+          done
+          sleep 2
+          health
+
+      - name: A client that sends its headers slowly is cut after 5 seconds
+        run: |
+          exec {connection}<>/dev/tcp/localhost/8000
+          printf 'GET /health HTTP/1.1\r\n' >&"$connection"
+          timeout 8 cat <&"$connection"
+          docker rm --force api
+
+      # An answer between 512 and 1023 bytes: Orbel sends it plain, and Caddy is the one that could compress it.
+      - name: A change takes the ETag of a compressed answer
+        if: github.repository == 'orbelhq/php'
+        run: |
+          cp -R examples/flat/. .
+          docker build --target prod --tag orbel-users .
+          docker run --detach --name users --publish 8000:8000 orbel-users
+          trap 'docker logs users' EXIT
+          docker exec users php orbel migrate
+          name=$(printf '😀%.0s' $(seq 80))
+          label=$(printf 'a%.0s' $(seq 59))
+          email="$label@$label.$label.$label.example.com"
+          json() { curl --fail --silent --show-error --header 'Content-Type: application/json' "$@"; }
+          json --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          json --data "{\"email\":\"$email\",\"name\":\"$name\"}" http://localhost:8000/v1/users
+          json --header 'Accept-Encoding: gzip, br, zstd' --dump-header headers --output answer \
+            http://localhost:8000/v1/users/1
+          grep --ignore-case '^content-encoding: gzip' headers
+          etag=$(sed --quiet 's/^etag: //Ip' headers | tr --delete '\r')
+          json --request PATCH --header "If-Match: $etag" --data '{"name":"Ada"}' http://localhost:8000/v1/users/1
 
   single-commit:
     name: Single commit
