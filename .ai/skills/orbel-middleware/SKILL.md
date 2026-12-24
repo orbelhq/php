@@ -13,6 +13,9 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 
 - Rate limit: `->throttle(requests: 60, seconds: 60)` in `bootstrap/app.php` answers `429` with `Retry-After`. Behind
   a proxy, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
+- Several machines count together through the database: before `->throttle()`,
+  `$app->container->instance(Counter::class, new DatabaseCounter($app->container->make(Database::class)))`. The class
+  `DatabaseCounter` gives the migration of its table.
 - Browsers of other origins: `->use(new Cors(['https://app.example.com']))`, before the others. An app that signs in
   with the session cookie also needs `credentials: true`.
 - What the API needs besides its database: `->checks(static fn(PaymentGateway $payments) => $payments->ping())` in
