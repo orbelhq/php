@@ -9,6 +9,8 @@ All notable changes to `orbel/php` are documented here, following
 
 - The seeds concern the database, not the routes: `bootstrap/app.php` names them, `->seeds('users')`. A project that
   names them in `bootstrap/routes.php` still works.
+- The rules say how a domain calls one in layers: through its service, `OrderService`, which that domain has only when
+  another one calls it. In layers, the call is in an adapter, behind a port.
 
 ## [3.4.0] - 2026-12-24
 
