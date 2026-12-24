@@ -5,8 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-24
+
 ### Changed
 
+- A new project requires `orbel/framework` 3.4.
 - `Dockerfile`: Caddy reads the whole request before a worker takes it, and keeps the answer for a client that reads it
   slowly: neither holds a worker. A second site of Caddy, on a socket of the container, runs PHP. An answer above
   `RESPONSE_BUFFER_MAX`, 1 MiB, still holds its worker. The API serves 15 to 30 % fewer
@@ -304,7 +307,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/orbelhq/php/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/orbelhq/php/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/orbelhq/php/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/orbelhq/php/compare/v3.0.0...v3.1.0
