@@ -82,9 +82,9 @@ Write, in order:
    $rule)` reads, applies the rule and writes on the row that it holds. The model may say `public string $id`: the table
    then stores the UUID that `nextId()` gave.
 4. `Http/`: the routes, the controller, the params and the responses.
-5. `OrderModule::register($app)`: `$app->container->factory(OrderRepository::class, ...)` binds the port, and
-   `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names the
-   problem.
+5. `OrderModule::register($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
+   port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.
+   `new Problem(409, $type, $title)` names the problem.
 6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
 
 The version of the aggregate is its `ETag`: `->etag($order->version)`, set by `OrderResponse::of()`. The

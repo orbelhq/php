@@ -14,8 +14,8 @@ description: Add behaviour around the requests of an Orbel API (CORS, rate limit
 - Rate limit: `->throttle(requests: 60, seconds: 60)` in `bootstrap/app.php` answers `429` with `Retry-After`. Behind
   a proxy, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each client by its own address.
 - Several machines count together through the database: before `->throttle()`,
-  `$app->container->instance(Counter::class, new DatabaseCounter($app->container->make(Database::class)))`. The class
-  `DatabaseCounter` gives the migration of its table.
+  `->services([Counter::class => DatabaseCounter::class])`. The class `DatabaseCounter` gives the
+  migration of its table.
 - `->maxBody(bytes: 1_048_576)` on a route refuses a larger body with `413`, before its middlewares. Set it where the
   code reads the raw body itself, such as a webhook signed with HMAC: only the server bounds that body otherwise.
   On a route that takes JSON, it replaces the limit of 128 KiB.
