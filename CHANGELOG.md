@@ -16,6 +16,8 @@ All notable changes to `orbel/php` are documented here, following
 - The skills follow the core 3.4: what `GET /ready` answers, a limit for the sign-in, migrations outside a transaction,
   `->maxBody()`, `orbel cache prune` every 5 minutes, and the tests of `If-Match`. The sessions in the database are
   declared in `bootstrap/app.php`.
+- The example in layers binds its port with `$app->services([...])`, and the rules and the skills no longer name
+  `$app->container`, which the core deprecates.
 
 ## [3.4.0] - 2026-12-24
 

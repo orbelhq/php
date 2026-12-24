@@ -83,8 +83,10 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
   several.
 - A domain may add a class for a role of its own, such as the client of another API: `src/Orders/Payments.php`. It holds
   no folder. Nothing is written in advance: no empty class, second model, interface with a single class or event.
-- The container gives a constructor what its types ask for: no provider, no factory. What a single method of a
-  controller uses, such as the log, is a parameter of that method.
+- The container gives a constructor what its types ask for: no provider, no factory. An interface alone has its line,
+  `$app->services([SessionStore::class => DatabaseSessions::class])`, in `bootstrap/app.php` or in the module of a
+  domain in layers. No code uses `$app->container`. What a single method of a controller uses, such as the log, is a
+  parameter of that method.
 
 ### In layers
 

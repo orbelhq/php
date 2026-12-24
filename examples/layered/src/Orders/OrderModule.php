@@ -9,7 +9,6 @@ use App\Orders\Domain\OrderClosed;
 use App\Orders\Domain\OrderNotFound;
 use App\Orders\Domain\OrderRepository;
 use App\Orders\Infrastructure\SqlOrderRepository;
-use Orbel\Container\Container;
 use Orbel\Foundation\Application;
 use Orbel\Http\Problem;
 
@@ -21,10 +20,7 @@ final class OrderModule
 {
     public static function register(Application $app): Application
     {
-        $orders = static fn(Container $container): OrderRepository => $container->make(SqlOrderRepository::class);
-        $app->container->factory(OrderRepository::class, $orders);
-
-        return $app->problems([
+        return $app->services([OrderRepository::class => SqlOrderRepository::class])->problems([
             OrderNotFound::class => 404,
             OrderClosed::class => new Problem(
                 409,
