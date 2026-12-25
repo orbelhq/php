@@ -95,6 +95,8 @@ jobs:
           curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/health
           curl --fail --silent --show-error http://localhost:8000/ready
           docker exec api sh -c '! command -v gcc make composer'
+          programs=$(docker exec --user root api find / -xdev -type f -perm /6000)
+          test -z "$programs"
           timeout 30 sh -c 'until docker inspect --format "{{.State.Health.Status}}" api | grep -x healthy; do sleep 1; done'
 
       # More slow clients than workers: Caddy keeps them, and the workers answer the others.
@@ -144,6 +146,38 @@ jobs:
           done
           sleep 2
           health
+
+      # The workers of /slow are all busy, then those of the API, for longer than the time of a body: each request that
+      # waits gets the answer of its route.
+      - name: Long requests leave the others whole, and the reserved workers hold theirs only
+        run: |
+          cat > routes.php <<'PHP'
+          <?php
+
+          use Orbel\Foundation\Application;
+          use Orbel\Routing\Route;
+
+          return static fn(Application $app): Application => $app->routes([
+              Route::get('/slow', static fn(): array => ['slept' => sleep(8)]),
+              Route::get('/long', static fn(): array => ['slept' => sleep(8)]),
+              Route::get('/short', static fn(): array => ['slept' => usleep(20_000)]),
+          ]);
+          PHP
+          docker run --detach --name long --publish 8002:8000 --volume "$PWD/routes.php:/app/bootstrap/routes.php:ro" \
+            --env REPLICA_POOL=reserved --env REPLICA_PATHS='/slow*' --env REQUEST_BODY_TIMEOUT=5s \
+            --env REQUEST_WAIT_MAX=20s orbel-php
+          trap 'docker logs long; docker rm --force long' EXIT
+          answer() { curl --fail --silent --show-error --max-time 30 "$@"; }
+          answer --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8002/health
+          for client in $(seq 4); do answer http://localhost:8002/slow/ & done
+          sleep 1
+          answer --max-time 2 http://localhost:8002/short
+          for client in $(seq 2); do answer http://localhost:8002/long & done
+          sleep 1
+          # A client may send 60 requests a minute: these are fewer.
+          seq 40 | xargs --max-procs 8 --replace curl --fail --silent --show-error --max-time 30 \
+            --output /dev/null --write-out '%{size_download}\n' http://localhost:8002/short > sizes
+          test "$(sort sizes | uniq)" = "$(printf '{"data":{"slept":null}}' | wc --bytes)"
 
       - name: A client that sends its headers slowly is cut after 5 seconds
         run: |
