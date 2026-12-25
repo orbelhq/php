@@ -161,6 +161,9 @@ fits, and restart it when it stops:
 | `REQUEST_BODY_MAX` | `1MiB` | A larger body answers `413`. An API that takes files raises it, up to `post_max_size` of PHP |
 | `RESPONSE_BUFFER_MAX` | `1MiB` | A larger answer holds its worker until the client has read the rest: raise it if yours are |
 | `REQUEST_WAIT_MAX` | `5s` | A request that no worker takes in that time answers `503` |
+| `REPLICA_POOL` | `shared` | `reserved` gives the routes of `REPLICA_PATHS` workers of their own |
+| `REPLICA_PATHS` | | The paths of these routes, with a space between them, each with its `*`: `/v1/reports* /v1/statistics*` |
+| `REPLICA_WORKERS` | `2` | How many workers they have, at least 1, beside those of `FRANKENPHP_WORKERS` |
 
 - Count some 3 MiB of memory for each body of 1 MiB that clients send at once, and the size of each answer that they do
   not read. A container of 512 MB holds 150 such bodies, and stops at 300. Raise the memory with either setting.
@@ -170,6 +173,9 @@ fits, and restart it when it stops:
   5 seconds after `DATABASE_TIMEOUT`, unless it is 0, and answers `503`. The driver of PostgreSQL waits for ever, and so does its worker:
   probe `GET /health` and restart the container when it fails, or put PgBouncer in between with a `query_timeout` just
   above `DATABASE_TIMEOUT`. Docker alone marks the container `unhealthy` and does not restart it.
+- With `DATABASE_READ_URL`, set `REPLICA_POOL=reserved` and name in `REPLICA_PATHS` every route that reads the replica:
+  one that is frozen then holds their workers only. The `*` takes what follows too, such as `/v1/reports/` and
+  `/v1/reports/5`. Give the replica a user that has the right to `SELECT` and no other.
 
 It keeps its files in the volume `/app/storage`. `LOG_FORMAT=json` writes each line of the log as one JSON object. Several
 machines share the sessions and the limits through the database: the skills `orbel-sessions` and `orbel-middleware` show
