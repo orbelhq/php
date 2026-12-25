@@ -22,6 +22,12 @@ RUN install --directory --mode=0700 /run/orbel \
 # - Caddy holds both in memory for each client: give the container a limit of memory that fits, some 3 MiB for each body
 #   of 1 MiB sent at once, and restart it when it stops.
 # - A request that no worker takes within REQUEST_WAIT_MAX answers 503, instead of waiting for ever.
+# - The socket has its own `servers`, which takes nothing from the one above, and no limit of time: the first site
+#   already has the whole request. A limit that ended there would cancel the requests that come after on the same
+#   connection.
+# - REPLICA_POOL=reserved gives workers of their own to the routes of REPLICA_PATHS, those that read DATABASE_READ_URL:
+#   a replica that no longer answers then holds these, and never those of the other routes. Without paths, no route has
+#   them.
 COPY <<'CADDY' /etc/frankenphp/Caddyfile
 {
 	{$CADDY_GLOBAL_OPTIONS}
@@ -36,6 +42,10 @@ COPY <<'CADDY' /etc/frankenphp/Caddyfile
 		{$CADDY_SERVER_OPTIONS}
 	}
 
+	servers unix//run/orbel/api.sock|0600 {
+		protocols h1
+	}
+
 	frankenphp {
 		max_wait_time {$REQUEST_WAIT_MAX:5s}
 		worker {
@@ -43,6 +53,19 @@ COPY <<'CADDY' /etc/frankenphp/Caddyfile
 			num {$FRANKENPHP_WORKERS:2}
 			{$FRANKENPHP_WORKER_WATCH}
 		}
+	}
+}
+
+(shared) {
+}
+
+(reserved) {
+	worker {
+		name replica
+		file ./public/index.php
+		num {$REPLICA_WORKERS:2}
+		match {$REPLICA_PATHS:/no-path-is-set}
+		{$FRANKENPHP_WORKER_WATCH}
 	}
 }
 
@@ -89,6 +112,7 @@ http:// {
 	bind unix//run/orbel/api.sock|0600
 	root * public/
 	php_server {
+		import {$REPLICA_POOL:shared}
 		env REMOTE_ADDR {http.request.header.X-Orbel-Address}
 		env REMOTE_PORT {http.request.header.X-Orbel-Address-Port}
 		env REQUEST_SCHEME {http.request.header.X-Orbel-Scheme}
@@ -112,8 +136,8 @@ RUN composer install --no-dev --prefer-dist --no-interaction --classmap-authorit
         -exec ldd {} + 2>/dev/null | awk '$3 ~ "^/(usr/)?lib/" { print $3 }' | sort -u | xargs realpath \
         | xargs dpkg --search | cut -d: -f1 | sort -u > /packages
 
-# Production: what the API runs and nothing else, neither a compiler, make nor Composer, and no root. Its Debian is that
-# of the image above.
+# Production: what the API runs and nothing else, neither a compiler, make nor Composer, and no root, nor a program that
+# runs as another user than its caller. Its Debian is that of the image above.
 FROM debian:trixie-slim AS prod
 WORKDIR /app
 ENV APP_ENV=production APP_DEBUG=false SERVER_NAME=:8000 HEALTH_URL=http://localhost:8000/health
@@ -123,7 +147,8 @@ RUN --mount=from=build,source=/packages,target=/packages apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --no-create-home orbel \
     && install --directory --owner=orbel --group=orbel /data/caddy /config/caddy \
-    && install --directory --owner=orbel --group=orbel --mode=0700 /run/orbel
+    && install --directory --owner=orbel --group=orbel --mode=0700 /run/orbel \
+    && find / -xdev -type f -perm /6000 -exec chmod a-s {} +
 COPY --from=build /usr/local/bin/docker-php-entrypoint /usr/local/bin/frankenphp /usr/local/bin/php /usr/local/bin/
 COPY --from=build /usr/local/lib/lib*.so* /usr/local/lib/
 COPY --from=build /usr/local/lib/php/extensions /usr/local/lib/php/extensions

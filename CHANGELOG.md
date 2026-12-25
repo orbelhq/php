@@ -5,6 +5,20 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- `REPLICA_POOL=reserved`, optional, gives workers of their own to the routes of `REPLICA_PATHS`, those that read the
+  replica: one that no longer answers holds `REPLICA_WORKERS` workers, 2 by default, and the other routes go on.
+
+### Changed
+
+- The image of production holds no program that runs as another user than its caller.
+
+### Fixed
+
+- The socket between the two sites of Caddy has no limit of time of its own: a request that runs for more than
+  `REQUEST_BODY_TIMEOUT`, 30 seconds by default, no longer disturbs those that wait for a worker behind it.
+
 ## [3.6.0] - 2026-12-24
 
 ### Added
