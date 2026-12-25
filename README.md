@@ -169,10 +169,9 @@ fits, and restart it when it stops:
   not read. A container of 512 MB holds 150 such bodies, and stops at 300. Raise the memory with either setting.
 - Caddy does not limit the connections. Put a load balancer or a proxy in front that limits those of each address, and
   name it in `TRUSTED_PROXIES`.
-- A database that is frozen, neither stopped nor answering, is not one that is down. With MySQL, a statement is given up
-  5 seconds after `DATABASE_TIMEOUT`, unless it is 0, and answers `503`. The driver of PostgreSQL waits for ever, and so does its worker:
-  probe `GET /health` and restart the container when it fails, or put PgBouncer in between with a `query_timeout` just
-  above `DATABASE_TIMEOUT`. Docker alone marks the container `unhealthy` and does not restart it.
+- A database that is frozen, neither stopped nor answering, is not one that is down: a statement is given up 5 seconds
+  after `DATABASE_TIMEOUT`, unless it is 0, and answers `503`. Its worker then serves the routes that read no table, and
+  gives up on a new connection after 5 seconds, until the database answers again.
 - With `DATABASE_READ_URL`, set `REPLICA_POOL=reserved` and name in `REPLICA_PATHS` every route that reads the replica:
   one that is frozen then holds their workers only. The `*` takes what follows too, such as `/v1/reports/` and
   `/v1/reports/5`. Give the replica a user that has the right to `SELECT` and no other.

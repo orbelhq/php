@@ -9,6 +9,8 @@ All notable changes to `orbel/php` are documented here, following
 
 - **Breaking:** the skeleton follows `orbel/framework` 4.0. `examples/layered` and the skills set a service with
   `$app->services()`, no longer through the container.
+- **Breaking:** the image has the extensions `pgsql` and `sockets`, which `orbel/framework` 4.0 needs for PostgreSQL, and
+  no longer `pdo_pgsql`. A PostgreSQL server that is frozen no longer holds the workers for ever.
 
 ## [3.7.0] - 2026-12-25
 

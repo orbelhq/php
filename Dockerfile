@@ -5,7 +5,7 @@ ARG PHP_VERSION=8.4
 
 FROM dunglas/frankenphp:1-php${PHP_VERSION}-trixie AS base
 WORKDIR /app
-RUN install-php-extensions @composer opcache apcu intl zip pdo_pgsql pdo_mysql
+RUN install-php-extensions @composer opcache apcu intl zip pgsql sockets pdo_mysql
 ENV SERVER_NAME=:8000
 EXPOSE 8000
 # A read of MySQL that nothing answers is given up, on a connection that the project opens itself. Orbel sets the time of
