@@ -5,6 +5,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-25
+
 ### Added
 
 - `REPLICA_POOL=reserved`, optional, gives workers of their own to the routes of `REPLICA_PATHS`, those that read the
@@ -12,6 +14,7 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- A new project requires `orbel/framework` 3.7, whose workers follow the main database after a failover.
 - The image of production holds no program that runs as another user than its caller.
 
 ### Fixed
@@ -347,7 +350,9 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.5.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/orbelhq/php/compare/v3.6.0...v3.7.0
+[3.6.0]: https://github.com/orbelhq/php/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/orbelhq/php/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/orbelhq/php/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/orbelhq/php/compare/v3.2.0...v3.3.0
