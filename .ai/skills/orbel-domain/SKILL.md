@@ -64,6 +64,9 @@ final readonly class OrderService
 `phpstan.neon.dist` then says so: `App\Orders: [App\Products]` and `App\Products: []`. In a domain in layers, the call
 is in an adapter of `Infrastructure`, behind a port of the `Domain`, such as `interface Prices`.
 
+A domain in layers that another one calls has a service too, `OrderService` beside `OrderModule`: it receives the use
+cases that the others may call, `private ShowOrder $showOrder`, and no other domain reads its layers.
+
 ## A rich domain, in layers
 
 Use this form when the rules of a domain weigh more than its storage: an aggregate, several refusals, a price to
@@ -80,8 +83,8 @@ Write, in order:
    then stores the UUID that `nextId()` gave.
 4. `Http/`: the routes, the controller, the params and the responses.
 5. `OrderModule::register($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
-   port, and `$app->problems([OrderNotFound::class => 404])` answers the errors. `new Problem(409, $type, $title)` names
-   the problem.
+   port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.
+   `new Problem(409, $type, $title)` names the problem.
 6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
 
 The version of the aggregate is its `ETag`: `->etag($order->version)`, set by `OrderResponse::of()`. The

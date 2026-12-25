@@ -17,7 +17,8 @@ framework itself never lives here.
 | Write the domains of an OpenAPI document | `orbel make api openapi.json` |
 | Write and apply migrations | `orbel make migration create_orders`, `orbel migrate`, `orbel migrate status` |
 | Write the table that the routes with `->idempotent()` need | `orbel make migration idempotency` |
-| Fill the tables with fake rows | `orbel db seed` |
+| Fill the tables with fake rows | `orbel make seed orders`, `orbel db seed` |
+| Erase the database and apply the migrations again | `orbel db reset` |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Try the routes on a page, with `APP_DEBUG=true` | http://localhost:8000/docs |
 | Start or deprecate a version of the API | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` |
@@ -54,9 +55,9 @@ where each one keeps each concept.
 | Path | Holds |
 | --- | --- |
 | `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
-| `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())`, then the seeds |
+| `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())` |
 | `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
-| `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed` |
+| `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed`, which runs every file in the order of the numbers |
 
 There is no `config/`: a setting that changes with the server is in `.env`, and one of a domain is a `readonly` object
 that its service receives. Never write in `vendor/`.
@@ -82,8 +83,10 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
   several.
 - A domain may add a class for a role of its own, such as the client of another API: `src/Orders/Payments.php`. It holds
   no folder. Nothing is written in advance: no empty class, second model, interface with a single class or event.
-- The container gives a constructor what its types ask for: no provider, no factory. What a single method of a
-  controller uses, such as the log, is a parameter of that method.
+- The container gives a constructor what its types ask for: no provider, no factory. An interface alone has its line,
+  `$app->services([SessionStore::class => DatabaseSessions::class])`, in `bootstrap/app.php` or in the module of a
+  domain in layers. No code uses `$app->container`. What a single method of a controller uses, such as the log, is a
+  parameter of that method.
 
 ### In layers
 
@@ -94,6 +97,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
 | `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
 | `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |
+| `OrderService.php` | Only when another domain calls this one: the use cases that it may call | `Application`, `Domain` |
 
 - `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
   OrderRoutes::all())`.

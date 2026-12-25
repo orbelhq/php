@@ -52,10 +52,10 @@ request to it.
 | Path | What it holds |
 | --- | --- |
 | `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client |
-| `bootstrap/routes.php` | The domains of each version of the API, a line each, and the seeds |
+| `bootstrap/routes.php` | The domains of each version of the API, a line each |
 | `src/` | Your domains, a folder each. It starts empty |
 | `database/migrations/` | The tables of the database, one `.sql` file per change |
-| `database/seeds/` | The fake rows of `orbel db seed`, a file per table |
+| `database/seeds/` | The fake rows of `orbel db seed`, numbered as the migrations: `0001_users.php` |
 | `tests/Feature/`, `tests/Unit/` | The tests that call the API without a server, and those of the rules of a domain |
 | `storage/` | What the API writes: its SQLite database, its cache, the files of its clients |
 | `public/index.php`, `orbel` | The entry of HTTP, and the command line |
@@ -113,7 +113,9 @@ to.
 | `orbel openapi --output=openapi.json` | Write the OpenAPI 3.1 document |
 | `orbel check` | Refuse bypasses, check the style, run PHPStan at its highest level and the tests |
 | `orbel migrate`, `orbel migrate status` | Apply the migrations of `database/migrations/`, or list them |
+| `orbel make seed orders` | Create the next file of `database/seeds/` |
 | `orbel db seed` | Fill the tables with fake rows |
+| `orbel db reset` | Erase the whole database, then apply the migrations again, on a development machine only |
 | `orbel make migration create_products` | Write the next migration |
 | `orbel version new`, `orbel version deprecate 1 --sunset=2027-07-01` | Start the next version of the API, or announce the end of one |
 | `orbel cache clear` | Empty the cache, the sessions included |
@@ -159,6 +161,9 @@ fits, and restart it when it stops:
 | `REQUEST_BODY_MAX` | `1MiB` | A larger body answers `413`. An API that takes files raises it, up to `post_max_size` of PHP |
 | `RESPONSE_BUFFER_MAX` | `1MiB` | A larger answer holds its worker until the client has read the rest: raise it if yours are |
 | `REQUEST_WAIT_MAX` | `5s` | A request that no worker takes in that time answers `503` |
+| `REPLICA_POOL` | `shared` | `reserved` gives the routes of `REPLICA_PATHS` workers of their own |
+| `REPLICA_PATHS` | | The paths of these routes, with a space between them, each with its `*`: `/v1/reports* /v1/statistics*` |
+| `REPLICA_WORKERS` | `2` | How many workers they have, at least 1, beside those of `FRANKENPHP_WORKERS` |
 
 - Count some 3 MiB of memory for each body of 1 MiB that clients send at once, and the size of each answer that they do
   not read. A container of 512 MB holds 150 such bodies, and stops at 300. Raise the memory with either setting.
@@ -168,6 +173,9 @@ fits, and restart it when it stops:
   5 seconds after `DATABASE_TIMEOUT`, unless it is 0, and answers `503`. The driver of PostgreSQL waits for ever, and so does its worker:
   probe `GET /health` and restart the container when it fails, or put PgBouncer in between with a `query_timeout` just
   above `DATABASE_TIMEOUT`. Docker alone marks the container `unhealthy` and does not restart it.
+- With `DATABASE_READ_URL`, set `REPLICA_POOL=reserved` and name in `REPLICA_PATHS` every route that reads the replica:
+  one that is frozen then holds their workers only. The `*` takes what follows too, such as `/v1/reports/` and
+  `/v1/reports/5`. Give the replica a user that has the right to `SELECT` and no other.
 
 It keeps its files in the volume `/app/storage`. `LOG_FORMAT=json` writes each line of the log as one JSON object. Several
 machines share the sessions and the limits through the database: the skills `orbel-sessions` and `orbel-middleware` show
@@ -184,7 +192,7 @@ each task, and the [README of the core](https://github.com/orbelhq/php-framework
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.3. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+^3.7. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
 and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing

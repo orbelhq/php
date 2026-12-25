@@ -10,6 +10,49 @@ All notable changes to `orbel/php` are documented here, following
 - **Breaking:** the skeleton follows `orbel/framework` 4.0. `examples/layered` and the skills set a service with
   `$app->services()`, no longer through the container.
 
+## [3.7.0] - 2026-12-25
+
+### Added
+
+- `REPLICA_POOL=reserved`, optional, gives workers of their own to the routes of `REPLICA_PATHS`, those that read the
+  replica: one that no longer answers holds `REPLICA_WORKERS` workers, 2 by default, and the other routes go on.
+
+### Changed
+
+- A new project requires `orbel/framework` 3.7, whose workers follow the main database after a failover.
+- The image of production holds no program that runs as another user than its caller.
+
+### Fixed
+
+- The socket between the two sites of Caddy has no limit of time of its own: a request that runs for more than
+  `REQUEST_BODY_TIMEOUT`, 30 seconds by default, no longer disturbs those that wait for a worker behind it.
+
+## [3.6.0] - 2026-12-24
+
+### Added
+
+- `.env.example` shows `DATABASE_READ_URL`, optional: a replica of the database, read only where the code asks for it.
+
+### Changed
+
+- A new project requires `orbel/framework` 3.6, which can read a replica of the database.
+
+## [3.5.0] - 2026-12-24
+
+### Changed
+
+- The core moves to [3.5.0](https://github.com/orbelhq/php-framework/releases/tag/v3.5.0), which brings
+  `orbel make seed` and `orbel db reset`.
+- The seeds concern the database, not the routes: `orbel db seed` runs every file of `database/seeds/`, in the order of
+  their numbers, `0001_users.php`, and no line names them. A project that calls `->seeds(...)` still works.
+- The rules say how a domain calls one in layers: through its service, `OrderService`, which that domain has only when
+  another one calls it. In layers, the call is in an adapter, behind a port.
+- The skills follow the core 3.4: what `GET /ready` answers, a limit for the sign-in, migrations outside a transaction,
+  `->maxBody()`, `orbel cache prune` every 5 minutes, and the tests of `If-Match`. The sessions in the database are
+  declared in `bootstrap/app.php`.
+- The example in layers binds its port with `$app->services([...])`, and the rules and the skills no longer name
+  `$app->container`, which the core deprecates.
+
 ## [3.4.0] - 2026-12-24
 
 ### Changed
@@ -312,7 +355,10 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/orbelhq/php/compare/v3.6.0...v3.7.0
+[3.6.0]: https://github.com/orbelhq/php/compare/v3.5.0...v3.6.0
+[3.5.0]: https://github.com/orbelhq/php/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/orbelhq/php/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/orbelhq/php/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/orbelhq/php/compare/v3.1.0...v3.2.0
