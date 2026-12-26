@@ -60,7 +60,7 @@ request to it.
 | `storage/` | What the API writes: its SQLite database, its cache, the files of its clients |
 | `public/index.php`, `orbel` | The entry of HTTP, and the command line |
 | `Dockerfile`, `compose.yaml`, `.devcontainer/` | FrankenPHP in worker mode, for development and for a server |
-| `phpstan.neon.dist` | The modules of your code, and the domains that stay pure |
+| `phpstan.neon.dist` | The modules of your code, one for each domain, with those that it may use |
 | `.ai/skills/`, `.mcp.json` | What an AI agent reads to add a domain, a route or a migration, and its server `orbel mcp` |
 
 [AGENTS.md](AGENTS.md) explains where code goes and the limits it keeps, for humans and coding agents. `composer check`
@@ -94,7 +94,7 @@ short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/3
 
 | Folder | Holds |
 | --- | --- |
-| `Domain/` | Entities, values, errors and ports. `orbel.pure` in `phpstan.neon.dist` keeps Orbel, SQL and HTTP out of it |
+| `Domain/` | Entities, values, errors and ports. `orbel check` keeps Orbel, SQL and HTTP out of it |
 | `Application/` | The use cases, one class each |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs |
 | `Http/` | The routes, the controller, the params and the responses |
@@ -192,7 +192,7 @@ each task, and the [README of the core](https://github.com/orbelhq/php-framework
 ## Versions
 
 The skeleton moves with the core and shares its major version: `orbel/php` 3.x requires `orbel/framework`
-^3.7. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
+^3.8. The default branch `3.x` holds the current version, `2.x` and `1.x` the previous ones (bug and security fixes)
 and `main` the next major one. See the [release policy](https://github.com/orbelhq/php-framework/blob/3.x/RELEASES.md).
 
 ## Contributing

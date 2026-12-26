@@ -17,6 +17,5 @@ parameters:
         # The modules of src/, one per business domain, with those that each one may use: list them once there are several.
         modules:
             App\Orders: []
-        # The namespaces that use nothing but themselves and the values of PHP: the Domain of each domain in layers.
-        pure:
-            - App\Orders\Domain
+        # The namespaces that use nothing but themselves and the values of PHP. A layer Domain is one without a line here.
+        pure: []
