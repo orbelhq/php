@@ -78,7 +78,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `User.php` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
 - Another domain is reached through its service, with its params, and its model, never through its table. A seed does
-  the same. `orbel check` refuses the rest.
+  the same. `orbel check` refuses the rest, however many classes stand between: it follows the types.
 - Each domain is a module of `orbel.modules` in `phpstan.neon.dist`, with those it may use: list it there once there are
   several.
 - A domain may add a class for a role of its own, such as the client of another API: `src/Orders/Payments.php`. It holds
@@ -92,11 +92,11 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 
 | Folder of `src/Orders/` | Holds | Uses |
 | --- | --- | --- |
-| `Domain/` | Entities, values, errors and ports, listed in `orbel.pure` | Itself and the values of PHP |
-| `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain` |
+| `Domain/` | Entities, values, errors and ports | Itself and the values of PHP |
+| `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain`, never a table |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
-| `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
-| `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |
+| `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain`, never a port: a use case calls it |
+| `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them, and opens no table |
 | `OrderService.php` | Only when another domain calls this one: the use cases that it may call | `Application`, `Domain` |
 
 - `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
