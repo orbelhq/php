@@ -19,14 +19,14 @@ The first word is the name of the model, singular and in PascalCase, then come i
 | `src/Products/ProductController.php` | What answers each route |
 | `src/Products/CreateProductParams.php`, `UpdateProductParams.php`, `ListProductsParams.php` | What a client sends, with its rules |
 | `src/Products/ProductResponse.php` | The public JSON |
-| `src/Products/ProductService.php` | `list`, `find`, `create`, `update`, `delete`, on its table |
+| `src/Products/ProductService.php` | `list`, `find`, `create`, `update`, `delete` |
 | `src/Products/Product.php` | What is stored, and its business rules |
 | `database/migrations/<number>_create_products.sql` | Its table |
 | `tests/Feature/ProductsTest.php` | The tests that call its routes as a client does |
 
 Orbel finds `ProductRoutes` and serves it: no file lists the domains. Then add the bounds of each field to
-`CreateProductParams`, `#[Unique]` to the model and `UNIQUE` to the migration where one is needed, and run `orbel
-check`.
+`CreateProductParams`, a `UNIQUE` constraint to the migration where one is needed, with its check in the service (skill
+`orbel-data`), and run `orbel check`.
 
 Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain
 for each `POST /v1/products` in it, with the fields and the bounds of its body. It names what the code would not
@@ -36,8 +36,9 @@ follow, such as a free `pattern`: write that domain with `make resource`, then a
 - Another domain reaches the products through `ProductService`, received in the constructor of its own service. It never
   opens the table `products`. Once a project has several domains, list them in `orbel.modules` of `phpstan.neon.dist`,
   each with those it may use: `orbel check` then refuses any other use, and a cycle.
-- Related models hold the id of the other: a post has `public int $user_id`, and the service of the posts lists those of
-  a user with `paginate($page, ['user_id' => $id])`.
+- A model holds the id of one of another domain: a post has `public private(set) int $user_id`, and the service of the
+  posts lists those of a user with `$this->entities->page(Post::class, $page, ['user_id' => $id])`. Two models of one
+  domain may use the relations of Doctrine, such as `#[ManyToOne]`.
 - A business rule lives in the model or in the service, never in a controller: skill `orbel-data`.
 
 ## Call another domain
@@ -78,9 +79,9 @@ Write, in order:
    `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check` then refuses Orbel, SQL, a file or HTTP
    there.
 2. `Application/`: a class per use case, with one method, `__invoke`. It asks for the port, never for the adapter.
-3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, over a table of `OrderRow`. `$table->change($id,
-   $rule)` reads, applies the rule and writes on the row that it holds. The model may say `public string $id`: the table
-   then stores the UUID that `nextId()` gave.
+3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, with `Entities` and the entity `OrderRow`. Its
+   `change()` holds the row in a transaction, gives the `Order` to the rule, then keeps what the rule gave. The `id` is
+   the UUID of `nextId()`: `#[Id, Column] public private(set) string $id`, without `GeneratedValue`.
 4. `Http/`: the routes, the controller, the params and the responses.
 5. `OrderModule::routes($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
    port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.

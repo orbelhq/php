@@ -39,7 +39,8 @@ runs: `{"errors": {"email": ["The email field must be a valid email address."]}}
 - `#[Partial] final class UpdateUserParams extends Params`, with the fields that a change accepts: only those sent
   change.
 - `#[Lowercase]` stores and compares an email in lowercase: without it, `Ada@Example.com` is another user.
-- A unique value is `#[Unique]` on the field of the model, with a `UNIQUE` constraint in the migration: `422`.
+- A unique value has a `UNIQUE` constraint in the migration, and the service looks for it before the write, then throws
+  `TakenException`: `422`, skill `orbel-data`.
 - That another resource exists is a rule of the service: `$this->venues->find($params->venue_id)` answers `404` when
   it does not.
 - A rule of your own is an attribute that implements `Orbel\Validation\Rule`.

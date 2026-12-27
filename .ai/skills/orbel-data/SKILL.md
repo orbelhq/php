@@ -5,35 +5,53 @@ description: Store the data of an Orbel API in its SQL database (tables, migrati
 
 # Store data
 
-The service of a domain opens its table: `$tables->of(Product::class)`, the table `products` of the model.
+Doctrine ORM stores the models. The service of a domain asks for `Orbel\Doctrine\Entities` in its constructor:
 
 | Call | What it does |
 | --- | --- |
-| `paginate($page, $params)` | A page of the rows with equal values, in the order of `sort` (`id`, `-id`): a null value filters nothing |
-| `find($id)`, `findMany($ids)`, `first(['code' => $code])` | One row, or many at once, by id |
-| `create($values)` | Adds a row, and gives it with its id |
-| `update($id, $values, $check)`, `delete($id, $check)` | Changes or removes a row, once `$check` accepts it |
-| `change($id, $rule, $check)` | Reads, decides and writes in one step, once `$check`, optional, accepts the row |
+| `page(Product::class, $page, $params)` | A page of the rows with equal values, in the order of `sort` (`id`, `-id`): a null value filters nothing |
+| `store()` | The `EntityManagerInterface`, to read: `store()->find(Product::class, $id)`, `getRepository(Product::class)->findOneBy(['code' => $code])` |
+| `transaction($work)` | Gives the store to `$work`, then writes what it changed, with the rest of the request |
+| `fill($product, $params)` | Gives a model the fields of a request, and keeps those that it did not send. It takes the fields of the model only: `[...$params, 'photo' => $path]` gives one that the request sends in another form |
+| `replica()` | The same, read in the replica of `DATABASE_READ_URL`, for a read that may miss the last changes |
 
-The values are the params of the request, or an array: `[...$params, 'active' => true]`.
+The model `Product` is stored in the table `products`, and a field in the column of its name. A field that a new row has
+before anyone gives it one has its value in the class: `public private(set) bool $active = true;`.
 
-A business rule is a method of the model. It gives the fields to change, or throws a `RefusedException` of
-`Orbel\Domain`, answered with `409`:
+A business rule is a method of the model. It changes the fields, or throws a `RefusedException` of `Orbel\Domain`,
+answered with `409`:
 
 ```php
-/**
- * @return array{active: bool}
- */
-public function deactivated(): array
+public function deactivate(): void
 {
-    return $this->active
-        ? ['active' => false]
-        : throw new RefusedException('The user is already deactivated.');
+    if (!$this->active) {
+        throw new RefusedException('The user is already deactivated.');
+    }
+
+    $this->active = false;
 }
 ```
 
-The service calls `$this->table->change($id, static fn(User $user): array => $user->deactivated(), $check)`: of two
-requests at once, the second gets what the first stored. `$check`, optional, is that of `If-Match`: it runs first.
+Only the service of the domain calls a rule, on a row read in `transaction()`: on a model that `find()` gave, the change
+is never stored, and nothing says so. The service holds the row, checks `If-Match`, then calls the rule. Of two requests at once, the second gets what the
+first stored:
+
+```php
+return $this->entities->transaction(static function (EntityManagerInterface $store) use ($id, $check): User {
+    $user = self::held($store, $id, $check);
+    $user->deactivate();
+
+    return $user;
+});
+```
+
+`held()` is written by `orbel make resource`: it reads with `LockMode::PESSIMISTIC_WRITE`, and an unknown id is a
+`NotFoundException`, answered with `404`.
+
+A unique value has a `UNIQUE` constraint, whose refusal answers `409`. To name the field with a `422`, look for the value
+in the same transaction, and throw `new TakenException('email')` when another row has it: `UserService::unique()` of
+[the example](https://github.com/orbelhq/php/blob/main/examples/flat/src/Users/UserService.php). An error leaves
+`transaction()`, which undoes everything: never catch one inside to go on with the writes.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
 `mysql://user:password@host:3306/name`. AGENTS.md gives the command that adds the server to `compose.yaml`.
@@ -47,7 +65,8 @@ orbel migrate status                   # applied or pending
 ```
 
 Write the SQL of your database, with an integer `id` that it gives itself, or the UUID that the repository gives, and a
-`UNIQUE` constraint for each `#[Unique]` field of the model. An applied migration is never edited: add one.
+`UNIQUE` constraint for each value that a single row has. An applied migration is never edited: add one. Doctrine never
+writes a table: run none of its commands.
 
 Each file runs in a transaction, which MySQL ends at each `CREATE`, `ALTER` or `DROP`: one change per file there. A
 statement that waits for a table for more than 5 seconds, the `lock_timeout` of PostgreSQL, fails its file, so that the
@@ -58,10 +77,11 @@ run it again.
 
 ## Queries
 
-A query that a table does not have goes in a class of the domain with a name of its own, such as `TopProducts`, which
-asks for `Orbel\Database\Database` in its constructor. Values always go through the placeholders, never in the text of
-a query: `$this->database->select('SELECT name FROM products WHERE price < ?', [$most])`. `transaction()` groups the
-writes of several tables. Paginate every list; never query inside a loop: `findMany($ids)` reads many rows at once.
+A list with other conditions, or a report, goes in a class of the domain with a name of its own, such as `TopProducts`.
+It asks for `Entities` and writes the query with `store()->createQueryBuilder()`, or for `Orbel\Database\Database` and
+writes it in SQL: `$this->database->select('SELECT name FROM products WHERE price < ?', [$most])`. Values always go
+through the placeholders, never in the text of a query. Both share one connection and one transaction. Paginate every
+list; never query inside a loop: `findBy(['id' => $ids])` reads many rows at once.
 
 ## Seeds
 

@@ -77,7 +77,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `UserController.php` | What answers each route: `list`, `show`, `create`, `update`, `delete`, then its own verbs, such as `deactivate` | The storage, the routes |
 | `CreateUserParams.php`, `UpdateUserParams.php`, `ListUsersParams.php` | What a client sends, with its rules | HTTP, the storage, any other role |
 | `UserResponse.php` | The public JSON | HTTP, the storage, the params, the service |
-| `UserService.php` | The use cases on its table: `list`, `find`, `create`, `update`, `delete`, then its own | HTTP, the response |
+| `UserService.php` | The use cases and the storage of the model: `list`, `find`, `create`, `update`, `delete`, then its own | HTTP, the response |
 | `User.php` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
 - Another domain is reached through its service, with its params, and its model, never through its table. A seed does
@@ -104,7 +104,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 
 - The module is required: Orbel looks for an entry at the root of the folder, never in `Http/`.
 - An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
-  `$condition->version(...)` on the row that the adapter holds, in `$table->change()`. The route says
+  `$condition->version(...)` on the row that the adapter holds, in its transaction. The route says
   `->requirePrecondition()`.
 - The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered): read it before
   you write one.
@@ -127,16 +127,19 @@ database.
 - `UserResponse` is the public JSON contract, never the model: only the fields it declares are sent. `new
   Created(...)` answers 201 and the location, `void` 204, and a page its `meta`; `->returns(UserResponse::class)`
   documents what a page, a creation or an `Accepted` holds.
-- An unknown id answers 404 and a taken `#[Unique]` value 422 by themselves. A business rule throws
-  `new RefusedException('The user is already deactivated.')`, of `Orbel\Domain`: 409. A controller may throw
+- The service throws the errors of `Orbel\Domain`: `new NotFoundException('...')` for an unknown id, 404, and
+  `new TakenException('email')` for a value that another row has, 422. A business rule throws
+  `new RefusedException('The user is already deactivated.')`: 409. A controller may throw
   `new HttpException(403, '...')` for a refusal of HTTP. All render as problem details (RFC 9457).
-- A method that changes a resource gives `$condition->on(UserResponse::of(...))` to the service, which gives it to the
-  table: a client that read another version gets 412.
+- A method that changes a resource gives `$condition->on(UserResponse::of(...))` to the service, which calls it with the
+  row that it holds, before the change: a client that read another version gets 412.
 - The input is a class that extends `Params`: its typed properties are the fields, its attributes the rules
   (`#[Email]`, `#[Min(1), Max(80)]`).
-- A model is a `#[Model] final readonly` class with its `id`, public properties and no constructor.
-  `$tables->of(User::class)` reads and writes the table `users`. `change($id, $rule)` reads, decides and writes in one
-  step: use it whenever a change depends on what is stored.
+- A model is a `final` class marked `#[Model]` and `#[Entity]`, stored by Doctrine ORM in the table `users`: a
+  `#[Column] public private(set)` property for each field, no constructor, and a method for each of its rules. The
+  service asks for `Orbel\Doctrine\Entities`: it reads with `store()`, and changes a model in `transaction()`, on the row
+  read there with `LockMode::PESSIMISTIC_WRITE`, so that two requests take turns. Anywhere else, the change is lost
+  without a word: skill `orbel-data`.
 - A new field needs a migration: `orbel make migration add_age_to_users`, then `orbel migrate`. Never change an
   applied one.
 - `->idempotent()`, experimental, runs a `POST` once per `Idempotency-Key`: use it where a request sent twice would
