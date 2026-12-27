@@ -5,6 +5,10 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- PHP 8.6 is supported: every change is tested on it, and so is the image, with `PHP_VERSION=8.6` in `.env`.
+
 ### Changed
 
 - **Breaking:** `bootstrap/routes.php` is gone: Orbel finds the domains of `src/` and serves them. `bootstrap/app.php` holds
@@ -15,6 +19,23 @@ All notable changes to `orbel/php` are documented here, following
   skills and `AGENTS.md` follow it.
 - **Breaking:** the image has the extensions `pgsql` and `sockets`, which `orbel/framework` 4.0 needs for PostgreSQL, and
   no longer `pdo_pgsql`. A PostgreSQL server that is frozen no longer holds the workers for ever.
+- The skill `orbel-endpoint` publishes a product with `PUT /products/{id}/publication`, where its example had a verb in the
+  path, and says that a path names a thing.
+
+### Fixed
+
+- The image has the extension `mbstring` on PHP 8.6 too: the official one no longer holds it, and a slower polyfill took its
+  place without a word.
+
+## [3.8.0] - 2026-12-26
+
+### Changed
+
+- The core moves to [3.8.0](https://github.com/orbelhq/php-framework/releases/tag/v3.8.0), whose `orbel check` keeps the tables
+  behind the service by the types of the whole project. The API runs as before; `orbel check` may refuse code that it
+  let through.
+- A layer `Domain` is pure without a line in `orbel.pure` of `phpstan.neon.dist`: a project that lists it may drop it.
+- The rules and the skills say it, and that `Http` calls a use case, never a port.
 
 ## [3.7.0] - 2026-12-25
 
@@ -361,7 +382,8 @@ The first stable version, with `orbel/framework` and `orbel/capsule` 1.0.
 - `AGENTS.md` and `CLAUDE.md` for AI coding agents.
 - Strict checks: PHPStan max with strict rules, PER-CS 2.0, PHPUnit, CI on PHP 8.2 to 8.5.
 
-[Unreleased]: https://github.com/orbelhq/php/compare/v3.7.0...HEAD
+[Unreleased]: https://github.com/orbelhq/php/compare/v3.8.0...HEAD
+[3.8.0]: https://github.com/orbelhq/php/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/orbelhq/php/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/orbelhq/php/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/orbelhq/php/compare/v3.4.0...v3.5.0

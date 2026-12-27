@@ -75,14 +75,13 @@ compute. [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/lay
 Write, in order:
 
 1. `Domain/`: the aggregate `Order`, its values, its errors (`final class OrderNotFound extends DomainException {}`) and
-   the port `interface OrderRepository`, whose `nextId()` gives the id that `Order::place($id, ...)` takes. List
-   `App\Orders\Domain` in `orbel.pure` of `phpstan.neon.dist`: `orbel check` then refuses Orbel, SQL, a file or HTTP
-   there.
+   the port `interface OrderRepository`, whose `nextId()` gives the id that `Order::place($id, ...)` takes.
+   `orbel check` refuses Orbel, SQL, a file or HTTP there.
 2. `Application/`: a class per use case, with one method, `__invoke`. It asks for the port, never for the adapter.
 3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, with `Entities` and the entity `OrderRow`. Its
    `change()` holds the row in a transaction, gives the `Order` to the rule, then keeps what the rule gave. The `id` is
    the UUID of `nextId()`: `#[Id, Column] public private(set) string $id`, without `GeneratedValue`.
-4. `Http/`: the routes, the controller, the params and the responses.
+4. `Http/`: the routes, the controller, the params and the responses. The controller calls a use case, never the port.
 5. `OrderModule::routes($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
    port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.
    `new Problem(409, $type, $title)` names the problem.
