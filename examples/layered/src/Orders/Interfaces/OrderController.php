@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Orders\Http;
+namespace App\Orders\Interfaces;
 
 use App\Orders\Application\CancelOrder;
 use App\Orders\Application\PayOrder;

@@ -96,7 +96,7 @@ short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/m
 | `Domain/` | Entities, values, errors and ports. `orbel check` keeps Orbel, SQL and HTTP out of it |
 | `Application/` | The use cases, one class each |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs |
-| `Http/` | The routes, the controller, the params and the responses |
+| `Interfaces/` | The routes, the controller, the params and the responses |
 | `OrderModule.php` | The entry that Orbel finds: binds each port to its adapter, gives each error of the domain its answer, with `$app->problems()`, then the routes |
 
 Both live side by side in a project, and `orbel check` holds both. Start flat: a domain moves to layers when it needs

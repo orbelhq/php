@@ -81,7 +81,7 @@ Write, in order:
 3. `Infrastructure/`: `SqlOrderRepository implements OrderRepository`, with `Entities` and the entity `OrderRow`. Its
    `change()` holds the row in a transaction, gives the `Order` to the rule, then keeps what the rule gave. The `id` is
    the UUID of `nextId()`: `#[Id, Column] public private(set) string $id`, without `GeneratedValue`.
-4. `Http/`: the routes, the controller, the params and the responses. The controller calls a use case, never the port.
+4. `Interfaces/`: the routes, the controller, the params and the responses. The controller calls a use case, never the port.
 5. `OrderModule::routes($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
    port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.
    `new Problem(409, $type, $title)` names the problem.

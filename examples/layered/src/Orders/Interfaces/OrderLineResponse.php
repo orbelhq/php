@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Orders\Http;
+namespace App\Orders\Interfaces;
 
 use App\Orders\Domain\OrderLine;
 use Orbel\Http\Response;

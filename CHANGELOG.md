@@ -5,6 +5,11 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the layer of a domain that faces the client is the folder `Interfaces/`, no longer `Http/`, in
+  `examples/layered`, the skills and `AGENTS.md`.
+
 ## [4.0.0-rc.1] - 2026-12-27
 
 With `orbel/framework` 4.0 and `orbel/doctrine` 1.0. The [UPGRADE.md of the

@@ -98,11 +98,11 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `Domain/` | Entities, values, errors and ports | Itself and the values of PHP |
 | `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain`, never a table |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
-| `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain`, never a port: a use case calls it |
+| `Interfaces/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain`, never a port: a use case calls it |
 | `OrderModule.php` | `routes($app)`: binds each port to its adapter, gives each error its answer with `$app->problems()`, then returns `OrderRoutes::all()` | All of them, and opens no table |
 | `OrderService.php` | Only when another domain calls this one: the use cases that it may call | `Application`, `Domain` |
 
-- The module is required: Orbel looks for an entry at the root of the folder, never in `Http/`.
+- The module is required: Orbel looks for an entry at the root of the folder, never in `Interfaces/`.
 - An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in its transaction. The route says
   `->requirePrecondition()`.
