@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,16 +77,32 @@ jobs:
         run: composer check
 
   image:
-    name: Docker image
+    name: Docker image, PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']
+    env:
+      PHP_VERSION: ${{ matrix.php }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Build the image of the server
-        run: docker build --target prod --tag orbel-php .
+        run: docker build --build-arg PHP_VERSION --target prod --tag orbel-php .
+
+      # A polyfill hides from Composer an extension that the image of PHP lacks.
+      - name: It has the extensions of PHP that Orbel needs, and those that make it fast
+        run: |
+          docker run --rm --entrypoint php orbel-php -r '
+            $needed = ["apcu", "fileinfo", "intl", "mbstring", "pdo_mysql", "pdo_pgsql", "pdo_sqlite", "posix",
+              "Zend OPcache", "zip", "zlib"];
+            $missing = array_diff($needed, get_loaded_extensions());
+            echo PHP_VERSION, " lacks: ", implode(", ", $missing) ?: "nothing", "\n";
+            exit($missing === [] && str_starts_with(PHP_VERSION, $argv[1]) ? 0 : 1);' "$PHP_VERSION"
 
       - name: It starts, and answers /health and /ready
         run: |
@@ -191,7 +207,7 @@ jobs:
         if: github.repository == 'orbelhq/php'
         run: |
           cp -R examples/flat/. .
-          docker build --target prod --tag orbel-users .
+          docker build --build-arg PHP_VERSION --target prod --tag orbel-users .
           docker run --detach --name users --publish 8000:8000 orbel-users
           trap 'docker logs users' EXIT
           docker exec users php orbel migrate

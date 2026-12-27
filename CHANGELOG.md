@@ -5,6 +5,15 @@ All notable changes to `orbel/php` are documented here, following
 
 ## [Unreleased]
 
+### Added
+
+- PHP 8.6 is supported: every change is tested on it, and so is the image, with `PHP_VERSION=8.6` in `.env`.
+
+### Fixed
+
+- The image has the extension `mbstring` on PHP 8.6 too: the official one no longer holds it, and a slower polyfill took its
+  place without a word.
+
 ## [3.8.0] - 2026-12-26
 
 ### Changed

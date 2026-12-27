@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
 
-# The image of the API: `dev` for `orbel up`, `prod` for a server. PHP_VERSION is that of .env, 8.4 or 8.5.
+# The image of the API: `dev` for `orbel up`, `prod` for a server. PHP_VERSION is that of .env, 8.4 to 8.6.
 ARG PHP_VERSION=8.4
 
 FROM dunglas/frankenphp:1-php${PHP_VERSION}-trixie AS base
 WORKDIR /app
-RUN install-php-extensions @composer opcache apcu intl zip pdo_pgsql pdo_mysql
+# The images of PHP 8.6 no longer have mbstring. Composer would say nothing: a slower polyfill takes its place.
+RUN install-php-extensions @composer opcache apcu intl mbstring zip pdo_pgsql pdo_mysql
 ENV SERVER_NAME=:8000
 EXPOSE 8000
 # A read of MySQL that nothing answers is given up, on a connection that the project opens itself. Orbel sets the time of
