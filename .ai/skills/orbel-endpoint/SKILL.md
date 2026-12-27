@@ -18,7 +18,8 @@ description: Add or change an endpoint of an Orbel API. Use when adding a route,
    ```
 
 4. The route, in the list of `ProductRoutes`:
-   `Route::post('/products/{id:int}/publish', [ProductController::class, 'publish'])->summary('Publish a product')`.
+   `Route::put('/products/{id:int}/publication', [ProductController::class, 'publish'])->summary('Publish a product')`.
+   A path names a thing, never an action: `PUT` a `publication`, not `POST` to `publish`.
 5. A test in `tests/Feature/ProductsTest.php`, then `orbel check`.
 
 | Read | With |
