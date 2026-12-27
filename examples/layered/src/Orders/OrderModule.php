@@ -8,19 +8,25 @@ use App\Orders\Domain\InvalidOrder;
 use App\Orders\Domain\OrderClosed;
 use App\Orders\Domain\OrderNotFound;
 use App\Orders\Domain\OrderRepository;
+use App\Orders\Http\OrderRoutes;
 use App\Orders\Infrastructure\SqlOrderRepository;
 use Orbel\Foundation\Application;
 use Orbel\Http\Problem;
+use Orbel\Routing\Group;
+use Orbel\Routing\Route;
 
 /**
- * Wires the orders: each port to its adapter, and each error of the domain to what the client reads.
- * `bootstrap/routes.php` calls it.
+ * The entry of the orders, that Orbel finds: each port with its adapter, each error of the domain with what the client
+ * reads, and the routes.
  */
 final class OrderModule
 {
-    public static function register(Application $app): Application
+    /**
+     * @return list<Route|Group>
+     */
+    public static function routes(Application $app): array
     {
-        return $app->services([OrderRepository::class => SqlOrderRepository::class])->problems([
+        $app->services([OrderRepository::class => SqlOrderRepository::class])->problems([
             OrderNotFound::class => 404,
             OrderClosed::class => new Problem(
                 409,
@@ -29,5 +35,7 @@ final class OrderModule
             ),
             InvalidOrder::class => 422,
         ]);
+
+        return OrderRoutes::all();
     }
 }

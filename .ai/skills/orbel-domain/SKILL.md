@@ -24,7 +24,7 @@ The first word is the name of the model, singular and in PascalCase, then come i
 | `database/migrations/<number>_create_products.sql` | Its table |
 | `tests/Feature/ProductsTest.php` | The tests that call its routes as a client does |
 
-It adds `ProductRoutes::all()` to the last version in `bootstrap/routes.php`. Then add the bounds of each field to
+Orbel finds `ProductRoutes` and serves it: no file lists the domains. Then add the bounds of each field to
 `CreateProductParams`, `#[Unique]` to the model and `UNIQUE` to the migration where one is needed, and run `orbel
 check`.
 
@@ -82,10 +82,10 @@ Write, in order:
    $rule)` reads, applies the rule and writes on the row that it holds. The model may say `public string $id`: the table
    then stores the UUID that `nextId()` gave.
 4. `Http/`: the routes, the controller, the params and the responses.
-5. `OrderModule::register($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
+5. `OrderModule::routes($app)`: `$app->services([OrderRepository::class => SqlOrderRepository::class])` binds the
    port: a worker does not start without it. `$app->problems([OrderNotFound::class => 404])` answers the errors.
    `new Problem(409, $type, $title)` names the problem.
-6. `bootstrap/routes.php`: `OrderModule::register($app)->version(1, OrderRoutes::all())`.
+   It ends with `return OrderRoutes::all();`: Orbel finds the module at the root of the folder, and serves these routes.
 
 The version of the aggregate is its `ETag`: `->etag($order->version)`, set by `OrderResponse::of()`. The
 controller gives `$condition->version(...)` to the use case, which calls it with the stored version before the change:

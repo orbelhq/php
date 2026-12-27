@@ -8,7 +8,7 @@ use Orbel\Routing\Group;
 use Orbel\Routing\Route;
 
 /**
- * The routes of the users: `bootstrap/routes.php` lists them in a version.
+ * The routes of the users, that Orbel finds and serves.
  *
  * They are an example, open to anyone: before you put the API online, protect those that change something with
  * `->requireSession()`, or remove them.

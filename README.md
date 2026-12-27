@@ -51,9 +51,8 @@ request to it.
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares: the middlewares, the limit of each client |
-| `bootstrap/routes.php` | The domains of each version of the API, a line each |
-| `src/` | Your domains, a folder each. It starts empty |
+| `bootstrap/app.php` | What the project adds: the middlewares, the limit of each client, a second version |
+| `src/` | Your domains, a folder each, that Orbel finds and serves. It starts empty |
 | `database/migrations/` | The tables of the database, one `.sql` file per change |
 | `database/seeds/` | The fake rows of `orbel db seed`, numbered as the migrations: `0001_users.php` |
 | `tests/Feature/`, `tests/Unit/` | The tests that call the API without a server, and those of the rules of a domain |
@@ -76,8 +75,8 @@ orbel make resource Product name:string price:number
 orbel migrate
 ```
 
-This writes the domain `src/Products/`, its migration and its tests, and adds `ProductRoutes::all()` to the last
-version of `bootstrap/routes.php`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`,
+This writes the domain `src/Products/`, its migration and its tests. Orbel serves it at once: no file lists the domains.
+A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`,
 `number` or `boolean`.
 
 When the API is designed first, `orbel make api openapi.json` writes the same domain for each `POST /v1/products` of its
@@ -98,7 +97,7 @@ short and quick to read. [`examples/flat`](https://github.com/orbelhq/php/tree/3
 | `Application/` | The use cases, one class each |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs |
 | `Http/` | The routes, the controller, the params and the responses |
-| `OrderModule.php` | Binds each port to its adapter, and gives each error of the domain its answer, with `$app->problems()` |
+| `OrderModule.php` | The entry that Orbel finds: binds each port to its adapter, gives each error of the domain its answer, with `$app->problems()`, then the routes |
 
 Both live side by side in a project, and `orbel check` holds both. Start flat: a domain moves to layers when it needs
 to.
