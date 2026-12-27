@@ -9,6 +9,11 @@ All notable changes to `orbel/php` are documented here, following
 
 - PHP 8.6 is supported: every change is tested on it, and so is the image, with `PHP_VERSION=8.6` in `.env`.
 
+### Changed
+
+- The skill `orbel-endpoint` publishes a product with `PUT /products/{id}/publication`, where its example had a verb in the
+  path, and says that a path names a thing.
+
 ### Fixed
 
 - The image has the extension `mbstring` on PHP 8.6 too: the official one no longer holds it, and a slower polyfill took its
