@@ -106,7 +106,7 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 - An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in its transaction. The route says
   `->requirePrecondition()`.
-- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/3.x/examples/layered): read it before
+- The whole of it is in [examples/layered](https://github.com/orbelhq/php/tree/main/examples/layered): read it before
   you write one.
 
 ### Tests

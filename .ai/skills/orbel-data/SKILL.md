@@ -87,7 +87,7 @@ list; never query inside a loop: `findBy(['id' => $ids])` reads many rows at onc
 
 `orbel make seed products` writes the next file of `database/seeds/`, `0002_products.php`. It returns a function that
 creates fake rows through the service. A seed comes after those whose rows it names. [The one of the
-users](https://github.com/orbelhq/php/blob/3.x/examples/flat/database/seeds/0001_users.php) is an example. `Fake` gives
+users](https://github.com/orbelhq/php/blob/main/examples/flat/database/seeds/0001_users.php) is an example. `Fake` gives
 `name()`, `email()`, `word()`, `sentence(6)`, `number(1, 100)`, `boolean()`, `date()` and `pick(['draft',
 'published'])`. `orbel db seed` runs every file, in the order of the numbers; `orbel db reset` erases the database and
 applies the migrations again.
