@@ -5,12 +5,13 @@ description: Version the routes of an Orbel API and document them. Use when a ch
 
 # Versions
 
-- `->version(1, UserRoutes::all())` of `bootstrap/routes.php` serves the domains of version 1 under `/v1`. A client
-  may also send `Accept-Version: 1` on a path without a prefix.
+- Orbel serves the domains of `src/` under `/v1`. A client may also send `Accept-Version: 1` on a path without a prefix.
 - A breaking change goes in a new version: a removed or renamed field, a new required one, another status. `orbel
-  version new` adds `->version(2, ...)` with the domains of the last one. Give the domain that breaks a class
-  `UserV2Routes`, with a `UserV2Controller` and a `UserV2Response`, and list it in place of `UserRoutes`. The
-  service and the model are shared. Adding a field or a route is not breaking.
+  version new` opens it in `bootstrap/app.php`, `->versions(2)`: each domain then answers in version 2 as in version 1.
+  Give the domain that breaks `src/Users/UserV2Routes.php`, whose `all()` lists every route that it has in version 2,
+  with a `UserV2Controller` and a `UserV2Response`: Orbel finds it. For a domain with a module, write `OrderV2Module`.
+  The service and the model are shared. Adding a field or a route is not breaking.
+- `orbel routes` names an entry whose version is not open.
 - Deprecate an old version: `orbel version deprecate 1 --sunset=2027-07-01`. Its responses then carry the headers
   `Deprecation` and `Sunset`.
 

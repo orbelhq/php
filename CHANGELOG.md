@@ -7,6 +7,8 @@ All notable changes to `orbel/php` are documented here, following
 
 ### Changed
 
+- **Breaking:** `bootstrap/routes.php` is gone: Orbel finds the domains of `src/` and serves them. `bootstrap/app.php` holds
+  what the project adds, such as `->versions(2)`. `OrderModule::routes($app)` of `examples/layered` gives its routes.
 - **Breaking:** the skeleton follows `orbel/framework` 4.0. `examples/layered` and the skills set a service with
   `$app->services()`, no longer through the container.
 - **Breaking:** the image has the extensions `pgsql` and `sockets`, which `orbel/framework` 4.0 needs for PostgreSQL, and

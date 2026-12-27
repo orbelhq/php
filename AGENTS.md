@@ -54,13 +54,16 @@ where each one keeps each concept.
 
 | Path | Holds |
 | --- | --- |
-| `bootstrap/app.php` | What every domain shares, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()` |
-| `bootstrap/routes.php` | A line for each version with its domains, `->version(1, UserRoutes::all())` |
+| `bootstrap/app.php` | What the project adds, as typed code: the middlewares, `->throttle()`, `->problems()`, `->checks()`, `->versions(2)`. Never a domain |
 | `bootstrap/Middleware/` | The technical middlewares of the project (namespace `Bootstrap\Middleware`), when it has some: no storage, no service or use case |
 | `database/migrations/`, `database/seeds/` | The tables, one `.sql` file per change, and the fake rows of `orbel db seed`, which runs every file in the order of the numbers |
 
 There is no `config/`: a setting that changes with the server is in `.env`, and one of a domain is a `readonly` object
 that its service receives. Never write in `vendor/`.
+
+Orbel finds the domains: each folder of `src/` is served by the entry at its root, `OrderModule` or else `UserRoutes`.
+From version 2 on, by `UserV2Routes` when the domain changes something, or as before. The start refuses a controller
+without an entry, and two entries of one version.
 
 A domain has one of two forms. Flat is the default; layers are for a domain whose rules weigh more than its storage.
 
@@ -96,11 +99,10 @@ Each domain is a flat folder, plural, `src/Users/`, with a file per role named a
 | `Application/` | The use cases, a class each: `PlaceOrder`, `PayOrder` | `Domain` |
 | `Infrastructure/` | The adapters of the ports: SQL, the clients of other APIs | `Domain`, the storage, the service of another domain |
 | `Http/` | `OrderRoutes`, `OrderController`, the params, the responses | `Application`, `Domain` |
-| `OrderModule.php` | `register($app)`: binds each port to its adapter, and gives each error its answer with `$app->problems()` | All of them |
+| `OrderModule.php` | `routes($app)`: binds each port to its adapter, gives each error its answer with `$app->problems()`, then returns `OrderRoutes::all()` | All of them |
 | `OrderService.php` | Only when another domain calls this one: the use cases that it may call | `Application`, `Domain` |
 
-- `bootstrap/routes.php` calls the module, then lists the routes: `OrderModule::register($app)->version(1,
-  OrderRoutes::all())`.
+- The module is required: Orbel looks for an entry at the root of the folder, never in `Http/`.
 - An aggregate has a version: its response names it, `->etag($order->version)`, and the use case checks
   `$condition->version(...)` on the row that the adapter holds, in `$table->change()`. The route says
   `->requirePrecondition()`.

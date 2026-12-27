@@ -123,7 +123,7 @@ jobs:
       # More clients than workers ask for 10 MB each and read nothing: Caddy keeps the answers, and frees the workers.
       - name: Clients that do not read their answers hold no worker
         run: |
-          cat > routes.php <<'PHP'
+          cat > app.php <<'PHP'
           <?php
 
           use Orbel\Foundation\Application;
@@ -134,7 +134,7 @@ jobs:
           ]);
           PHP
           docker run --detach --name readers --publish 8001:8000 \
-            --volume "$PWD/routes.php:/app/bootstrap/routes.php:ro" orbel-php
+            --volume "$PWD/app.php:/app/bootstrap/app.php:ro" orbel-php
           trap 'docker logs readers; docker rm --force readers' EXIT
           health() { curl --fail --silent --show-error --max-time 5 "$@" http://localhost:8001/health; }
           health --retry 20 --retry-delay 1 --retry-all-errors
@@ -151,19 +151,19 @@ jobs:
       # waits gets the answer of its route.
       - name: Long requests leave the others whole, and the reserved workers hold theirs only
         run: |
-          cat > routes.php <<'PHP'
+          cat > app.php <<'PHP'
           <?php
 
           use Orbel\Foundation\Application;
           use Orbel\Routing\Route;
 
-          return static fn(Application $app): Application => $app->routes([
+          return static fn(Application $app): Application => $app->throttle(60, 60)->routes([
               Route::get('/slow', static fn(): array => ['slept' => sleep(8)]),
               Route::get('/long', static fn(): array => ['slept' => sleep(8)]),
               Route::get('/short', static fn(): array => ['slept' => usleep(20_000)]),
           ]);
           PHP
-          docker run --detach --name long --publish 8002:8000 --volume "$PWD/routes.php:/app/bootstrap/routes.php:ro" \
+          docker run --detach --name long --publish 8002:8000 --volume "$PWD/app.php:/app/bootstrap/app.php:ro" \
             --env REPLICA_POOL=reserved --env REPLICA_PATHS='/slow*' --env REQUEST_BODY_TIMEOUT=5s \
             --env REQUEST_WAIT_MAX=20s orbel-php
           trap 'docker logs long; docker rm --force long' EXIT

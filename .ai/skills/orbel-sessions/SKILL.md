@@ -34,7 +34,7 @@ public function signIn(Credentials $params, Sessions $sessions): TokenResponse
 - Limit the attempts on the route of the sign-in, against brute force: `->use(SignInLimit::class)`, a middleware of
   `bootstrap/Middleware/` whose constructor takes `Orbel\Throttle\Throttle $throttle` and keeps
   `$throttle->allowing(requests: 5, seconds: 60)`, to which its `process()` hands the request. The sixth gets `429`.
-- Several machines share the sessions through the database: in `bootstrap/app.php`, never in `bootstrap/routes.php`,
+- Several machines share the sessions through the database: in `bootstrap/app.php`,
   `$app->services([SessionStore::class => DatabaseSessions::class])`. The class `DatabaseSessions` gives
   the migration of its table, whose expired rows a worker deletes.
 - For a browser, set `SESSION_COOKIE=true`, answer the header `Set-Cookie` with `$sessions->cookie($session)`, and
