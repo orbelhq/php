@@ -43,17 +43,17 @@ final class ProductResponse extends Response
 ```
 
 A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give
-`$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, then to `update` or `delete`
-of the table: `412` when `If-Match` names another version. A model with a version of its own names it instead,
-`ProductResponse::of($product)->etag($product->version)`, and
-`static fn(Product $product) => $condition->version($product->version)` is then the `$check` of `$table->change($id,
-$rule, $check)`: the row is held until the write.
+`$condition->on(ProductResponse::of(...))` of a `Precondition $condition` to the service, which calls it with the row
+that it holds: `412` when `If-Match` names another version. A model with a version of its own names it instead,
+`ProductResponse::of($product)->etag($product->version)`, and the controller gives
+`static fn(Product $product) => $condition->version($product->version)`.
 
 # Errors
 
 | Refusal | Answer |
 | --- | --- |
-| An unknown id, a taken unique value | `404`, `422`, by the table itself |
+| `throw new TakenException('email')`, in the service | `422`, which names the field |
+| A unique constraint or a foreign key that refuses a write | `409`, by itself |
 | A wrong input | `422`, by its params: never build it by hand |
 | `throw new RefusedException('Already published.')`, in the model or the service | `409` |
 | `throw new NotFoundException('...')`, in the model or the service | `404` |

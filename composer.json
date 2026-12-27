@@ -12,6 +12,7 @@
     "require": {
         "php": ">=8.4",
         "ext-pdo_sqlite": "*",
+        "orbel/doctrine": "^1.0@dev",
         "orbel/framework": "^4.0@dev"
     },
     "require-dev": {

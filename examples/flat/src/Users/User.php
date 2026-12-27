@@ -4,37 +4,42 @@ declare(strict_types=1);
 
 namespace App\Users;
 
+use Doctrine\ORM\Mapping\Column;
+use Doctrine\ORM\Mapping\Entity;
+use Doctrine\ORM\Mapping\GeneratedValue;
+use Doctrine\ORM\Mapping\Id;
 use Orbel\Data\Model;
-use Orbel\Data\Unique;
 use Orbel\Domain\RefusedException;
 
 /**
- * What is stored of a user.
+ * What is stored of a user, in the table `users`.
  * The API shows it as a `UserResponse`, its public contract.
  */
 #[Model]
-final readonly class User
+#[Entity]
+final class User
 {
-    public int $id;
+    #[Id, GeneratedValue, Column]
+    public private(set) int $id;
 
-    #[Unique]
-    public string $email;
+    #[Column]
+    public private(set) string $email;
 
-    public string $name;
+    #[Column]
+    public private(set) string $name;
 
-    public bool $active;
+    #[Column]
+    public private(set) bool $active = true;
 
     /**
-     * What changes in a user that is deactivated, once.
-     *
-     * @return array{active: bool}
-     *
      * @throws RefusedException the second time
      */
-    public function deactivated(): array
+    public function deactivate(): void
     {
-        return $this->active
-            ? ['active' => false]
-            : throw new RefusedException('The user is already deactivated.');
+        if (!$this->active) {
+            throw new RefusedException('The user is already deactivated.');
+        }
+
+        $this->active = false;
     }
 }

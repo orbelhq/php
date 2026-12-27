@@ -8,9 +8,9 @@ use App\Orders\Domain\Order;
 use App\Orders\Domain\OrderNotFound;
 use App\Orders\Domain\OrderRepository;
 use Closure;
-use Orbel\Data\Table;
-use Orbel\Data\Tables;
-use Orbel\Domain\NotFoundException;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Orbel\Doctrine\Entities;
 use Override;
 
 /**
@@ -18,13 +18,7 @@ use Override;
  */
 final readonly class SqlOrderRepository implements OrderRepository
 {
-    /** @var Table<OrderRow> */
-    private Table $table;
-
-    public function __construct(Tables $tables)
-    {
-        $this->table = $tables->of(OrderRow::class);
-    }
+    public function __construct(private Entities $entities) {}
 
     /**
      * A UUID of random bytes (RFC 9562, version 4).
@@ -42,34 +36,32 @@ final readonly class SqlOrderRepository implements OrderRepository
     #[Override]
     public function find(string $id): Order
     {
-        return self::known(fn(): OrderRow => $this->table->find($id));
+        return self::known($this->entities->store()->find(OrderRow::class, $id))->order();
     }
 
     #[Override]
     public function add(Order $order): void
     {
-        $this->table->create(OrderRow::valuesOf($order));
+        $this->entities->transaction(
+            static fn(EntityManagerInterface $store) => $store->persist(new OrderRow()->hold($order)),
+        );
     }
 
     #[Override]
     public function change(string $id, Closure $change): Order
     {
-        $rule = static fn(OrderRow $row): array => OrderRow::valuesOf($change($row->order()));
+        return $this->entities->transaction(static function (EntityManagerInterface $store) use ($id, $change): Order {
+            $row = self::known($store->find(OrderRow::class, $id, LockMode::PESSIMISTIC_WRITE));
 
-        return self::known(fn(): OrderRow => $this->table->change($id, $rule));
+            return $row->hold($change($row->order()))->order();
+        });
     }
 
     /**
-     * @param Closure(): OrderRow $read
-     *
      * @throws OrderNotFound in the words of the domain, which does not know the table
      */
-    private static function known(Closure $read): Order
+    private static function known(?OrderRow $row): OrderRow
     {
-        try {
-            return $read()->order();
-        } catch (NotFoundException $error) {
-            throw new OrderNotFound('No order has this id.', 0, $error);
-        }
+        return $row ?? throw new OrderNotFound('No order has this id.');
     }
 }
