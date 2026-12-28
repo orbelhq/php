@@ -14,14 +14,15 @@
 > [Orbel 3](https://github.com/orbelhq/php/tree/3.x).
 
 Orbel is an open source framework for JSON APIs that run in production. This repository will be the starting point of
-your API in PHP: a small project that you receive, fill and own. What runs it lives in the
-[core](https://github.com/orbelhq/php-framework/tree/4.x), which you never have to open. Orbel 4 is designed so that:
+your API in PHP: a small project that belongs to you, where you only write your business code. The technical part is in the
+[core](https://github.com/orbelhq/php-framework/tree/4.x), which you install and never edit. Orbel 4 is designed so that:
 
-- Each domain of your business has its folder, and its page of rules in plain language.
-- Each file has one place and one name, so that you always know where to look.
-- A new project runs with nothing to set up, on SQLite, and moves to MySQL or PostgreSQL with one setting.
-- Nothing exists in your project without a line that you wrote.
-- One command checks everything before you publish.
+- Each part of your business, such as orders or products, has its own folder.
+- In that folder, a page lists the rules in plain language, and the code follows them.
+- Every file has a fixed place, so you always know where to look.
+- A new project starts without installing a database. You can move to MySQL or PostgreSQL later, with one setting.
+- You only get the features you turn on.
+- One command checks your project before you publish it.
 
 ## Learning Orbel
 
@@ -30,12 +31,11 @@ The documentation of Orbel 4 will come with its first release. Until then, the
 
 ## Building with AI Agents
 
-Rules in plain language and one place for each file leave an AI agent little to guess. The project will come with the
-instructions that agents read, and the same check judges their code and yours.
+The project will include instructions for AI agents. They read your rules, write the code, and run the same checks as you.
 
 ## Contributing
 
-Thank you for considering contributing to Orbel! The [contribution guide](CONTRIBUTING.md) says what helps today.
+Thank you for considering contributing to Orbel! The [contribution guide](CONTRIBUTING.md) explains how to help.
 
 ## Code of Conduct
 

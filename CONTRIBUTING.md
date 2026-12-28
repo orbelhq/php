@@ -9,7 +9,7 @@ The design comes first: this branch takes no code until it is settled. Until the
 
 - **Say what is unclear, or missing for your project.** Open an
   [issue](https://github.com/orbelhq/php-framework/issues) titled `RFC: ...` and say that it is about the PHP skeleton
-  4.x. The issues of every repository are gathered there.
+  4.x. All issues go there, whatever the repository.
 - **Fix the current skeleton.** Follow the
   [guide of Orbel 3](https://github.com/orbelhq/php/blob/3.x/CONTRIBUTING.md), and send your pull request to `3.x`.
 - **Help with what runs the API.** Read the
@@ -18,10 +18,10 @@ The design comes first: this branch takes no code until it is settled. Until the
 For a security problem, never open a public issue: follow the
 [security policy](https://github.com/orbelhq/php-framework/security/policy).
 
-## What We Will Ask of a Change
+## What We Will Expect of a Change
 
 - **It makes the project shorter or clearer.** What every project would copy goes in the core.
-- **It reads without knowing Orbel.** Someone who opens the project for the first time finds their way.
+- **It is easy to understand.** Someone who opens the project for the first time knows where to look.
 - **It follows the style of PHP,** without silencing a warning.
 
 The setup of the project and its commands will be written here with the first lines of code.
