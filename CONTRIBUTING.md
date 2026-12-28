@@ -18,7 +18,7 @@ The design comes first: this branch takes no code until it is settled. Until the
 For a security problem, never open a public issue: follow the
 [security policy](https://github.com/orbelhq/php-framework/security/policy).
 
-## What We Will Expect of a Change
+## What We Expect from a Change
 
 - **It makes the project shorter or clearer.** What every project would copy goes in the core.
 - **It is easy to understand.** Someone who opens the project for the first time knows where to look.
