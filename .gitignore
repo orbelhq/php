@@ -1,0 +1,6 @@
+/.env
+/.orbel/
+/.phpunit.cache/
+/backups/
+/data/
+/vendor/
