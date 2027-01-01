@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  workflow_call:
   schedule:
     - cron: '41 3 * * *'
 
@@ -17,7 +18,7 @@ jobs:
     name: Common
     permissions:
       contents: read
-    uses: orbelhq/.github/.github/workflows/common.yml@b5f3eb05b91b874276f98b103eabeee86e606b0e
+    uses: orbelhq/.github/.github/workflows/common.yml@66586a8fb09a132e9e16c618a1912934d5fa7d58
 
   project:
     name: Project

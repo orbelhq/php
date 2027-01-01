@@ -13,7 +13,7 @@
     "license": "MIT",
     "require": {
         "php": ">=8.5",
-        "orbel/framework": "4.0.x-dev"
+        "orbel/framework": "^4.0@beta"
     },
     "require-dev": {
         "php-cs-fixer/shim": "^3.95",
@@ -31,6 +31,7 @@
             "App\\Tests\\": "tests/"
         }
     },
+    "prefer-stable": true,
     "config": {
         "sort-packages": true
     }
