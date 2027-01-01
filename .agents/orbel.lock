@@ -1,4 +1,4 @@
-3293a6b396de32bbe88de98bb523018e6d95ae0bbd1ed479956813f3a3707ca1  .agents/kernel.md
+122aad957601eaafe90ccc98fada4a7d84fb854828edc797c1436f8a5db20ca2  .agents/kernel.md
 5bd592e404ac5c3286f976fa2af352eee27d403d641919ec6e69b3d82da68dbe  .agents/skills/add-action/SKILL.md
 f15e0399c0d9437da4af5b2f2ea573e5988f83aec31ab9916389a94ceec4c291  .agents/skills/add-action/example.md
 41a602a77566377705f56af1ec78cd2146d2d5969236f9ded243ee344676ea3c  .agents/skills/add-domain/SKILL.md
@@ -6,12 +6,12 @@ f15e0399c0d9437da4af5b2f2ea573e5988f83aec31ab9916389a94ceec4c291  .agents/skills
 386c9651be52d17e24d2772c2e1c13e33a764f41cde5aceda30bdd682509acc0  .agents/skills/add-domain/inner-entity.md
 b818cb3151fdc7e79cf15718f9372367e92ba149d044cea8fca4ab8fc943e61b  .agents/skills/add-reaction/SKILL.md
 4f8686d009f77433278cb42e6b9096b41caac575b369f5df94e27de1f8f78ca1  .agents/skills/add-reaction/example.md
-c3bb45ad18797a8e9328903fa9adebd12725d53354086f95e2280c9206acd72d  .agents/skills/add-rule/SKILL.md
+83212222e07b262eeff8352ae8341c9d47cd344b4ede7823633d75dfa19ad4be  .agents/skills/add-rule/SKILL.md
 040e95c07c204460ff28096127aafcb507e6fad5a5979ca45922ce5e9ed71a1b  .agents/skills/choose-authentication/SKILL.md
 4dfed00edff482976b485c5238e81cc8a601fc68d91520b1e821c197e2f4c621  .agents/skills/design-endpoint/SKILL.md
 46f28433294186ae2bb4291d5ced8e1d5e38d7fb483b713ec6d40ab3f102d83b  .agents/skills/explain/SKILL.md
-d730fbc77cade5a3e1fe4ddce5b3b24f6537d82ba7f1c9d32a9bc7a2dc0eb2b1  .agents/skills/review/SKILL.md
+f35a1b437c4ba54805bcd5852cb0503b18f4694787796e887068186b48ee6fd1  .agents/skills/review/SKILL.md
 89d2dec496a1c037be703935308eb9a02ae30b10689839a8a5c1848136b261b6  .agents/skills/write-to-person/SKILL.md
 c381ebdd4dae3b967f2cde3eb326ef85cf5f6ee40de5a1788ce0035f75b6b64e  .agents/skills/write-to-person/example.md
 8b3b2fd244ae087e905569adf27f3ce35eab8c0e129020789690ebce0bbb4ce7  .claude/agents/reviewer.md
-5a50ee7bec848912ebb335029d401f6cee7d45b0a5d20d3f595a236ff765efe2  AGENTS.md
+ca1cb1dbda9bd6b8773e4ed22efaa7b315634a4afd5118358c25a4bba6907362  AGENTS.md
