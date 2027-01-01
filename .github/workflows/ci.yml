@@ -17,7 +17,7 @@ jobs:
     name: Common
     permissions:
       contents: read
-    uses: orbelhq/.github/.github/workflows/common.yml@b549c223a7e7e1b2331c48674b473741f8f485b7
+    uses: orbelhq/.github/.github/workflows/common.yml@b5f3eb05b91b874276f98b103eabeee86e606b0e
 
   project:
     name: Project
@@ -47,12 +47,14 @@ jobs:
       - name: Install FrankenPHP
         env:
           VERSION: 1.14.3
-          CHECKSUM: 4177bee14054eedda0f0a6980bf2ca900f1fb0bc89d4241e75948818b322adc4
+          GH_TOKEN: ${{ github.token }}
         run: |
           address=https://github.com/php/frankenphp/releases/download
           mkdir ../commands
           curl -fsSL -o ../commands/frankenphp "$address/v$VERSION/frankenphp-linux-x86_64"
-          echo "$CHECKSUM  ../commands/frankenphp" | sha256sum --check
+          # FrankenPHP builds each release again every night: its signature stays true, and a checksum does not.
+          gh attestation verify ../commands/frankenphp --repo php/frankenphp \
+            --signer-workflow php/frankenphp/.github/workflows/static.yaml --deny-self-hosted-runners
           chmod +x ../commands/frankenphp
           echo "$GITHUB_WORKSPACE/commands" >> "$GITHUB_PATH"
       - name: Install orbel
