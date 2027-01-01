@@ -75,7 +75,7 @@ jobs:
       - name: The tables are the ones of the core
         run: |
           for file in migrations/*.sql; do
-            diff "$file" "vendor/orbel/framework/src/Persistence/Migration/stubs/create_${file#*_create_}"
+            diff "$file" "vendor/orbel/framework/src/Persistence/Migration/stubs/every-project/create_${file#*_create_}"
           done
       - name: The empty project says what to do first
         run: |
