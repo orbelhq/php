@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: orbelhq/cli
-          ref: 16c5a18cce400d74b53372b4079c767da7746896
+          ref: 5448520c03417cd1bfb36563710c3b7650ef0eb3
           path: cli
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
