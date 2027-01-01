@@ -16,6 +16,9 @@
         "orbel/framework": "4.0.x-dev"
     },
     "require-dev": {
+        "php-cs-fixer/shim": "^3.95",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^13.5"
     },
     "autoload": {
