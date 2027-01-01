@@ -6,6 +6,7 @@ use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 
 return new Config()
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRiskyAllowed(true)
     ->setUsingCache(false)
     ->setFinder(Finder::create()->in(['src', 'public', 'tests']))
