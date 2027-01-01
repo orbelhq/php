@@ -51,7 +51,7 @@ The tests in `EntryPoints/` run the whole API on an empty database, in a few mil
 - The people of the project and their roles are in `src/Users/`, that `orbel add auth` writes. It is an ordinary domain: change its roles, `member`, `team` and `admin`, its fields and its rules as the person asks. The core only knows the identifier of a person, and their session.
 - A right that depends on the person alone is a guard, on the route. A right that depends on the thing, "only its customer", is in the repository or in the entity: a listener, a schedule and `orbel run` pass no guard.
 - Everything a caller sends is a field of an `Input`. The core checks it before `run`, and refuses the rest. `#[Length(1, 200)]`, `#[Between(1, 100)]`, `#[OneOf(...)]` limit a field.
-- SQL is one fixed text, between simple quotes. Values are parameters, never glued to the text. It runs on SQLite, MySQL and PostgreSQL: `?` for a value or a list, times given by `$caller->now`, no `NOW()`, `RETURNING`, `ON CONFLICT` or JSON functions, no `OFFSET`.
+- SQL is one fixed text, between simple quotes. Values are parameters, never glued to the text: PHPStan then says `expects literal-string`. It runs on SQLite, MySQL and PostgreSQL: `?` for a value or a list, times given by `$caller->now`, no `NOW()`, `RETURNING`, `ON CONFLICT` or JSON functions, no `OFFSET`.
 - Another service is called with `Http::post(...)` or `Http::get(...)`, in `Infrastructure/` only, never while something is being saved.
 - The core already writes one line of log per request, per work and per failure. When the person wants more, `Log::info('receipt.sent', 'Receipt sent', ['receipt.id' => $receiptId->value])`: everywhere but in `Domain/`, never with an e-mail, a name, a token or a body.
 - No secret in the code. No hidden error. Never silence a tool: fix what it says.
@@ -84,5 +84,5 @@ Read the skill before you write, and its `example.md` when it has one. A request
 `.agents/kernel.md` lists what the core gives, one line for each method. Search in it, and do not open `vendor/`.
 
 ## Finish
-Run `orbel check`, fix the first line that it says, and start again until `check: OK`. It formats, runs the tests, then starts the API on a new database and attacks it. When it cannot guess a value that a field accepts, put `#[Example('REF-1')]` on the field. The cause of an error 500 is in the lines of the test, or in `.orbel/start.log` after `orbel start`. Then follow the skill `review`, or ask the agent `reviewer`. Then tell the person, in their words, what the API does now, who can do what, which choices you made for them, and what looks risky in what they asked.
+Run `orbel check`, fix the first line that it says, and start again until `check: OK`. It formats, checks the layers, the types and the sizes, runs the tests, then looks for known vulnerabilities. The cause of an error 500 is in the lines of the test, or in `.orbel/start.log` after `orbel start`. Then follow the skill `review`, or ask the agent `reviewer`. Then tell the person, in their words, what the API does now, who can do what, which choices you made for them, and what looks risky in what they asked.
 <!-- /orbel -->

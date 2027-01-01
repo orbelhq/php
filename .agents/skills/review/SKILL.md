@@ -5,11 +5,11 @@ description: "Reviews a change of this API before it is given to the person: wha
 
 # Review a change
 
-`orbel check` already refuses wrong folders, forbidden imports, missing tests of refusals, SQL built from values and silenced tools. Look for what it cannot see, in this order:
+`orbel check` already refuses wrong folders, forbidden imports, a value glued to SQL and silenced tools. Look for what it cannot see, in this order:
 
 1. **The request.** Take it sentence by sentence. For each one, name the line of code that does it, and the test that proves it. A sentence without both is a fault.
 2. **The access.** Run `orbel routes`. For each address that changed: is it what the person said? Does a test get 403 or 404 there?
-3. **The proof.** For each `->guard(…)`, limit, `$caller->id` in a repository and unique key that changed: take it away, run `orbel test`, and put it back. A test must fail. When none does, write it.
+3. **The proof.** For each refusal, `->guard(…)`, limit, `$caller->id` in a repository and unique key that changed: take it away, run `orbel test`, and put it back. A test must fail. When none does, write it.
 4. **The states.** For a new state, read each gesture: does it say yes or no to it on purpose?
 5. **What nobody asked.** A refusal, a field or an address that the person did not ask for: take it away, or tell them.
 6. **What is shown.** Does a view show something that this user must not see?
