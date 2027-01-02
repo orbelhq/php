@@ -8,6 +8,9 @@
          failOnRisky="true"
          failOnWarning="true"
          displayDetailsOnAllIssues="true">
+    <extensions>
+        <bootstrap class="Orbel\Testing\LogsOnFailure"/>
+    </extensions>
     <testsuites>
         <testsuite name="project">
             <directory>tests</directory>
